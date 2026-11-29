@@ -1137,14 +1137,26 @@
             <TabItem x:Name="SettingsTab" Header="الإعدادات" Tag="&#xE713;">
                 <Border Style="{StaticResource Layal.PageCanvas}" Margin="0,2,0,2">
 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="20" MaxWidth="900" HorizontalAlignment="Stretch">
-                        <Border Style="{StaticResource Layal.PageHero}">
-                            <StackPanel>
-                                <TextBlock Text="PREFERENCES  /  التفضيلات" Style="{StaticResource Layal.SectionEyebrow}"/>
-                                <TextBlock x:Name="SettingsHeading" Text="الإعدادات والاتصال" FontWeight="SemiBold" Margin="0,0,0,12" Style="{StaticResource Layal.PageHeading}"/>
+                    <StackPanel Margin="20" MaxWidth="1000" HorizontalAlignment="Stretch">
+                        <StackPanel Margin="4,0,4,8">
+                                <TextBlock x:Name="SettingsHeading" FontSize="22" Text="الإعدادات والاتصال" FontWeight="SemiBold" Margin="0,0,0,12" Style="{StaticResource Layal.PageHeading}"/>
                                 <TextBlock Text="خصص تجربة Layal، وأدر مزودي الذكاء الاصطناعي والصوت والخصوصية واللغة من مكان واحد." Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap"/>
                             </StackPanel>
-                        </Border>
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <ListBox x:Name="SettingsSectionList" Grid.Column="0" Width="180" VerticalAlignment="Top" Margin="0,0,16,0"
+                                     SelectedIndex="0" SelectionChanged="SettingsSectionList_SelectionChanged"
+                                     Background="Transparent" BorderThickness="0"
+                                     AutomationProperties.Name="أقسام الإعدادات / Settings sections"
+                                     AutomationProperties.HelpText="اختر قسمًا لعرض إعداداته. استخدم الأسهم للتنقل بين الأقسام.">
+                                <ListBoxItem x:Name="SettingsNavGeneral" Tag="General" Content="عام"/>
+                                <ListBoxItem x:Name="SettingsNavModel" Tag="Model" Content="النموذج والاتصال"/>
+                                <ListBoxItem x:Name="SettingsNavVoice" Tag="Voice" Content="الصوت"/>
+                                <ListBoxItem x:Name="SettingsNavPersonality" Tag="Personality" Content="الشخصية"/>
+                                <ListBoxItem x:Name="SettingsNavTheme" Tag="Theme" Content="المظهر والاختصارات"/>
+                            </ListBox>
+                            <StackPanel Grid.Column="1">
+                        <StackPanel x:Name="SettingsSectionGeneral">
                         <TextBlock x:Name="LanguageSettingLabel" Text="لغة الواجهة" FontWeight="SemiBold" Margin="4,8,4,0"/>
                         <WrapPanel><Button x:Name="ArabicLanguageButton" Content="العربية" Click="ArabicLanguageButton_Click"/><Button x:Name="EnglishLanguageButton" Content="English" Click="EnglishLanguageButton_Click"/></WrapPanel>
 
@@ -1173,6 +1185,8 @@
                         <TextBlock x:Name="WeatherSettingsStatus" Text="" TextWrapping="Wrap"
                                    Foreground="{DynamicResource Layal.Success}" Margin="4,0,4,8"
                                    AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SettingsSectionModel" Visibility="Collapsed">
                         <Separator Margin="4,10" Background="{DynamicResource Layal.Border}"/>
                         <TextBlock x:Name="LocalAiSectionTitle" Text="نواة ليال المستقلة والصوت الاختياري" FontSize="16" FontWeight="SemiBold" Margin="4,8,4,4"/>
                         <CheckBox x:Name="UseLocalAiCheckbox" Content="المعالجة المحلية فقط (ثابت)" IsEnabled="False"
@@ -1230,6 +1244,13 @@
                         <TextBox x:Name="BaseUrlInput" FlowDirection="LeftToRight" Text="http://127.0.0.1:31415/v1" AutomationProperties.Name="عنوان API الأساسي / API base URL" AutomationProperties.LabeledBy="{Binding ElementName=EndpointLabel}" AutomationProperties.HelpText="عنوان الخدمة الأساسية بصيغة HTTP أو HTTPS / HTTP or HTTPS base URL for the provider."/>
                         <TextBlock x:Name="ModelLabel" Text="معرّف النموذج" Margin="4,5,4,0"/>
                         <TextBox x:Name="ModelInput" FlowDirection="LeftToRight" Text="auto" AutomationProperties.Name="معرّف النموذج / Model ID" AutomationProperties.LabeledBy="{Binding ElementName=ModelLabel}"/>
+                        <TextBlock x:Name="ApiKeyLabel" Text="Unified API Key / API Key" Margin="4,5,4,0"/>
+                        <PasswordBox x:Name="ApiKeyInput" FlowDirection="LeftToRight" AutomationProperties.Name="مفتاح API / API key" AutomationProperties.LabeledBy="{Binding ElementName=ApiKeyLabel}" AutomationProperties.HelpText="يُحفظ المفتاح مشفرًا لمستخدم Windows الحالي / The API key is saved encrypted for the current Windows user."/>
+                        <TextBlock x:Name="KeyStorageNote" Text="يُحفظ المفتاح باستخدام Windows DPAPI للمستخدم الحالي، ولا يظهر في الإعدادات النصية." Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap" Margin="4,4"/>
+                        <WrapPanel><Button x:Name="SaveProviderButton" Content="حفظ الإعدادات" Click="SaveProviderButton_Click"/><Button x:Name="TestProviderButton" Content="اختبار الاتصال" Click="TestProviderButton_Click" Background="{DynamicResource Layal.PrimaryButtonGradient}"/><Button x:Name="DeleteKeyButton" Content="حذف المفتاح المحفوظ" Click="DeleteKeyButton_Click" Background="{DynamicResource Layal.DangerSurface}" BorderBrush="{DynamicResource Layal.DangerBorder}"/></WrapPanel>
+                        <TextBlock x:Name="ProviderActionStatus" Text="" Foreground="{DynamicResource Layal.Success}" TextWrapping="Wrap" Margin="5,8,5,12" AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SettingsSectionVoice" Visibility="Collapsed">
                         <Separator Margin="4,10" Background="{DynamicResource Layal.Border}"/>
                         <TextBlock x:Name="VoiceReplySectionTitle" Text="صوت ليال" FontSize="16" FontWeight="SemiBold" Margin="4,8,4,4"/>
                         <CheckBox x:Name="VoiceReplyCheckbox" Content="تفعيل الرد الصوتي في المحادثة الصوتية" IsChecked="True" Checked="VoiceReplySettingChanged" Unchecked="VoiceReplySettingChanged" AutomationProperties.Name="الردود الصوتية في المحادثة الصوتية" AutomationProperties.HelpText="هذا الإعداد يتحكم في ردود وضع المحادثة الصوتية فقط. رسائل الشات النصي تظل نصية ولا تُقرأ بصوت."/>
@@ -1259,18 +1280,6 @@
                         <TextBlock x:Name="AudioInputDiagnosticStatus" Text="" Foreground="{DynamicResource Layal.Muted}"
                                    TextWrapping="Wrap" Margin="4,2,4,8" AutomationProperties.LiveSetting="Polite"
                                    AutomationProperties.Name="نتيجة اختبار الميكروفون"/>
-                        <TextBlock x:Name="AssistantPersonaLabel" Text="نمط شخصية ليال" Margin="4,8,4,0"/>
-                        <ComboBox x:Name="AssistantPersonaSelector" SelectedValuePath="Tag" MinWidth="260" MinHeight="40"
-                                  SelectionChanged="AssistantPersonaSelector_SelectionChanged"
-                                  AutomationProperties.Name="نمط شخصية ليال"
-                                  AutomationProperties.HelpText="اختيار الأسلوب يغيّر طريقة الصياغة فقط ولا يغيّر قواعد الأمان أو الموافقات أو الصلاحيات.">
-                            <ComboBoxItem Tag="warm" Content="رفيقة دافئة"/>
-                            <ComboBoxItem Tag="focused" Content="مركزة ومختصرة"/>
-                            <ComboBoxItem Tag="professional" Content="احترافية ومنظمة"/>
-                        </ComboBox>
-                        <TextBlock x:Name="AssistantPersonaDisclosure" Text="أسلوب النص مستقل عن نبرة الإلقاء، ولا يغيّر الهوية أو حدود الأمان أو الصلاحيات."
-                                   Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap" Margin="4,4,4,8"
-                                   AutomationProperties.Name="حدود نمط الرد"/>
                         <TextBlock x:Name="VoiceDeliveryStyleLabel" Text="نبرة الإلقاء" Margin="4,6,4,0"/>
                         <ComboBox x:Name="VoiceDeliveryStyleSelector" SelectedValuePath="Tag" MinWidth="260" MinHeight="40"
                                   SelectionChanged="VoiceDeliveryStyleSelector_SelectionChanged"
@@ -1327,38 +1336,20 @@
                         <TextBlock x:Name="VoiceReplyDisclosureText" Text="الصوت اصطناعي ويُولّد محليًا عبر VoiceTut باستخدام Voice Design فقط. لا تُحمّل أصوات العرض المرجعية ولا تُرسل ملفات صوت أو نصوص إلى خدمة بعيدة." Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap" Margin="4,5,4,4" AutomationProperties.LiveSetting="Polite"/>
                         <Button x:Name="TestVoiceReplyButton" Content="اختبار السماعة والنطق" Click="TestVoiceReplyButton_Click" HorizontalAlignment="Left" ToolTip="يشغّل عينة عربية وإنجليزية عبر VoiceTut المحلي ويعرض قياسات زمن أول مقطع وسرعة التوليد."/>
 
-                        <TextBlock x:Name="ApiKeyLabel" Text="Unified API Key / API Key" Margin="4,5,4,0"/>
-                        <PasswordBox x:Name="ApiKeyInput" FlowDirection="LeftToRight" AutomationProperties.Name="مفتاح API / API key" AutomationProperties.LabeledBy="{Binding ElementName=ApiKeyLabel}" AutomationProperties.HelpText="يُحفظ المفتاح مشفرًا لمستخدم Windows الحالي / The API key is saved encrypted for the current Windows user."/>
-                        <TextBlock x:Name="KeyStorageNote" Text="يُحفظ المفتاح باستخدام Windows DPAPI للمستخدم الحالي، ولا يظهر في الإعدادات النصية." Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap" Margin="4,4"/>
-                        <WrapPanel><Button x:Name="SaveProviderButton" Content="حفظ الإعدادات" Click="SaveProviderButton_Click"/><Button x:Name="TestProviderButton" Content="اختبار الاتصال" Click="TestProviderButton_Click" Background="{DynamicResource Layal.PrimaryButtonGradient}"/><Button x:Name="DeleteKeyButton" Content="حذف المفتاح المحفوظ" Click="DeleteKeyButton_Click" Background="{DynamicResource Layal.DangerSurface}" BorderBrush="{DynamicResource Layal.DangerBorder}"/></WrapPanel>
-                        <TextBlock x:Name="ProviderActionStatus" Text="" Foreground="{DynamicResource Layal.Success}" TextWrapping="Wrap" Margin="5,8,5,12" AutomationProperties.LiveSetting="Polite"/>
-                        <Separator Margin="4,10" Background="{DynamicResource Layal.Border}"/>
-                        <Separator Margin="4,10" Background="{DynamicResource Layal.Border}"/>
-                        <TextBlock x:Name="QuickAskHotkeyLabel" Text="اختصار السؤال السريع العالمي" Margin="4,8,4,0"/>
-                        <ComboBox x:Name="QuickAskHotkeySelector" MinHeight="40" MinWidth="240" SelectedValuePath="Tag"
-                                  SelectionChanged="QuickAskHotkeySelector_SelectionChanged"
-                                  AutomationProperties.Name="اختصار السؤال السريع العالمي"
-                                  AutomationProperties.HelpText="اختر أحد الاختصارات المقترحة. إذا كان الاختصار مستخدمًا من تطبيق آخر، يبقى زر السؤال السريع داخل ليال متاحًا.">
-                            <ComboBoxItem Tag="AltShiftS" Content="Alt+Shift+S"/>
-                            <ComboBoxItem Tag="AltShiftQ" Content="Alt+Shift+Q"/>
-                            <ComboBoxItem Tag="CtrlAltShiftSpace" Content="Ctrl+Alt+Shift+Space"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SettingsSectionPersonality" Visibility="Collapsed">
+                        <TextBlock x:Name="AssistantPersonaLabel" Text="نمط شخصية ليال" Margin="4,8,4,0"/>
+                        <ComboBox x:Name="AssistantPersonaSelector" SelectedValuePath="Tag" MinWidth="260" MinHeight="40"
+                                  SelectionChanged="AssistantPersonaSelector_SelectionChanged"
+                                  AutomationProperties.Name="نمط شخصية ليال"
+                                  AutomationProperties.HelpText="اختيار الأسلوب يغيّر طريقة الصياغة فقط ولا يغيّر قواعد الأمان أو الموافقات أو الصلاحيات.">
+                            <ComboBoxItem Tag="warm" Content="رفيقة دافئة"/>
+                            <ComboBoxItem Tag="focused" Content="مركزة ومختصرة"/>
+                            <ComboBoxItem Tag="professional" Content="احترافية ومنظمة"/>
                         </ComboBox>
-                        <TextBlock x:Name="QuickAskHotkeyStatus" Text="" Foreground="{DynamicResource Layal.Muted}"
-                                   TextWrapping="Wrap" Margin="4,3,4,8" AutomationProperties.LiveSetting="Polite"
-                                   AutomationProperties.Name="حالة تسجيل اختصار السؤال السريع"/>
-                        <TextBlock x:Name="ThemePresetLabel" Text="مجموعة ألوان الواجهة" Margin="4,5,4,0"/>
-                        <ComboBox x:Name="ThemePresetSelector" MinHeight="40" MinWidth="240" SelectedValuePath="Tag"
-                                  SelectionChanged="ThemePresetSelector_SelectionChanged"
-                                  AutomationProperties.Name="مجموعة ألوان الواجهة"
-                                  AutomationProperties.HelpText="اختر Classic أو Ocean أو Forest أو Sunset. يمكن التبديل بين الفاتح والداكن بشكل مستقل، ويتقدم High Contrast الخاص بـ Windows على جميع المجموعات.">
-                            <ComboBoxItem Tag="classic" Content="Classic — الكلاسيكي"/>
-                            <ComboBoxItem Tag="ocean" Content="Ocean — المحيط"/>
-                            <ComboBoxItem Tag="forest" Content="Forest — الغابة"/>
-                            <ComboBoxItem Tag="sunset" Content="Sunset — الغروب"/>
-                        </ComboBox>
-                        <TextBlock x:Name="ThemePresetPrivacyNote" Text="مجموعة الألوان إعداد محلي. تظل إعدادات التباين العالي في Windows هي الأولوية."
+                        <TextBlock x:Name="AssistantPersonaDisclosure" Text="أسلوب النص مستقل عن نبرة الإلقاء، ولا يغيّر الهوية أو حدود الأمان أو الصلاحيات."
                                    Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap" Margin="4,4,4,8"
-                                   AutomationProperties.Name="ملاحظة أولوية التباين العالي"/>
+                                   AutomationProperties.Name="حدود نمط الرد"/>
                         <TextBlock x:Name="MascotSettingsTitle" Text="إعدادات الشخصية العائمة" FontSize="16" FontWeight="SemiBold" Margin="4,8,4,4"/>
                         <TextBlock x:Name="CharacterDisplayModeLabel" Text="الشخصية المعروضة" Margin="4,6,4,0"/>
                         <ComboBox x:Name="CharacterDisplayModeSelector" SelectedValuePath="Tag" MinWidth="260" MinHeight="40"
@@ -1390,6 +1381,38 @@
                         <TextBlock x:Name="MascotOpacityLabel" Text="شفافية الشخصية" Margin="4,8,4,0"/>
                         <Slider x:Name="MascotOpacitySlider" Minimum="0.35" Maximum="1" Value="1" TickFrequency="0.05" IsSnapToTickEnabled="False" Margin="4,4" AutomationProperties.LabeledBy="{Binding ElementName=MascotOpacityLabel}"/>
                         <Button x:Name="ApplyMascotSettingsButton" Content="تطبيق إعدادات الشخصية" Click="ApplyMascotSettingsButton_Click" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                        <StackPanel x:Name="SettingsSectionTheme" Visibility="Collapsed">
+                        <Separator Margin="4,10" Background="{DynamicResource Layal.Border}"/>
+                        <Separator Margin="4,10" Background="{DynamicResource Layal.Border}"/>
+                        <TextBlock x:Name="QuickAskHotkeyLabel" Text="اختصار السؤال السريع العالمي" Margin="4,8,4,0"/>
+                        <ComboBox x:Name="QuickAskHotkeySelector" MinHeight="40" MinWidth="240" SelectedValuePath="Tag"
+                                  SelectionChanged="QuickAskHotkeySelector_SelectionChanged"
+                                  AutomationProperties.Name="اختصار السؤال السريع العالمي"
+                                  AutomationProperties.HelpText="اختر أحد الاختصارات المقترحة. إذا كان الاختصار مستخدمًا من تطبيق آخر، يبقى زر السؤال السريع داخل ليال متاحًا.">
+                            <ComboBoxItem Tag="AltShiftS" Content="Alt+Shift+S"/>
+                            <ComboBoxItem Tag="AltShiftQ" Content="Alt+Shift+Q"/>
+                            <ComboBoxItem Tag="CtrlAltShiftSpace" Content="Ctrl+Alt+Shift+Space"/>
+                        </ComboBox>
+                        <TextBlock x:Name="QuickAskHotkeyStatus" Text="" Foreground="{DynamicResource Layal.Muted}"
+                                   TextWrapping="Wrap" Margin="4,3,4,8" AutomationProperties.LiveSetting="Polite"
+                                   AutomationProperties.Name="حالة تسجيل اختصار السؤال السريع"/>
+                        <TextBlock x:Name="ThemePresetLabel" Text="مجموعة ألوان الواجهة" Margin="4,5,4,0"/>
+                        <ComboBox x:Name="ThemePresetSelector" MinHeight="40" MinWidth="240" SelectedValuePath="Tag"
+                                  SelectionChanged="ThemePresetSelector_SelectionChanged"
+                                  AutomationProperties.Name="مجموعة ألوان الواجهة"
+                                  AutomationProperties.HelpText="اختر Classic أو Ocean أو Forest أو Sunset. يمكن التبديل بين الفاتح والداكن بشكل مستقل، ويتقدم High Contrast الخاص بـ Windows على جميع المجموعات.">
+                            <ComboBoxItem Tag="classic" Content="Classic — الكلاسيكي"/>
+                            <ComboBoxItem Tag="ocean" Content="Ocean — المحيط"/>
+                            <ComboBoxItem Tag="forest" Content="Forest — الغابة"/>
+                            <ComboBoxItem Tag="sunset" Content="Sunset — الغروب"/>
+                        </ComboBox>
+                        <TextBlock x:Name="ThemePresetPrivacyNote" Text="مجموعة الألوان إعداد محلي. تظل إعدادات التباين العالي في Windows هي الأولوية."
+                                   Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap" Margin="4,4,4,8"
+                                   AutomationProperties.Name="ملاحظة أولوية التباين العالي"/>
+                        </StackPanel>
+                            </StackPanel>
+                        </Grid>
                         <TextBlock x:Name="SettingsLimitations" Text="المتصفح، والتحكم العام في Windows، والصوت، والبث الحقيقي للكاميرات ليست منفذة بعد في إصدار الأساس. لا يتم عرضها كوظائف مكتملة." Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap" Margin="5,14,5,5"/>
                     </StackPanel>
                 </ScrollViewer>
