@@ -783,18 +783,16 @@
             <TabItem x:Name="SkillsTab" Header="المهارات" Tag="&#xE8F1;">
                 <Border Style="{StaticResource Layal.PageCanvas}" Margin="0,2,0,2">
 <Grid Margin="18">
-                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <Border Style="{StaticResource Layal.PageHero}" Grid.Row="0" Grid.RowSpan="2">
-                        <StackPanel>
-                            <TextBlock Text="SKILL LIBRARY  /  مكتبة المهارات" Style="{StaticResource Layal.SectionEyebrow}"/>
-                            <TextBlock x:Name="SkillsHeading" Text="مدير المهارات" FontWeight="SemiBold" Style="{StaticResource Layal.PageHeading}"/>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1*" MinWidth="240"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,12">
+                            <TextBlock x:Name="SkillsHeading" FontSize="22" Text="مدير المهارات" FontWeight="SemiBold" Style="{StaticResource Layal.PageHeading}"/>
                             <TextBlock x:Name="SkillsDescription" Text="استورد ZIP أو رابط GitHub لمجلد مهارة. حدد حتى 3 مهارات لاستخدام نصوصها كمراجع فقط؛ السكربتات لا تُشغّل." TextWrapping="Wrap" Margin="0,7,0,12" Style="{StaticResource Layal.PageDescription}"/>
                         </StackPanel>
-                    </Border>
-                    <ListBox x:Name="SkillsList" Grid.Row="2" SelectionMode="Extended" ItemsSource="{Binding InstalledSkills}" AutomationProperties.Name="المهارات المثبتة" AutomationProperties.HelpText="يمكن تحديد عدة مهارات باستخدام Ctrl أو Shift مع الأسهم." Background="{DynamicResource Layal.GlassFill}" BorderBrush="{DynamicResource Layal.GlassBorderBrush}" BorderThickness="1" Padding="10">
+                    <ListBox x:Name="SkillsList" Grid.Row="1" Grid.RowSpan="2" Grid.Column="0" Margin="0,0,8,0" SelectionMode="Extended" ItemsSource="{Binding InstalledSkills}" AutomationProperties.Name="المهارات المثبتة" AutomationProperties.HelpText="يمكن تحديد عدة مهارات باستخدام Ctrl أو Shift مع الأسهم." Background="{DynamicResource Layal.GlassFill}" BorderBrush="{DynamicResource Layal.GlassBorderBrush}" BorderThickness="1" Padding="10">
                         <ListBox.ItemTemplate><DataTemplate><Border Background="{DynamicResource Layal.CardGradient}" CornerRadius="16" Padding="15" Margin="4" BorderBrush="{DynamicResource Layal.GlassBorderBrush}" BorderThickness="1"><StackPanel><TextBlock Text="{Binding Name}" FlowDirection="{Binding Name, Converter={StaticResource Layal.TextDirectionConverter}}" TextAlignment="{Binding Name, Converter={StaticResource Layal.TextDirectionConverter}}" FontWeight="SemiBold" Foreground="{DynamicResource Layal.Cyan}" TextWrapping="Wrap"/><TextBlock Text="{Binding Description}" FlowDirection="{Binding Description, Converter={StaticResource Layal.TextDirectionConverter}}" TextAlignment="{Binding Description, Converter={StaticResource Layal.TextDirectionConverter}}" Foreground="{DynamicResource Layal.Text}" TextWrapping="Wrap" Margin="0,4,0,4"/><TextBlock Text="{Binding ValidationStatus}" FlowDirection="{Binding ValidationStatus, Converter={StaticResource Layal.TextDirectionConverter}}" TextAlignment="{Binding ValidationStatus, Converter={StaticResource Layal.TextDirectionConverter}}" Foreground="{DynamicResource Layal.Muted}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel></Border></DataTemplate></ListBox.ItemTemplate>
                     </ListBox>
-                    <TextBlock x:Name="SkillsEmptyStateText" Grid.Row="2"
+                    <TextBlock x:Name="SkillsEmptyStateText" Grid.Row="1" Grid.RowSpan="2" Grid.Column="0"
                                Text="No skills installed. Import a ZIP or GitHub folder to get started."
                                AutomationProperties.Name="Skills empty state">
                         <TextBlock.Style>
@@ -807,7 +805,7 @@
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
-                    <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,0,10">
                         <WrapPanel><Button x:Name="ImportSkillButton" Content="استيراد ZIP" Click="ImportSkillButton_Click"/><Button x:Name="RefreshSkillsButton" Content="تحديث القائمة" Click="RefreshSkillsButton_Click"/></WrapPanel>
                         <DockPanel Margin="0,7,0,0">
                             <Button x:Name="ImportGitHubSkillButton" Content="استيراد من GitHub" Click="ImportGitHubSkillButton_Click" DockPanel.Dock="Right"/>
@@ -815,6 +813,15 @@
                         </DockPanel>
                         <TextBlock x:Name="SkillsResult" Text="" Foreground="{DynamicResource Layal.Success}" TextWrapping="Wrap" Margin="5,5,5,0" AutomationProperties.LiveSetting="Polite"/>
                     </StackPanel>
+                    <Border Grid.Row="2" Grid.Column="1" Margin="8,0,0,0" Padding="16" CornerRadius="16" VerticalAlignment="Top"
+                            Background="{DynamicResource Layal.GlassFill}" BorderBrush="{DynamicResource Layal.GlassBorderBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="المهارة المختارة" FontSize="12.5" Foreground="{DynamicResource Layal.Muted}" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding SelectedItem.Name, ElementName=SkillsList}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Layal.Text}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding SelectedItem.Description, ElementName=SkillsList}" Foreground="{DynamicResource Layal.Text}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <TextBlock Text="{Binding SelectedItem.ValidationStatus, ElementName=SkillsList}" FontSize="12.5" Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
                 </Grid>
 </Border>
             </TabItem>
