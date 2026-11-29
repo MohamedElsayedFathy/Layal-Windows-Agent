@@ -547,6 +547,20 @@ public partial class MainWindow
 
         CamerasHeading.Text = ar ? "الكاميرات والرؤية الحاسوبية" : "Cameras and computer vision";
         CameraStatus.Text = ar ? "غير متصل — التكامل الحقيقي غير منفذ في إصدار الأساس" : "Not connected — real camera integration is not implemented in this foundation release";
+        CamerasSourcesTitle.Text = ar ? "المصادر" : "Sources";
+        CamerasSourcesInfoText.Text = ar
+            ? "المصادر المتاحة: كاميرا الكمبيوتر، وكاميرات الشبكة المحلية (فحص ONVIF) أو عنوان RTSP. تُختار من نافذة الكاميرا بعد موافقتك."
+            : "Available sources: the computer camera, local-network cameras (ONVIF scan) or an RTSP address. You pick one in the camera window after consent.";
+        CamerasOpenCameraButton.Content = ar ? "فتح الكاميرا" : "Open camera";
+        AutomationProperties.SetName(CamerasOpenCameraButton, ar ? "فتح كاميرا الرؤية" : "Open vision camera");
+        AutomationProperties.SetHelpText(CamerasOpenCameraButton, ar
+            ? "يفتح معاينة الكاميرا المحلية بعد موافقتك. التحليل اليدوي والتلقائي غير متاحين؛ لا تغادر أي لقطة الجهاز."
+            : "Opens a local camera preview after consent. Manual and automatic analysis are unavailable; no camera frame leaves this device.");
+        CamerasAutoAnalysisCheckBox.Content = ar ? "التحليل التلقائي غير متاح حاليًا" : "Automatic analysis is not available yet";
+        AutomationProperties.SetName(CamerasAutoAnalysisCheckBox, ar ? "التحليل البصري التلقائي غير متاح" : "Automatic visual analysis is unavailable");
+        AutomationProperties.SetHelpText(CamerasAutoAnalysisCheckBox, ar
+            ? "ميزة الرؤية المستقلة لم تُنفّذ بعد؛ لا يتم التقاط إطارات للتحليل أو إرسالها."
+            : "Independent vision is not implemented yet; no frames are captured for analysis or sent anywhere.");
         CameraDescription.Text = ar
             ? "سيُضاف اتصال RTSP/ONVIF ومعالجة الفيديو بعد إنشاء خدمة الكاميرات واختبارها على Windows مع جهاز مصرح به. لا يعرض هذا الإصدار بثًا وهميًا."
             : "RTSP/ONVIF and video processing will be added after the camera service is implemented and tested on Windows with an authorized device. This release does not show fake streams.";
