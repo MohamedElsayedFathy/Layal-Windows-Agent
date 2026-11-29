@@ -1023,13 +1023,10 @@
                 <Border Style="{StaticResource Layal.PageCanvas}" Margin="0,2,0,2">
 <Grid Margin="18">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <Border Style="{StaticResource Layal.PageHero}" Grid.Row="0">
-                        <StackPanel>
-                            <TextBlock Text="CONNECTED SERVICES  /  الخدمات المتصلة" Style="{StaticResource Layal.SectionEyebrow}"/>
-                            <TextBlock x:Name="ApiIntegrationsHeading" Text="ربط التطبيقات عبر API" FontWeight="SemiBold" Style="{StaticResource Layal.PageHeading}"/>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                            <TextBlock x:Name="ApiIntegrationsHeading" FontSize="22" Text="ربط التطبيقات عبر API" FontWeight="SemiBold" Style="{StaticResource Layal.PageHeading}"/>
                             <TextBlock x:Name="ApiIntegrationsDescription" Text="أضف عددًا كبيرًا من اتصالات REST/JSON وابحث بينها. يمكن تعيين اتصال متوافق مع OpenAI كـ API ليال السحابي الاختياري؛ هذا إعداد لمزود تستخدمه ليال وليس خادم API عامًا مستضافًا منها." TextWrapping="Wrap" Margin="0,6,0,0" Style="{StaticResource Layal.PageDescription}"/>
                         </StackPanel>
-                    </Border>
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="0.82*"/><ColumnDefinition Width="1.18*"/></Grid.ColumnDefinitions>
                         <Border Grid.Column="0" Background="{DynamicResource Layal.GlassFill}"
