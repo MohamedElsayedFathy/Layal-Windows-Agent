@@ -458,6 +458,7 @@ public partial class MainWindow
         CaptureScreenRegionButton.IsEnabled = !shieldEnabled && _chatCancellation is null;
         UpdateClipboardReadButtons();
         CameraVisionButton.IsEnabled = !shieldEnabled;
+        CamerasOpenCameraButton.IsEnabled = !shieldEnabled;
         TestMicrophoneButton.IsEnabled = !shieldEnabled && _audioInputDiagnosticCancellation is null;
         SpeechToTextButton.IsEnabled = !_speechIsStopping &&
             (!shieldEnabled || _microphoneCapture.IsRecording || _speechCancellation is not null);
