@@ -148,11 +148,25 @@ public partial class MainWindow
 
     private void UpdateMainTabsNavigationMargin()
     {
-        if (BottomDockShell.ActualHeight <= 0)
+        if (BottomDockShell is null || DockNavigationLayer is null || BottomDockHost is null || MainTabs is null)
             return;
 
         // The floating bar overlays the bottom of the page area, so reserve its height plus a gap.
-        var bottom = BottomDockHost.Margin.Bottom + BottomDockShell.ActualHeight + _dockContentGap;
+        // A compact/normal spacing change calls this method before the shell is measured again, so the
+        // measured height can lag one layout pass and the reserved margin ends up short: the bar then
+        // covers the page and the 8-DIP content gutter is gone. Reserve at least the height the shell
+        // declares for itself and keep the larger of the two.
+        var declaredShellHeight = DockNavigationLayer.Height
+            + BottomDockShell.Padding.Top + BottomDockShell.Padding.Bottom
+            + BottomDockShell.BorderThickness.Top + BottomDockShell.BorderThickness.Bottom;
+        if (double.IsNaN(declaredShellHeight) || double.IsInfinity(declaredShellHeight))
+            declaredShellHeight = 0;
+
+        var shellHeight = Math.Max(BottomDockShell.ActualHeight, declaredShellHeight);
+        if (shellHeight <= 0)
+            return;
+
+        var bottom = BottomDockHost.Margin.Bottom + shellHeight + _dockContentGap;
         MainTabs.Margin = new Thickness(14, 10, 14, Math.Ceiling(bottom));
     }
 
@@ -160,6 +174,8 @@ public partial class MainWindow
     {
         ApplyCompactWindowChrome(e.NewSize.Width);
         ApplyCompactDockSpacing(e.NewSize.Height);
+        // Recompute once more after the resize has been measured so the reserved gutter can never stay stale.
+        UpdateMainTabsNavigationMargin();
     }
 
     // On short windows the floating bar uses tighter spacing so the page keeps enough height
