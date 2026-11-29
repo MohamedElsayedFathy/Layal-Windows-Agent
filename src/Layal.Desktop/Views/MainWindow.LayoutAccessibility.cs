@@ -134,8 +134,8 @@ public partial class MainWindow
         if (sender is not System.Windows.Controls.Primitives.UniformGrid metricsGrid)
             return;
 
-        // Four cards read comfortably on wide workspaces; two columns avoid compressed cards on compact windows.
-        var columns = e.NewSize.Width <= 880 ? 2 : 4;
+        // Calm layout: the four status items are one vertical list at every width.
+        const int columns = 1;
         if (metricsGrid.Columns != columns)
             metricsGrid.Columns = columns;
     }
@@ -143,23 +143,64 @@ public partial class MainWindow
     private void BottomDockShell_SizeChanged(object sender, SizeChangedEventArgs e) =>
         UpdateMainTabsNavigationMargin();
 
-    private void DockNavigationLayer_SizeChanged(object sender, SizeChangedEventArgs e) =>
+    private void DockNavigationLayer_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
         MoveDockActiveBubble(_activeDockButton, animate: false);
+        UpdateMainTabsNavigationMargin();
+    }
 
+    private bool _syncingDockGutter;
+
+    // The floating bar is an overlay in the same row as the pages, so its top edge is the only number that
+    // matters. Reserve to that real position instead of predicting the shell's height: a predicted height can
+    // lag a layout pass and leave the pages underneath the bar. Runs after every layout pass and writes only
+    // when the value actually changes, so it settles in one pass and cannot loop.
     private void UpdateMainTabsNavigationMargin()
     {
-        if (BottomDockShell.ActualHeight <= 0)
+        if (_syncingDockGutter || MainTabs is null || BottomDockHost is null || WindowRoot is null)
             return;
 
-        // The floating bar overlays the bottom of the page area, so reserve its height plus a gap.
-        var bottom = BottomDockHost.Margin.Bottom + BottomDockShell.ActualHeight + _dockContentGap;
-        MainTabs.Margin = new Thickness(14, 10, 14, Math.Ceiling(bottom));
+        var rootHeight = WindowRoot.ActualHeight;
+        if (double.IsNaN(rootHeight) || rootHeight <= 0 || BottomDockHost.ActualHeight <= 0)
+            return;
+
+        double dockTop;
+        try
+        {
+            dockTop = BottomDockHost.TransformToAncestor(WindowRoot).Transform(new Point(0, 0)).Y;
+        }
+        catch (InvalidOperationException)
+        {
+            // Not connected to the visual tree yet: leave the current margin alone.
+            return;
+        }
+
+        if (double.IsNaN(dockTop) || double.IsInfinity(dockTop) || dockTop <= 0)
+            return;
+
+        var wanted = Math.Max(0, Math.Ceiling(rootHeight - (dockTop - _dockContentGap)));
+        var current = MainTabs.Margin.Bottom;
+        if (!double.IsNaN(current) && Math.Abs(current - wanted) <= 0.5)
+            return;
+
+        _syncingDockGutter = true;
+        try
+        {
+            MainTabs.Margin = new Thickness(MainTabs.Margin.Left, MainTabs.Margin.Top, MainTabs.Margin.Right, wanted);
+        }
+        finally
+        {
+            _syncingDockGutter = false;
+        }
     }
+
+    private void WindowRoot_LayoutUpdated(object sender, EventArgs e) => UpdateMainTabsNavigationMargin();
 
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         ApplyCompactWindowChrome(e.NewSize.Width);
         ApplyCompactDockSpacing(e.NewSize.Height);
+        UpdateMainTabsNavigationMargin();
     }
 
     // On short windows the floating bar uses tighter spacing so the page keeps enough height
@@ -223,6 +264,8 @@ public partial class MainWindow
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        WindowRoot.LayoutUpdated -= WindowRoot_LayoutUpdated;
+        WindowRoot.LayoutUpdated += WindowRoot_LayoutUpdated;
         _clockTimer.Start();
         UpdateClockDisplay();
         _weatherRefreshTimer.Start();
