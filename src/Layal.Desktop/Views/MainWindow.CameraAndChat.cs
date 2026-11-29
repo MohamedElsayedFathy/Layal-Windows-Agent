@@ -28,6 +28,8 @@ namespace Layal.Views;
 
 public partial class MainWindow
 {
+    private void CamerasOpenCameraButton_Click(object sender, RoutedEventArgs e) => CameraVisionButton_Click(sender, e);
+
     private void CameraVisionButton_Click(object sender, RoutedEventArgs e)
     {
         if (AppRuntime.Settings.PrivacyShieldEnabled)
