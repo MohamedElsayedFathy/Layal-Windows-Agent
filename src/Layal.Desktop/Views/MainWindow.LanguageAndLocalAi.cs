@@ -607,6 +607,12 @@ public partial class MainWindow
         UpdateLayalApiButtonLabel();
 
         SettingsHeading.Text = ar ? "الإعدادات والاتصال" : "Settings and connections";
+        SettingsNavGeneral.Content = ar ? "عام" : "General";
+        SettingsNavModel.Content = ar ? "النموذج والاتصال" : "Model and connection";
+        SettingsNavVoice.Content = ar ? "الصوت" : "Voice";
+        SettingsNavPersonality.Content = ar ? "الشخصية" : "Personality";
+        SettingsNavTheme.Content = ar ? "المظهر والاختصارات" : "Theme and shortcuts";
+        System.Windows.Automation.AutomationProperties.SetName(SettingsSectionList, ar ? "أقسام الإعدادات" : "Settings sections");
         LanguageSettingLabel.Text = ar ? "لغة الواجهة" : "Interface language";
         LocalAiSectionTitle.Text = ar ? "نواة ليال المستقلة والصوت المحلي الاختياري" : "Layal native core and optional local speech";
         UseLocalAiCheckbox.Content = ar ? "المعالجة المحلية فقط (ثابت)" : "Local processing only (fixed)";

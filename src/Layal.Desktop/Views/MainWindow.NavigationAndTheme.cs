@@ -367,7 +367,13 @@ public partial class MainWindow
     private void EnglishLanguageButton_Click(object sender, RoutedEventArgs e) => SetLanguage("en");
     private void ShowMascotButton_Click(object sender, RoutedEventArgs e) => AppRuntime.MascotWindow?.ShowAgain();
     private void GoChatButton_Click(object sender, RoutedEventArgs e) => NavigateToTab(ChatTab);
-    private void GoSettingsButton_Click(object sender, RoutedEventArgs e) => NavigateToTab(SettingsTab);
+    private void GoSettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        NavigateToTab(SettingsTab);
+        // The AI connection settings live in the "Model and connection" section.
+        SettingsSectionList.SelectedIndex = 1;
+        ShowSettingsSection("Model");
+    }
 
     private void NavigateToTab(TabItem tab)
     {

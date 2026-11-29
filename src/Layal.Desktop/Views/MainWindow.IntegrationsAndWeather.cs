@@ -467,6 +467,8 @@ public partial class MainWindow
         if (string.IsNullOrWhiteSpace(AppRuntime.Settings.WeatherLocation))
         {
             MainTabs.SelectedItem = SettingsTab;
+            SettingsSectionList.SelectedIndex = 0;
+            ShowSettingsSection("General");
             WeatherLocationInput.Focus();
             WeatherSettingsStatus.Text = IsArabic
                 ? "اختر «اكتشاف موقعي» ووافق على مشاركة الإحداثيات التقريبية، أو أدخل مدينة يدويًا."
@@ -474,6 +476,35 @@ public partial class MainWindow
             return;
         }
         _ = RefreshWeatherAsync();
+    }
+
+    private void SettingsSectionList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (e.OriginalSource != SettingsSectionList) return;
+        if (SettingsSectionList?.SelectedItem is ListBoxItem item && item.Tag is string key)
+        {
+            ShowSettingsSection(key);
+        }
+    }
+
+    private void ShowSettingsSection(string key)
+    {
+        // Every section stays in the tree; only visibility changes, so all controls keep their names.
+        var sections = new (string Key, UIElement? Panel)[]
+        {
+            ("General", SettingsSectionGeneral),
+            ("Model", SettingsSectionModel),
+            ("Voice", SettingsSectionVoice),
+            ("Personality", SettingsSectionPersonality),
+            ("Theme", SettingsSectionTheme)
+        };
+        foreach (var (sectionKey, panel) in sections)
+        {
+            if (panel is not null)
+            {
+                panel.Visibility = sectionKey == key ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
     }
 
     private async Task RefreshLocationWeatherAsync()
