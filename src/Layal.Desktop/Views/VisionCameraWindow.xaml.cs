@@ -61,6 +61,7 @@ public partial class VisionCameraWindow : System.Windows.Window
 
     private void ApplyLanguage()
     {
+        AutomationProperties.SetName(this, _isArabic ? "نافذة الرؤية بالكاميرا" : "Camera vision window");
         Title = _isArabic ? "الرؤية بالكاميرا" : "Camera vision";
         VisionPrivacyText.Text = _isArabic
             ? "هذه نافذة معاينة محلية فقط. محرك الرؤية المستقل لم يُنفّذ بعد؛ لذلك أزرار التحليل والمسح والملاحظات الصوتية والتحليل الدوري متوقفة. لا تُرسل أي صورة أو لقطة إلى نموذج أو جهة خارجية. أغلق الكاميرا لإيقاف الالتقاط."

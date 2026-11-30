@@ -30,6 +30,7 @@ public partial class MainWindow
     private void ApplyLanguage()
     {
         var ar = IsArabic;
+        ApplyLocalizedAccessibility();
         // Keep the root visual tree LTR: setting RTL on the entire Window mirrors glyphs and icons.
         // Apply RTL to input fields and Arabic text runs locally instead of flipping all visuals.
         FlowDirection = FlowDirection.LeftToRight;

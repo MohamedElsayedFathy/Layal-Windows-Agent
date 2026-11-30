@@ -61,6 +61,8 @@ public partial class QuickAskWindow : Window
         CloseButton.Content = _isArabic ? "إغلاق" : "Close";
         CancelButton.Content = _isArabic ? "إغلاق" : "Close";
         SubmitButton.Content = _isArabic ? "اسأل" : "Ask";
+        AutomationProperties.SetName(CloseButton, _isArabic ? "إغلاق نافذة السؤال السريع" : "Close the quick question window");
+        AutomationProperties.SetName(SubmitButton, _isArabic ? "إرسال السؤال السريع" : "Submit the quick question");
         StatusText.Text = string.Empty;
     }
 
