@@ -551,7 +551,7 @@ public partial class MainWindow
         System.Windows.Automation.AutomationProperties.SetHelpText(GitHubSkillUrlInput, ar ? "الصق رابط GitHub لمجلد يحتوي على SKILL.md." : "Paste a GitHub URL to a directory containing SKILL.md.");
 
         CamerasHeading.Text = ar ? "الكاميرات والرؤية الحاسوبية" : "Cameras and computer vision";
-        CameraStatus.Text = ar ? "غير متصل — التكامل الحقيقي غير منفذ في إصدار الأساس" : "Not connected — real camera integration is not implemented in this foundation release";
+        CameraStatus.Text = ar ? "غير متصل — لا توجد كاميرا مفتوحة الآن. المعاينة المباشرة متاحة، وتحليل الصور غير متاح بعد." : "Not connected — no camera is open right now. Live preview is available; image analysis is not implemented yet.";
         CamerasSourcesTitle.Text = ar ? "المصادر" : "Sources";
         CamerasSourcesInfoText.Text = ar
             ? "المصادر المتاحة: كاميرا الكمبيوتر، وكاميرات الشبكة المحلية (فحص ONVIF) أو عنوان RTSP. تُختار من نافذة الكاميرا بعد موافقتك."
@@ -567,8 +567,8 @@ public partial class MainWindow
             ? "ميزة الرؤية المستقلة لم تُنفّذ بعد؛ لا يتم التقاط إطارات للتحليل أو إرسالها."
             : "Independent vision is not implemented yet; no frames are captured for analysis or sent anywhere.");
         CameraDescription.Text = ar
-            ? "سيُضاف اتصال RTSP/ONVIF ومعالجة الفيديو بعد إنشاء خدمة الكاميرات واختبارها على Windows مع جهاز مصرح به. لا يعرض هذا الإصدار بثًا وهميًا."
-            : "RTSP/ONVIF and video processing will be added after the camera service is implemented and tested on Windows with an authorized device. This release does not show fake streams.";
+            ? "افتح الكاميرا لمعاينة مباشرة من كاميرا الكمبيوتر، أو من كاميرا شبكة محلية عبر ONVIF أو عنوان RTSP بعد موافقتك. تحليل الصور والرؤية المستقلة لم يُنفّذا بعد، ولا تغادر أي لقطة جهازك."
+            : "Open the camera for a live preview from the computer camera, or from a local-network camera over ONVIF or an RTSP address after you consent. Image analysis and independent vision are not implemented yet, and no frame leaves this device.";
 
 
         ApiIntegrationsTab.Header = ar ? "تكاملات API" : "API integrations";
