@@ -238,7 +238,7 @@ public sealed class DocumentTextExtractionService
             ex is DllNotFoundException or BadImageFormatException or TypeInitializationException)
         {
             throw new InvalidOperationException(
-                "The local OCR engine could not load its native Windows runtime. Repair the Layal installation and install the Microsoft Visual C++ v14 x64 Redistributable version 14.50 or later from Microsoft's official downloads page.",
+                "The local OCR engine could not load its native Windows runtime. Install the Microsoft Visual C++ v14 x64 Redistributable version 14.50 or later from Microsoft's official downloads page, then restart Layal before retrying OCR. Other Layal features remain available.",
                 ex);
         }
     }
