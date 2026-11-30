@@ -26,6 +26,8 @@ public sealed partial class TaskApprovalWindow : Window
         EscapeHintText.Text = isArabic
             ? "اضغط Esc لإلغاء المهمة بالكامل. زر «رفض الإجراء» يرفض هذا الإجراء فقط ويترك المهمة قابلة للمتابعة."
             : "Press Esc to cancel the entire task. Decline action rejects only this action and leaves the task available to continue.";
+        DeclineButton.Content = isArabic ? "رفض الإجراء" : "Decline action";
+        ApproveButton.Content = isArabic ? "موافقة" : "Approve";
 
         FlowDirection = isArabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         DetailsText.TextAlignment = isArabic ? TextAlignment.Right : TextAlignment.Left;
