@@ -790,6 +790,23 @@ public partial class MainWindow
         RefreshMemoryNotes();
         UpdateMemoryCountDisplay();
 
+        QuickAccessTitle.Text = ar ? "وصول سريع" : "Quick access";
+        OpenTasksButton.Content = ar ? "فتح المهام" : "Open tasks";
+        OpenMemoryButton.Content = ar ? "فتح الذاكرة" : "Open memory";
+        FeatureStatusNoteTitle.Text = ar ? "ملاحظة حول حالة الميزات" : "Feature status note";
+        TaskLogGroupBox.Header = ar ? "سجل تنفيذ المهمة" : "Task run log";
+        CamerasDescription.Text = ar
+            ? "مساحة موحدة لإدارة مصادر الرؤية وحالة الاتصال. ستظهر معاينة حقيقية فقط بعد ربط مصدر مصرح به."
+            : "A single place to manage vision sources and connection status. A real preview appears only after an authorized source is connected.";
+        CamerasEmptyStateText.Text = ar ? "لا يوجد مصدر كاميرا متصل حاليًا" : "No camera source is connected yet";
+        CamerasPermissionNoteText.Text = ar
+            ? "لن تظهر أي صورة أو بث إلا بعد إضافة مصدر حقيقي ومنح الإذن اللازم."
+            : "No image or stream appears until a real source is added and permission is granted.";
+        SettingsPageIntroText.Text = ar
+            ? "خصص تجربة Layal، وأدر مزودي الذكاء الاصطناعي والصوت والخصوصية واللغة من مكان واحد."
+            : "Personalize Layal and manage AI providers, voice, privacy and language in one place.";
+        UpdateLocalChatModelButton.Content = ar ? "تحديث نموذج Qwen بأمان" : "Update the Qwen model safely";
+
         UpdateClockDisplay();
         UpdateWeatherDisplay();
         AppRuntime.Tray?.SetLanguage(AppRuntime.Settings.Language);
@@ -1005,7 +1022,7 @@ public partial class MainWindow
                 await _localVoiceService.EnsureReadyAsync(progress, setupToken);
                 _localVoiceReady = _localVoiceService.IsReady;
                 if (!_localVoiceReady)
-                    _localVoiceSetupError = "اكتملت خطوة التجهيز دون أن يؤكد محرك الصوت جاهزيته.";
+                    _localVoiceSetupError = LocalizedStrings.Pick("اكتملت خطوة التجهيز دون أن يؤكد محرك الصوت جاهزيته.", "The setup step finished without the voice engine confirming it is ready.");
             }
             catch (OperationCanceledException) when (setupCancellation.IsCancellationRequested)
             {

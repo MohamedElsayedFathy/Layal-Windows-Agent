@@ -210,18 +210,18 @@
                             </Border>
 
                             <StackPanel Grid.Row="2" Margin="6,0,6,14">
-                                <TextBlock Text="وصول سريع" FontSize="13" FontWeight="SemiBold"
+                                <TextBlock x:Name="QuickAccessTitle" Text="وصول سريع" FontSize="13" FontWeight="SemiBold"
                                            Foreground="{DynamicResource Layal.Muted}" Margin="0,0,0,6"/>
                                 <WrapPanel>
                                     <Button x:Name="OpenNotepadButton" Content="فتح المفكرة (اختبار فعلي)" Click="OpenNotepadButton_Click"
                                             MinHeight="44" Padding="18,10"/>
-                                    <Button Content="فتح المهام" Click="DockTasksButton_Click" MinHeight="44" Padding="18,10"/>
-                                    <Button Content="فتح الذاكرة" Click="DockMemoryButton_Click" MinHeight="44" Padding="18,10"/>
+                                    <Button x:Name="OpenTasksButton" Content="فتح المهام" Click="DockTasksButton_Click" MinHeight="44" Padding="18,10"/>
+                                    <Button x:Name="OpenMemoryButton" Content="فتح الذاكرة" Click="DockMemoryButton_Click" MinHeight="44" Padding="18,10"/>
                                 </WrapPanel>
                             </StackPanel>
 
                             <StackPanel Grid.Row="3" Margin="8,0,8,0">
-                                <TextBlock Text="ملاحظة حول حالة الميزات" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Layal.Muted}"/>
+                                <TextBlock x:Name="FeatureStatusNoteTitle" Text="ملاحظة حول حالة الميزات" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Layal.Muted}"/>
                                 <TextBlock x:Name="HomeCaveat"
                                            Text="الوظائف غير المكتملة لن يتم عرضها كأنها تعمل: الصوت، والتحكم العام في Windows، وأتمتة المتصفح، والبث الحقيقي للكاميرات ستضاف في مراحل لاحقة."
                                            Foreground="{DynamicResource Layal.Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
@@ -711,7 +711,7 @@
                             </Border>
                         </Expander>
                     </StackPanel>
-                                            <GroupBox Grid.Row="2" Grid.Column="0" Header="سجل تنفيذ المهمة" Foreground="{DynamicResource Layal.Text}" BorderBrush="{DynamicResource Layal.Border}" Background="{DynamicResource Layal.Panel}" Padding="8" Margin="0,0,6,0">
+                                            <GroupBox x:Name="TaskLogGroupBox" Grid.Row="2" Grid.Column="0" Header="سجل تنفيذ المهمة" Foreground="{DynamicResource Layal.Text}" BorderBrush="{DynamicResource Layal.Border}" Background="{DynamicResource Layal.Panel}" Padding="8" Margin="0,0,6,0">
                             <Grid>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                                 <Button x:Name="CopyTaskLogButton" Grid.Row="0" Content="نسخ سجل التنفيذ" Click="CopyTaskLogButton_Click" HorizontalAlignment="Right" Margin="2,0,2,6"/>
@@ -885,7 +885,7 @@
                                     <TextBlock Text="◉" FontSize="38" Foreground="{DynamicResource Layal.Cyan}"
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-                                <TextBlock Grid.Row="1" Text="لا يوجد مصدر كاميرا متصل حاليًا"
+                                <TextBlock x:Name="CamerasEmptyStateText" Grid.Row="1" Text="لا يوجد مصدر كاميرا متصل حاليًا"
                                            FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center"
                                            TextAlignment="Center" Margin="0,0,0,10"/>
 
@@ -909,7 +909,7 @@
                                                TextAlignment="Left" FontSize="13.5"/>
                                     <Border Background="{DynamicResource Layal.HeaderGradient}" CornerRadius="14"
                                             Padding="14" Margin="0,18,0,0" BorderBrush="{DynamicResource Layal.Border}" BorderThickness="1">
-                                        <TextBlock Text="لن تظهر أي صورة أو بث إلا بعد إضافة مصدر حقيقي ومنح الإذن اللازم."
+                                        <TextBlock x:Name="CamerasPermissionNoteText" Text="لن تظهر أي صورة أو بث إلا بعد إضافة مصدر حقيقي ومنح الإذن اللازم."
                                                    Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap"
                                                    TextAlignment="Left" FontSize="12.5"/>
                                     </Border>
@@ -1166,7 +1166,7 @@
                     <StackPanel Margin="20" MaxWidth="1000" HorizontalAlignment="Stretch">
                         <StackPanel Margin="4,0,4,8">
                                 <TextBlock x:Name="SettingsHeading" FontSize="22" Text="الإعدادات والاتصال" FontWeight="SemiBold" Margin="0,0,0,12" Style="{StaticResource Layal.PageHeading}"/>
-                                <TextBlock Text="خصص تجربة Layal، وأدر مزودي الذكاء الاصطناعي والصوت والخصوصية واللغة من مكان واحد." Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="SettingsPageIntroText" Text="خصص تجربة Layal، وأدر مزودي الذكاء الاصطناعي والصوت والخصوصية واللغة من مكان واحد." Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap"/>
                             </StackPanel>
                         <Grid Margin="0,4,0,0">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

@@ -109,7 +109,7 @@ public sealed class VoiceTutLocalService : IDisposable
         Directory.CreateDirectory(InstallRoot);
         Directory.CreateDirectory(ModelCacheRoot);
         if (!File.Exists(BridgeScriptPath))
-            throw new FileNotFoundException("ملف تشغيل VoiceTut المحلي غير موجود ضمن نسخة Layal المنشورة.", BridgeScriptPath);
+            throw new FileNotFoundException(LocalizedStrings.Pick("ملف تشغيل VoiceTut المحلي غير موجود ضمن نسخة Layal المنشورة.", "The local VoiceTut runtime file is not present in this Layal build."), BridgeScriptPath);
 
         var manifestPath = Path.Combine(InstallRoot, InstallMarker);
         var expectedManifest = $"model={ModelId}\nrevision={ModelRevision}\nomnivoice={OmniVoiceCommit}\nvoicetut={VoiceTutCommit}\ntorch=2.8.0\n";
@@ -164,7 +164,7 @@ public sealed class VoiceTutLocalService : IDisposable
                     venvArgs,
                     ProcessInstallTimeout,
                     cancellationToken,
-                    "إنشاء بيئة Python المعزولة").ConfigureAwait(false);
+                    LocalizedStrings.Pick("إنشاء بيئة Python المعزولة", "Creating the isolated Python environment")).ConfigureAwait(false);
             }
 
             _pythonExecutable = PythonExecutablePath;
@@ -186,7 +186,7 @@ public sealed class VoiceTutLocalService : IDisposable
                     {
                         "-m", "pip", "install", "--disable-pip-version-check",
                         "pip==" + PinnedPipVersion
-                    }, ProcessInstallTimeout, token, "تحديث pip", progress, LocalResourceIds.PyTorch).ConfigureAwait(false);
+                    }, ProcessInstallTimeout, token, LocalizedStrings.Pick("تحديث pip", "Updating pip"), progress, LocalResourceIds.PyTorch).ConfigureAwait(false);
 
                     var torchIndex = cudaDeviceDetected
                         ? "https://download.pytorch.org/whl/cu128"
@@ -196,7 +196,7 @@ public sealed class VoiceTutLocalService : IDisposable
                         "-m", "pip", "install", "--disable-pip-version-check",
                         "--index-url", torchIndex, "--no-deps",
                         "torch==2.8.0", "torchaudio==2.8.0"
-                    }, ProcessInstallTimeout, token, "تثبيت PyTorch", progress, LocalResourceIds.PyTorch).ConfigureAwait(false);
+                    }, ProcessInstallTimeout, token, LocalizedStrings.Pick("تثبيت PyTorch", "Installing PyTorch"), progress, LocalResourceIds.PyTorch).ConfigureAwait(false);
                     await InstallTorchDependenciesFromPyPiAsync(token, progress).ConfigureAwait(false);
 
                     if (cudaDeviceDetected)
@@ -215,7 +215,7 @@ public sealed class VoiceTutLocalService : IDisposable
                                 "-m", "pip", "install", "--disable-pip-version-check", "--force-reinstall",
                                 "--index-url", "https://download.pytorch.org/whl/cpu", "--no-deps",
                                 "torch==2.8.0", "torchaudio==2.8.0"
-                            }, ProcessInstallTimeout, token, "تثبيت PyTorch CPU", progress, LocalResourceIds.PyTorch).ConfigureAwait(false);
+                            }, ProcessInstallTimeout, token, LocalizedStrings.Pick("تثبيت PyTorch CPU", "Installing PyTorch CPU"), progress, LocalResourceIds.PyTorch).ConfigureAwait(false);
                         }
                     }
                 },
@@ -231,7 +231,7 @@ public sealed class VoiceTutLocalService : IDisposable
                 {
                     "-m", "pip", "install", "--disable-pip-version-check",
                     $"https://github.com/k2-fsa/OmniVoice/archive/{OmniVoiceCommit}.zip"
-                }, ProcessInstallTimeout, token, "تثبيت OmniVoice", progress, LocalResourceIds.OmniVoice),
+                }, ProcessInstallTimeout, token, LocalizedStrings.Pick("تثبيت OmniVoice", "Installing OmniVoice"), progress, LocalResourceIds.OmniVoice),
                 VerifyOmniVoicePackageAsync,
                 cancellationToken).ConfigureAwait(false);
 
@@ -244,7 +244,7 @@ public sealed class VoiceTutLocalService : IDisposable
                 {
                     "-m", "pip", "install", "--disable-pip-version-check",
                     $"https://github.com/MohammedAly22/VoiceTuT-TTS/archive/{VoiceTutCommit}.zip"
-                }, ProcessInstallTimeout, token, "تثبيت VoiceTut", progress, LocalResourceIds.VoiceTut),
+                }, ProcessInstallTimeout, token, LocalizedStrings.Pick("تثبيت VoiceTut", "Installing VoiceTut"), progress, LocalResourceIds.VoiceTut),
                 VerifyVoiceTutPackageAsync,
                 cancellationToken).ConfigureAwait(false);
 
@@ -252,7 +252,7 @@ public sealed class VoiceTutLocalService : IDisposable
                 new[] { "-m", "pip", "check" },
                 TimeSpan.FromMinutes(3),
                 cancellationToken,
-                "فحص اعتماديات Python",
+                LocalizedStrings.Pick("فحص اعتماديات Python", "Checking Python dependencies"),
                 progress).ConfigureAwait(false);
 
             var packageInventory = await RunCommandAsync(
@@ -260,7 +260,7 @@ public sealed class VoiceTutLocalService : IDisposable
                 new[] { "-m", "pip", "freeze", "--all" },
                 TimeSpan.FromMinutes(2),
                 cancellationToken,
-                "تسجيل إصدارات مكتبات Python").ConfigureAwait(false);
+                LocalizedStrings.Pick("تسجيل إصدارات مكتبات Python", "Recording Python library versions")).ConfigureAwait(false);
             await File.WriteAllTextAsync(
                 Path.Combine(InstallRoot, PythonEnvironmentFreeze),
                 packageInventory.Output,
@@ -320,7 +320,7 @@ public sealed class VoiceTutLocalService : IDisposable
             cancellationToken).ConfigureAwait(false);
 
         if (!IsReady)
-            throw new InvalidOperationException("لم يؤكد VoiceTut اكتمال تثبيت الموارد المحلية المطلوبة.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("لم يؤكد VoiceTut اكتمال تثبيت الموارد المحلية المطلوبة.", "VoiceTut did not confirm that the required local resources finished installing."));
 
         progress?.Report(new LocalSpeechProgress(
             "VoiceTut جاهز محليًا: Voice Design فقط، دون أصوات مرجعية أو استنساخ.",
@@ -465,7 +465,7 @@ public sealed class VoiceTutLocalService : IDisposable
                 new[] { "-c", "import omnivoice" },
                 TimeSpan.FromMinutes(2),
                 cancellationToken,
-                "التحقق من OmniVoice").ConfigureAwait(false);
+                LocalizedStrings.Pick("التحقق من OmniVoice", "Verifying OmniVoice")).ConfigureAwait(false);
             return true;
         }
         catch (Exception exception) when (
@@ -484,13 +484,13 @@ public sealed class VoiceTutLocalService : IDisposable
                 new[] { "-c", "import voicetut_tts" },
                 TimeSpan.FromMinutes(2),
                 cancellationToken,
-                "التحقق من VoiceTut").ConfigureAwait(false);
+                LocalizedStrings.Pick("التحقق من VoiceTut", "Verifying VoiceTut")).ConfigureAwait(false);
             await RunCommandAsync(
                 PythonExecutablePath,
                 new[] { "-m", "pip", "check" },
                 TimeSpan.FromMinutes(3),
                 cancellationToken,
-                "فحص اعتماديات Python").ConfigureAwait(false);
+                LocalizedStrings.Pick("فحص اعتماديات Python", "Checking Python dependencies")).ConfigureAwait(false);
             return true;
         }
         catch (Exception exception) when (
@@ -658,7 +658,7 @@ public sealed class VoiceTutLocalService : IDisposable
             }
 
             if (!completed)
-                throw new InvalidOperationException("انقطع بث VoiceTut قبل اكتماله.");
+                throw new InvalidOperationException(LocalizedStrings.Pick("انقطع بث VoiceTut قبل اكتماله.", "The VoiceTut stream stopped before it finished."));
 
             if (playbackStarted && buffer is not null && output is not null && stopped is not null)
             {
@@ -666,13 +666,13 @@ public sealed class VoiceTutLocalService : IDisposable
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     if (DateTimeOffset.UtcNow > drainDeadline)
-                        throw new TimeoutException("انتهى وقت انتظار تشغيل مقاطع الصوت المتبقية.");
+                        throw new TimeoutException(LocalizedStrings.Pick("انتهى وقت انتظار تشغيل مقاطع الصوت المتبقية.", "Timed out waiting for the remaining audio segments to play."));
                     await Task.Delay(25, cancellationToken).ConfigureAwait(false);
                 }
                 output.Stop();
                 var stopResult = await stopped.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken).ConfigureAwait(false);
                 if (stopResult.Exception is not null)
-                    throw new InvalidOperationException("تعذر تشغيل صوت VoiceTut على جهاز الإخراج المحدد.", stopResult.Exception);
+                    throw new InvalidOperationException(LocalizedStrings.Pick("تعذر تشغيل صوت VoiceTut على جهاز الإخراج المحدد.", "Could not play VoiceTut audio on the selected output device."), stopResult.Exception);
             }
             _ = totalAudioSeconds;
         }
@@ -699,7 +699,7 @@ public sealed class VoiceTutLocalService : IDisposable
     {
         if (await IsServerHealthyAsync(cancellationToken)) return;
         if (!File.Exists(PythonExecutablePath) || !File.Exists(Path.Combine(InstallRoot, InstallMarker)))
-            throw new InvalidOperationException("جهّز VoiceTut من إعدادات الصوت المحلي أولًا.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("جهّز VoiceTut من إعدادات الصوت المحلي أولًا.", "Set up VoiceTut from the local voice settings first."));
 
         StopServer();
         var port = GetFreeLoopbackPort();
@@ -741,7 +741,7 @@ public sealed class VoiceTutLocalService : IDisposable
         };
         process.Exited += (_, _) => Trace.TraceError("VoiceTut local server exited with code {0}.", TryGetExitCode(process));
         if (!process.Start())
-            throw new InvalidOperationException("تعذر تشغيل خادم VoiceTut المحلي.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("تعذر تشغيل خادم VoiceTut المحلي.", "The local VoiceTut server could not be started."));
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         lock (_processSync) _serverProcess = process;
@@ -757,13 +757,13 @@ public sealed class VoiceTutLocalService : IDisposable
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (process.HasExited)
-                    throw new InvalidOperationException("توقّف خادم VoiceTut أثناء بدء التشغيل. " + _lastStartupLog);
+                    throw new InvalidOperationException(LocalizedStrings.Pick("توقّف خادم VoiceTut أثناء بدء التشغيل. ", "The VoiceTut server stopped while starting. ") + _lastStartupLog);
                 if (await IsServerHealthyAsync(cancellationToken))
                     return;
                 await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken).ConfigureAwait(false);
             }
 
-            throw new TimeoutException("لم يصبح خادم VoiceTut المحلي جاهزًا خلال المهلة المحددة. " + _lastStartupLog);
+            throw new TimeoutException(LocalizedStrings.Pick("لم يصبح خادم VoiceTut المحلي جاهزًا خلال المهلة المحددة. ", "The local VoiceTut server did not become ready within the time limit. ") + _lastStartupLog);
         }
         catch
         {
@@ -820,7 +820,7 @@ public sealed class VoiceTutLocalService : IDisposable
             "--index-url", "https://pypi.org/simple", "--only-binary", ":all:",
         };
         args.AddRange(TorchDependencyPins);
-        return RunPythonAsync(args.ToArray(), ProcessInstallTimeout, token, "تثبيت اعتماديات PyTorch", progress, LocalResourceIds.PyTorch);
+        return RunPythonAsync(args.ToArray(), ProcessInstallTimeout, token, LocalizedStrings.Pick("تثبيت اعتماديات PyTorch", "Installing PyTorch dependencies"), progress, LocalResourceIds.PyTorch);
     }
 
     private async Task RunPythonAsync(
@@ -920,7 +920,7 @@ public sealed class VoiceTutLocalService : IDisposable
                     arguments,
                     TimeSpan.FromMinutes(10),
                     token,
-                    "تثبيت Python الرسمي داخل مجلد ليال",
+                    LocalizedStrings.Pick("تثبيت Python الرسمي داخل مجلد ليال", "Installing the official Python inside the Layal folder"),
                     progress).ConfigureAwait(false);
 
                 return await VerifyPythonExecutableAsync(
@@ -929,7 +929,7 @@ public sealed class VoiceTutLocalService : IDisposable
 
         if (!await VerifyPythonExecutableAsync(
                 ManagedPythonExecutablePath, ManagedPythonVersion, cancellationToken).ConfigureAwait(false))
-            throw new InvalidOperationException("لم يجتز Python المثبّت داخل مجلد ليال فحص الإصدار والمعمارية.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("لم يجتز Python المثبّت داخل مجلد ليال فحص الإصدار والمعمارية.", "The Python installed inside the Layal folder failed the version and architecture check."));
 
         progress?.Report(new LocalSpeechProgress(
             "أصبح Python 3.13.17 x64 جاهزًا داخل مجلد بيانات ليال.",
@@ -1106,7 +1106,7 @@ public sealed class VoiceTutLocalService : IDisposable
                     "-c",
                     "import struct,sys; raise SystemExit(0 if (3,11) <= sys.version_info[:2] < (3,14) and struct.calcsize('P') == 8 else 2)"
                 }).ToArray();
-                var result = await RunCommandAsync(executable, args, TimeSpan.FromSeconds(15), cancellationToken, "فحص Python");
+                var result = await RunCommandAsync(executable, args, TimeSpan.FromSeconds(15), cancellationToken, LocalizedStrings.Pick("فحص Python", "Checking Python"));
                 if (result.ExitCode == 0)
                     return (executable, prefix);
             }
@@ -1191,12 +1191,12 @@ public sealed class VoiceTutLocalService : IDisposable
         try
         {
             if (!process.Start())
-                throw new InvalidOperationException($"تعذر بدء خطوة {operation}.");
+                throw new InvalidOperationException(LocalizedStrings.Pick($"تعذر بدء خطوة {operation}.", $"Could not start the {operation} step."));
         }
         catch (Win32Exception exception)
         {
             throw new InvalidOperationException(
-                $"تعذر العثور على الأداة المطلوبة لتنفيذ {operation}: {exception.Message}", exception);
+                LocalizedStrings.Pick($"تعذر العثور على الأداة المطلوبة لتنفيذ {operation}: {exception.Message}", $"The tool required for {operation} was not found: {exception.Message}"), exception);
         }
 
         using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -1335,7 +1335,7 @@ public sealed class VoiceTutLocalService : IDisposable
             throw new ArgumentException("يجب أن يتضمن وصف الصوت كلمة female وألا يتجاوز 500 حرف.");
         if (new[] { "ref_audio", "reference audio", "speaker=", "clone", "voice cloning" }
             .Any(term => value.Contains(term, StringComparison.OrdinalIgnoreCase)))
-            throw new ArgumentException("يدعم تكامل ليال تصميم الصوت فقط ولا يقبل استنساخ صوت أو ملفًا مرجعيًا.");
+            throw new ArgumentException(LocalizedStrings.Pick("يدعم تكامل ليال تصميم الصوت فقط ولا يقبل استنساخ صوت أو ملفًا مرجعيًا.", "The Layal integration supports voice design only; it does not accept voice cloning or a reference audio file."));
         return value;
     }
 
