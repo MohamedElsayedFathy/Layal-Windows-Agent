@@ -37,6 +37,8 @@ public sealed partial class TaskApprovalWindow : Window
         AutomationProperties.SetName(DetailsText, isArabic ? "تفاصيل الإجراء المطلوب" : "Requested action details");
         AutomationProperties.SetName(DeclineButton, isArabic ? "رفض الإجراء فقط" : "Decline this action only");
         AutomationProperties.SetName(ApproveButton, isArabic ? "الموافقة على الإجراء" : "Approve the action");
+        AutomationProperties.SetName(HeadingText, isArabic ? "إجراء الموافقة" : "Approval action");
+        AutomationProperties.SetName(IntroText, isArabic ? "شرح الموافقة" : "Approval explanation");
     }
 
     public bool ShowForApproval(CancellationToken cancellationToken)

@@ -32,5 +32,25 @@ public partial class MainWindow
         AutomationProperties.SetName(VoiceSpeedSlider, ar ? "سرعة توليد الصوت" : "Voice generation speed");
         AutomationProperties.SetName(VoiceNormalizationCheckbox, ar ? "تطبيع الكلام المصري" : "Egyptian speech normalization");
         AutomationProperties.SetHelpText(VoiceNormalizationCheckbox, ar ? "توسيع الأرقام والتواريخ والأوقات والعملات والروابط والاختصارات مع الحفاظ على التشكيل المكتوب." : "Expands numbers, dates, times, currencies, links and abbreviations while keeping written diacritics.");
+        AutomationProperties.SetName(WeatherIconText, ar ? "رمز حالة الطقس" : "Weather condition icon");
+        AutomationProperties.SetName(WeatherLocationText, ar ? "مدينة الطقس" : "Weather city");
+        AutomationProperties.SetName(VisionAttachmentStatus, ar ? "حالة الصورة المرفقة" : "Attached image status");
+        AutomationProperties.SetName(DocumentAttachmentStatus, ar ? "حالة الملف النصي المرفق" : "Attached text file status");
+        AutomationProperties.SetName(GameModeButton, ar ? "تفعيل وضع الألعاب اليدوي" : "Turn on manual game mode");
+        AutomationProperties.SetHelpText(GameModeButton, ar ? "يفتح HUD فوق سطح المكتب ويوقف المتابعة الاستباقية فقط. التذكيرات التي أنشأتها تستمر كالمعتاد؛ لا يقرأ بيانات اللعبة ولا يتحكم بها." : "Shows a HUD over the desktop and pauses proactive follow-up only. Reminders you created keep working; it does not read or control game data.");
+        AutomationProperties.SetName(ProactiveCheckInPrivacyNote, ar ? "حدود خصوصية تذكيرات المتابعة" : "Proactive reminder privacy limits");
+        AutomationProperties.SetName(TaskProgressStatus, ar ? "تقدم خطوات المهمة" : "Task step progress");
+        AutomationProperties.SetName(LocalAiStatusText, ar ? "حالة نواة ليال والصوت المحلي" : "Layal core and local voice status");
+        AutomationProperties.SetName(AudioDeviceStatus, ar ? "حالة أجهزة الصوت" : "Audio device status");
+        AutomationProperties.SetName(AudioInputDiagnosticStatus, ar ? "نتيجة اختبار الميكروفون" : "Microphone test result");
+        AutomationProperties.SetName(VoiceDeliveryStyleDisclosure, ar ? "حدود نبرة الإلقاء" : "Delivery style limits");
+        AutomationProperties.SetName(VoiceDesignDisclosure, ar ? "حدود تصميم الصوت" : "Voice design limits");
+        AutomationProperties.SetName(VoiceTutMetricsText, ar ? "مؤشرات أداء VoiceTut" : "VoiceTut performance metrics");
+        AutomationProperties.SetName(AssistantPersonaDisclosure, ar ? "حدود نمط الرد" : "Response style limits");
+        AutomationProperties.SetName(QuickAskHotkeyStatus, ar ? "حالة تسجيل اختصار السؤال السريع" : "Quick ask shortcut registration status");
+        AutomationProperties.SetName(ThemePresetPrivacyNote, ar ? "ملاحظة أولوية التباين العالي" : "High contrast priority note");
+        AutomationProperties.SetName(MinimizeWindowButton, ar ? "تصغير النافذة" : "Minimize window");
+        AutomationProperties.SetName(MaximizeWindowButton, ar ? "تكبير أو استعادة النافذة" : "Maximize or restore window");
+        AutomationProperties.SetName(CloseWindowButton, ar ? "إغلاق النافذة" : "Close window");
     }
 }
