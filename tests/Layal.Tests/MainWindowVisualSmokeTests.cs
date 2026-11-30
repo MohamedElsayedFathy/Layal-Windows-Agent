@@ -1609,7 +1609,7 @@ public sealed class MainWindowVisualSmokeTests
         AssertAutomationName(window, "WeatherLocationText", isArabic ? "مدينة الطقس" : "Weather city");
         AssertAutomationName(window, "VisionAttachmentStatus", isArabic ? "حالة الصورة المرفقة" : "Attached image status");
         AssertAutomationName(window, "DocumentAttachmentStatus", isArabic ? "حالة الملف النصي المرفق" : "Attached text file status");
-        AssertAutomationName(window, "GameModeButton", isArabic ? "تفعيل وضع الألعاب اليدوي" : "Turn on manual game mode");
+        AssertAutomationName(window, "GameModeButton", isArabic ? "تفعيل وضع الألعاب اليدوي" : "Enable manual game mode");
         AssertAutomationName(window, "LocalAiStatusText", isArabic ? "حالة نواة ليال والصوت المحلي" : "Layal core and local voice status");
         AssertAutomationName(window, "MinimizeWindowButton", isArabic ? "تصغير النافذة" : "Minimize window");
         AssertAutomationName(window, "MaximizeWindowButton", isArabic ? "تكبير أو استعادة النافذة" : "Maximize or restore window");
