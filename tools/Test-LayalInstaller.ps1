@@ -32,6 +32,35 @@ if ($env:GITHUB_ACTIONS -ne 'true' -and $env:LAYAL_ALLOW_INSTALLER_TESTS -ne '1'
     throw 'Refusing to run destructive installer tests outside CI unless LAYAL_ALLOW_INSTALLER_TESTS=1 is explicitly set in a disposable VM.'
 }
 
+function Assert-OcrNativeRuntime {
+    $registry = [Microsoft.Win32.RegistryKey]::OpenBaseKey(
+        [Microsoft.Win32.RegistryHive]::LocalMachine,
+        [Microsoft.Win32.RegistryView]::Registry64
+    )
+    try {
+        $runtime = $registry.OpenSubKey('SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64')
+        if ($null -eq $runtime) {
+            throw 'The Visual C++ v14 x64 runtime registry key is missing.'
+        }
+        try {
+            $installed = [int]$runtime.GetValue('Installed', 0)
+            $major = [int]$runtime.GetValue('Major', 0)
+            $minor = [int]$runtime.GetValue('Minor', 0)
+        }
+        finally {
+            $runtime.Close()
+        }
+    }
+    finally {
+        $registry.Close()
+    }
+
+    if ($installed -ne 1 -or ($major -lt 14) -or ($major -eq 14 -and $minor -lt 50)) {
+        throw 'Installer lifecycle tests require Microsoft Visual C++ v14 x64 Redistributable 14.50 or later. CI must run tools/Install-LayalOcrRuntime.ps1 first.'
+    }
+    Write-Host "PASS: required OCR native runtime detected (v$major.$minor or later)."
+}
+
 function Normalize-FullPath {
     param([Parameter(Mandatory = $true)][string]$Path)
     return [IO.Path]::GetFullPath($Path).TrimEnd([char[]]@([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar))
@@ -214,6 +243,7 @@ function Invoke-QuietInstaller {
 }
 
 try {
+    Assert-OcrNativeRuntime
     $existingLayalEntries = @(Get-LayalUninstallEntries)
     if ($existingLayalEntries.Count -ne 0) {
         throw "Refusing installer lifecycle tests because this user already has $($existingLayalEntries.Count) Layal uninstall registration(s). Use a clean disposable Windows profile."
