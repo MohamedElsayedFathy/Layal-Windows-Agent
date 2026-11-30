@@ -43,4 +43,15 @@ if ($setupSource -notmatch '(?i)Only local OCR' -or $setupSource -notmatch '(?i)
     throw 'The warning must explain that OCR is affected while other Layal features remain usable.'
 }
 
-Write-Host 'PASS: missing Visual C++ OCR runtime warns the user but does not block Layal installation.'
+$servicePath = Join-Path $PSScriptRoot '..\src\Layal.Desktop\Services\DocumentTextExtractionService.cs'
+$servicePath = [IO.Path]::GetFullPath($servicePath)
+if (-not (Test-Path -LiteralPath $servicePath -PathType Leaf)) {
+    throw "OCR extraction service was not found: $servicePath"
+}
+$serviceSource = Get-Content -LiteralPath $servicePath -Raw -Encoding utf8
+if ($serviceSource -notmatch '(?i)restart Layal before retrying OCR' -or
+    $serviceSource -notmatch '(?i)Other Layal features remain available') {
+    throw 'The OCR runtime error must explain the recovery step and confirm that other Layal features remain available.'
+}
+
+Write-Host 'PASS: missing Visual C++ OCR runtime warns the user without blocking Layal installation, and the OCR error explains how to recover.'
