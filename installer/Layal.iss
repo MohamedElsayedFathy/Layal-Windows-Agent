@@ -83,18 +83,19 @@ function InitializeSetup: Boolean;
 var
   ResultCode: Integer;
 begin
+  { Missing OCR runtime must never prevent the main Layal application from being installed. }
   Result := True;
   if not HasRequiredVcRuntime then
   begin
     if MsgBox(
-      'Layal OCR requires Microsoft Visual C++ v14 x64 Redistributable 14.50 or later.' + #13#10 + #13#10 +
-      'The installer will not download or install this system prerequisite automatically.' + #13#10 +
-      'Open the official Microsoft download guidance now? Install the x64 package, then run Layal Setup again.',
+      'Layal can still be installed and used normally without this prerequisite.' + #13#10 + #13#10 +
+      'Only local OCR (reading text from images and scanned documents) will be unavailable until the Microsoft Visual C++ v14 x64 Redistributable 14.50 or later is installed.' + #13#10 + #13#10 +
+      'After installing the x64 runtime from Microsoft, close and restart Layal before using OCR.' + #13#10 + #13#10 +
+      'Open the official Microsoft download guidance now? Choose No to continue installing Layal without OCR for now.',
       mbConfirmation, MB_YESNO) = IDYES then
       ShellExec('open',
         'https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist',
         '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
-    Result := False;
   end;
 end;
 
