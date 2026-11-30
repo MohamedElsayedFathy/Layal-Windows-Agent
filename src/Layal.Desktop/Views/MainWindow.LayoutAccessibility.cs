@@ -194,7 +194,7 @@ public partial class MainWindow
         }
     }
 
-    private void WindowRoot_LayoutUpdated(object sender, EventArgs e) => UpdateMainTabsNavigationMargin();
+    private void WindowRoot_LayoutUpdated(object? sender, EventArgs e) => UpdateMainTabsNavigationMargin();
 
     private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
     {
