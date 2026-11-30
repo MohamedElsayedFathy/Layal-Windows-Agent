@@ -816,10 +816,36 @@
                     <Border Grid.Row="2" Grid.Column="1" Margin="8,0,0,0" Padding="16" CornerRadius="16" VerticalAlignment="Top"
                             Background="{DynamicResource Layal.GlassFill}" BorderBrush="{DynamicResource Layal.GlassBorderBrush}" BorderThickness="1">
                         <StackPanel>
-                            <TextBlock Text="المهارة المختارة" FontSize="12.5" Foreground="{DynamicResource Layal.Muted}" Margin="0,0,0,6"/>
-                            <TextBlock Text="{Binding SelectedItem.Name, ElementName=SkillsList}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Layal.Text}" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding SelectedItem.Description, ElementName=SkillsList}" Foreground="{DynamicResource Layal.Text}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                            <TextBlock Text="{Binding SelectedItem.ValidationStatus, ElementName=SkillsList}" FontSize="12.5" Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            <TextBlock x:Name="SkillDetailHeading" Text="المهارة المختارة" FontSize="12.5" Foreground="{DynamicResource Layal.Muted}" Margin="0,0,0,6"/>
+                            <StackPanel x:Name="SkillDetailContent">
+                                <StackPanel.Style>
+                                    <Style TargetType="{x:Type StackPanel}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedItem, ElementName=SkillsList}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="{Binding SelectedItem.Name, ElementName=SkillsList}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Layal.Text}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SelectedItem.Description, ElementName=SkillsList}" Foreground="{DynamicResource Layal.Text}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                <TextBlock Text="{Binding SelectedItem.ValidationStatus, ElementName=SkillsList}" FontSize="12.5" Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="SkillDetailEmptyStateText"
+                                       Text="لا توجد مهارة مختارة. اختر مهارة من القائمة لعرض تفاصيلها."
+                                       AutomationProperties.Name="لا توجد مهارة مختارة"
+                                       Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap">
+                                <TextBlock.Style>
+                                    <Style TargetType="{x:Type TextBlock}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedItem, ElementName=SkillsList}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </StackPanel>
                     </Border>
                 </Grid>
