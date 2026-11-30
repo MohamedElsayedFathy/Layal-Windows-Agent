@@ -1599,7 +1599,11 @@ public sealed class MainWindowVisualSmokeTests
     private static void AssertMainWindowAccessibilityNames(MainWindow window, string language)
     {
         var isArabic = string.Equals(language, "ar", StringComparison.Ordinal);
-        AssertAutomationName(window, "CameraVisionIndicator", isArabic ? "حالة كاميرا الرؤية" : "Camera vision status");
+        AssertAutomationName(window, "CameraVisionIndicator", isArabic ? "الكاميرا نشطة" : "Camera active");
+        var cameraStatus = window.FindName("CameraVisionStatusText") as TextBlock
+            ?? throw new InvalidOperationException("CameraVisionStatusText was not found.");
+        Assert.AreEqual(isArabic ? "كاميرا الكمبيوتر نشطة" : "Computer camera active", cameraStatus.Text,
+            "The visible camera status text must follow the current UI language when no camera is open.");
         AssertAutomationName(window, "VoiceConversationIndicator", isArabic ? "حالة الميكروفون للمحادثة الصوتية" : "Voice conversation microphone status");
         AssertAutomationName(window, "WeatherIconText", isArabic ? "رمز حالة الطقس" : "Weather condition icon");
         AssertAutomationName(window, "WeatherLocationText", isArabic ? "مدينة الطقس" : "Weather city");
