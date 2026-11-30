@@ -1610,6 +1610,9 @@ public sealed class MainWindowVisualSmokeTests
         AssertAutomationName(window, "VisionAttachmentStatus", isArabic ? "حالة الصورة المرفقة" : "Attached image status");
         AssertAutomationName(window, "DocumentAttachmentStatus", isArabic ? "حالة الملف النصي المرفق" : "Attached text file status");
         AssertAutomationName(window, "GameModeButton", isArabic ? "تفعيل وضع الألعاب اليدوي" : "Enable manual game mode");
+        AssertAutomationHelpText(window, "GameModeButton", isArabic
+            ? "HUD يعرض الوقت وحالة ليال والاختصار العام للسؤال السريع. لا يقرأ بيانات اللعبة ولا يحقن إدخالًا. الكشف التلقائي اختياري بقائمة سماح. الإخفاء لا يستأنف المتابعة الاستباقية ما دامت اللعبة المسموح بها في المقدمة."
+            : "The HUD shows the clock, Layal status, and Quick Ask hotkey. It does not inspect game data or inject input. Automatic detection is optional and allowlist-only. Hiding the HUD does not resume proactive check-ins while the allowed game remains in front.");
         AssertAutomationName(window, "LocalAiStatusText", isArabic ? "حالة نواة ليال والصوت المحلي" : "Layal core and local voice status");
         AssertAutomationName(window, "MinimizeWindowButton", isArabic ? "تصغير النافذة" : "Minimize window");
         AssertAutomationName(window, "MaximizeWindowButton", isArabic ? "تكبير أو استعادة النافذة" : "Maximize or restore window");
@@ -1617,10 +1620,10 @@ public sealed class MainWindowVisualSmokeTests
 
         AssertAutomationHelpText(window, "ChatToolsExpander", isArabic
             ? "افتح هذه المنطقة للوصول إلى التقاط الشاشة والملفات والكاميرا والخصوصية والبريد."
-            : "Open this area for screen capture, files, camera, privacy and email.");
+            : "Expand this section to access screen capture, files, camera, privacy, and email tools.");
         AssertAutomationHelpText(window, "TaskToolsExpander", isArabic
             ? "أدوات Windows والتذكيرات والروتينات وإعدادات المتابعة الاستباقية."
-            : "Windows tools, reminders, routines and proactive follow-up settings.");
+            : "Windows tools, reminders, routines, and proactive check-in settings.");
         AssertAutomationHelpText(window, "VoiceNormalizationCheckbox", isArabic
             ? "توسيع الأرقام والتواريخ والأوقات والعملات والروابط والاختصارات مع الحفاظ على التشكيل المكتوب."
             : "Expands numbers, dates, times, currencies, links and abbreviations while keeping written diacritics.");
