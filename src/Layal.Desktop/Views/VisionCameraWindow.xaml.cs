@@ -118,6 +118,9 @@ public partial class VisionCameraWindow : System.Windows.Window
             ? "لا يوجد محرك رؤية مستقل؛ لا يتم تحليل اللقطة أو إرسالها إلى أي نموذج."
             : "No independent vision engine is available; the frame is not analyzed or sent to any model.");
         AutomationProperties.SetName(CameraStatusText, _isArabic ? "حالة الكاميرا" : "Camera status");
+        RtspAddressLabel.Text = _isArabic ? "عنوان RTSP (اختياري)" : "RTSP address (optional)";
+        CameraUsernameLabel.Text = _isArabic ? "اسم المستخدم" : "Username";
+        CameraPasswordLabel.Text = _isArabic ? "كلمة المرور" : "Password";
     }
 
     private async void VisionCameraWindow_Loaded(object sender, RoutedEventArgs e)

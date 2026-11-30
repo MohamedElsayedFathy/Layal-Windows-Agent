@@ -234,7 +234,7 @@ public sealed class OllamaLocalModelSetupService
             executable = FindOllamaExecutable();
             if (executable is null)
                 throw new InvalidOperationException(
-                    "انتهى مسار تثبيت Ollama، لكن لم أجد ollama.exe. راجع سجل الإعداد ثم أعد المحاولة.");
+                    LocalizedStrings.Pick("انتهى مسار تثبيت Ollama، لكن لم أجد ollama.exe. راجع سجل الإعداد ثم أعد المحاولة.", "The Ollama install finished but ollama.exe was not found. Check the setup log and try again."));
         }
         else
         {
@@ -448,7 +448,7 @@ public sealed class OllamaLocalModelSetupService
             catch (Exception journalError) when (
                 journalError is IOException or UnauthorizedAccessException)
             {
-                progress?.Report("تعذر إغلاق سجل التعافي بعد التحديث؛ استعادة الإصدار السابق بدل إعلان نجاح غير دائم…");
+                progress?.Report(LocalizedStrings.Pick("تعذر إغلاق سجل التعافي بعد التحديث؛ استعادة الإصدار السابق بدل إعلان نجاح غير دائم…", "Could not close the recovery journal after the update; the previous version is being restored instead of reporting a success that would not last…"));
                 try
                 {
                     await RunCommandAsync(
@@ -490,7 +490,7 @@ public sealed class OllamaLocalModelSetupService
             if (!rollbackVerified && File.Exists(ModelUpdateJournalPath))
             {
                 progress?.Report(
-                    "تعذر إثبات اكتمال الرجوع؛ تم الاحتفاظ بسجل التعافي ونسخة الرجوع. لا تحذف مجلد النموذج حتى يكتمل الاسترداد.");
+                    LocalizedStrings.Pick("تعذر إثبات اكتمال الرجوع؛ تم الاحتفاظ بسجل التعافي ونسخة الرجوع. لا تحذف مجلد النموذج حتى يكتمل الاسترداد.", "Rollback completion could not be confirmed; the recovery journal and the backup copy were kept. Do not delete the model folder until recovery finishes."));
             }
             else if (!rollbackVerified)
             {
@@ -511,7 +511,7 @@ public sealed class OllamaLocalModelSetupService
                 catch (Exception exception) when (
                     exception is IOException or UnauthorizedAccessException)
                 {
-                    progress?.Report("تعذر حذف سجل التعافي؛ ستظل نسخة الرجوع محفوظة ليكتمل الاسترداد في التشغيل التالي.");
+                    progress?.Report(LocalizedStrings.Pick("تعذر حذف سجل التعافي؛ ستظل نسخة الرجوع محفوظة ليكتمل الاسترداد في التشغيل التالي.", "Could not delete the recovery journal; the backup copy stays in place so recovery can finish on the next run."));
                 }
 
                 // The rollback alias is removed only after the recovery journal is gone.
@@ -527,7 +527,7 @@ public sealed class OllamaLocalModelSetupService
                     }
                     catch
                     {
-                        progress?.Report("تعذر حذف نسخة الرجوع المؤقتة؛ يمكن حذفها لاحقًا بعد التأكد من سلامة النموذج الحالي.");
+                        progress?.Report(LocalizedStrings.Pick("تعذر حذف نسخة الرجوع المؤقتة؛ يمكن حذفها لاحقًا بعد التأكد من سلامة النموذج الحالي.", "Could not delete the temporary backup copy; it can be removed later once the current model is confirmed healthy."));
                     }
                 }
             }
@@ -606,7 +606,7 @@ public sealed class OllamaLocalModelSetupService
 
         using var process = new Process { StartInfo = start };
         if (!process.Start())
-            throw new InvalidOperationException("تعذر بدء مثبّت Ollama الرسمي.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("تعذر بدء مثبّت Ollama الرسمي.", "The official Ollama installer could not be started."));
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromMinutes(30));
@@ -621,12 +621,12 @@ public sealed class OllamaLocalModelSetupService
             try { await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false); }
             catch { }
             if (cancellationToken.IsCancellationRequested) throw;
-            throw new TimeoutException("انتهت مهلة تثبيت Ollama الرسمي.");
+            throw new TimeoutException(LocalizedStrings.Pick("انتهت مهلة تثبيت Ollama الرسمي.", "The official Ollama installer timed out."));
         }
 
         if (process.ExitCode != 0)
             throw new InvalidOperationException(
-                "فشل مثبّت Ollama الرسمي برمز الخروج " +
+                LocalizedStrings.Pick("فشل مثبّت Ollama الرسمي برمز الخروج ", "The official Ollama installer failed with exit code ") +
                 process.ExitCode.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".");
     }
 
@@ -1474,7 +1474,7 @@ public sealed class OllamaLocalModelSetupService
         }
 
         throw new InvalidOperationException(
-            "لم يستجب خادم Ollama على 127.0.0.1:11434. افتح Ollama من قائمة Start ثم أعد محاولة تجهيز النموذج.");
+            LocalizedStrings.Pick("لم يستجب خادم Ollama على 127.0.0.1:11434. افتح Ollama من قائمة Start ثم أعد محاولة تجهيز النموذج.", "The Ollama server at 127.0.0.1:11434 did not respond. Open Ollama from the Start menu, then try preparing the model again."));
     }
 
     private static async Task RunCommandAsync(
@@ -1503,7 +1503,7 @@ public sealed class OllamaLocalModelSetupService
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             throw new InvalidOperationException(
-                $"تعذر تشغيل {Path.GetFileName(executable)}. تحقق من تثبيت البرنامج وصلاحيات حساب Windows.", ex);
+                LocalizedStrings.Pick($"تعذر تشغيل {Path.GetFileName(executable)}. تحقق من تثبيت البرنامج وصلاحيات حساب Windows.", $"Could not run {Path.GetFileName(executable)}. Check that the program is installed and that your Windows account has permission."), ex);
         }
 
         var stdout = PumpOutputAsync(process.StandardOutput, progress, cancellationToken);
@@ -1524,7 +1524,7 @@ public sealed class OllamaLocalModelSetupService
         await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
         if (process.ExitCode != 0)
             throw new InvalidOperationException(
-                $"{Path.GetFileName(executable)} انتهى برمز الخطأ {process.ExitCode}. راجع حالة Ollama ثم أعد المحاولة.");
+                LocalizedStrings.Pick($"{Path.GetFileName(executable)} انتهى برمز الخطأ {process.ExitCode}. راجع حالة Ollama ثم أعد المحاولة.", $"{Path.GetFileName(executable)} exited with error code {process.ExitCode}. Check the Ollama status and try again."));
     }
 
     private static async Task PumpOutputAsync(

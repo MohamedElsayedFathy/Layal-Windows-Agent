@@ -191,7 +191,7 @@ public sealed class LocalVoiceService
         await _resourceCoordinator.DownloadAsync(
             LocalResourceCatalog.GetRequired(LocalResourceIds.WhisperRuntime),
             whisperArchive,
-            CreateDownloadProgress(progress, "تنزيل محرك تحويل الكلام إلى نص (Whisper)…", LocalResourceIds.WhisperRuntime),
+            CreateDownloadProgress(progress, LocalizedStrings.Pick("تنزيل محرك تحويل الكلام إلى نص (Whisper)…", "Downloading the speech-to-text engine (Whisper)…"), LocalResourceIds.WhisperRuntime),
             cancellationToken,
             async token =>
             {
@@ -203,7 +203,7 @@ public sealed class LocalVoiceService
                 return _whisperExecutable is not null;
             }).ConfigureAwait(false);
         if (_whisperExecutable is null)
-            throw new InvalidOperationException("تعذر التحقق من محرك Whisper وملفاته المستخرجة من الأرشيف الموثوق؛ لم يتم تشغيله.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("تعذر التحقق من محرك Whisper وملفاته المستخرجة من الأرشيف الموثوق؛ لم يتم تشغيله.", "The Whisper engine and the files extracted from the trusted archive could not be verified; it was not started."));
 
         if (!await MatchesExpectedFileAsync(
                 WhisperModelPath, WhisperModelSize, WhisperModelSha256, null, cancellationToken)
@@ -213,14 +213,14 @@ public sealed class LocalVoiceService
         await _resourceCoordinator.DownloadAsync(
             LocalResourceCatalog.GetRequired(LocalResourceIds.WhisperModel),
             WhisperModelPath,
-            CreateDownloadProgress(progress, "تنزيل نموذج فهم الكلام العربي والإنجليزي (Whisper)…", LocalResourceIds.WhisperModel),
+            CreateDownloadProgress(progress, LocalizedStrings.Pick("تنزيل نموذج فهم الكلام العربي والإنجليزي (Whisper)…", "Downloading the Arabic and English speech recognition model (Whisper)…"), LocalResourceIds.WhisperModel),
             cancellationToken).ConfigureAwait(false);
 
         await _voiceTutService.EnsureReadyAsync(progress, cancellationToken);
         DeleteLegacyPiperResources();
 
         Volatile.Write(ref _ready, 1);
-        progress?.Report(new LocalSpeechProgress("أصبح تحويل الكلام والنطق متاحين محليًا على جهازك."));
+        progress?.Report(new LocalSpeechProgress(LocalizedStrings.Pick("أصبح تحويل الكلام والنطق متاحين محليًا على جهازك.", "Speech recognition and speech output are now available locally on your device.")));
     }
 
     private static void DeleteLegacyPiperResources()
@@ -229,7 +229,7 @@ public sealed class LocalVoiceService
         if (Directory.Exists(modelsRoot))
         {
             if ((File.GetAttributes(modelsRoot) & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidOperationException("رفض التطبيق فحص موارد النطق القديمة عبر مسار معاد التوجيه.");
+                throw new InvalidOperationException(LocalizedStrings.Pick("رفض التطبيق فحص موارد النطق القديمة عبر مسار معاد التوجيه.", "The app refused to inspect legacy speech resources through a redirected path."));
 
             foreach (var name in new[]
             {
@@ -240,7 +240,7 @@ public sealed class LocalVoiceService
                 var path = Path.Combine(modelsRoot, name);
                 if (!File.Exists(path)) continue;
                 if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
-                    throw new InvalidOperationException("رفض التطبيق حذف ملف صوت قديم يمثّل رابطًا رمزيًا.");
+                    throw new InvalidOperationException(LocalizedStrings.Pick("رفض التطبيق حذف ملف صوت قديم يمثّل رابطًا رمزيًا.", "The app refused to delete an old speech file that is a symbolic link."));
                 File.Delete(path);
             }
         }
@@ -249,7 +249,7 @@ public sealed class LocalVoiceService
         if (File.Exists(piperArchive))
         {
             if ((File.GetAttributes(piperArchive) & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidOperationException("رفض التطبيق حذف أرشيف Piper عبر مسار معاد التوجيه.");
+                throw new InvalidOperationException(LocalizedStrings.Pick("رفض التطبيق حذف أرشيف Piper عبر مسار معاد التوجيه.", "The app refused to delete the Piper archive through a redirected path."));
             File.Delete(piperArchive);
         }
 
@@ -257,7 +257,7 @@ public sealed class LocalVoiceService
         if (Directory.Exists(piperRoot))
         {
             if ((File.GetAttributes(piperRoot) & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidOperationException("رفض التطبيق حذف مجلد Piper يمثّل رابطًا رمزيًا.");
+                throw new InvalidOperationException(LocalizedStrings.Pick("رفض التطبيق حذف مجلد Piper يمثّل رابطًا رمزيًا.", "The app refused to delete the Piper folder because it is a symbolic link."));
             DeleteDirectoryWithoutFollowingReparsePoints(piperRoot);
         }
     }
@@ -318,9 +318,9 @@ public sealed class LocalVoiceService
     {
         ArgumentNullException.ThrowIfNull(wavBytes);
         if (!IsReady || string.IsNullOrWhiteSpace(_whisperExecutable))
-            throw new InvalidOperationException("جهّز موارد الصوت المحلي أولًا من الإعدادات.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("جهّز موارد الصوت المحلي أولًا من الإعدادات.", "Set up the local voice resources from Settings first."));
         if (wavBytes.Length <= 44 || wavBytes.Length > MaximumAudioBytes)
-            throw new InvalidOperationException("التسجيل الصوتي فارغ أو يتجاوز الحد المحلي المسموح.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("التسجيل الصوتي فارغ أو يتجاوز الحد المحلي المسموح.", "The recording is empty or exceeds the allowed local limit."));
 
         string? verifiedWhisperExecutable;
         bool modelIsVerified;
@@ -346,7 +346,7 @@ public sealed class LocalVoiceService
             !modelIsVerified)
         {
             InvalidateReadiness();
-            throw new InvalidOperationException("تم تغيير محرك Whisper أو ملف النموذج منذ آخر تحقق؛ أعد تجهيز الصوت المحلي قبل استخدامه.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("تم تغيير محرك Whisper أو ملف النموذج منذ آخر تحقق؛ أعد تجهيز الصوت المحلي قبل استخدامه.", "The Whisper engine or model file changed since it was last verified; set up local voice again before using it."));
         }
 
         Directory.CreateDirectory(TempRoot);
@@ -383,7 +383,7 @@ public sealed class LocalVoiceService
 
             var result = await RunProcessAsync(start, null, TimeSpan.FromMinutes(5), cancellationToken);
             if (result.ExitCode != 0)
-                throw new InvalidOperationException("تعذر تحويل التسجيل محليًا. " + Truncate(result.Error, 700));
+                throw new InvalidOperationException(LocalizedStrings.Pick("تعذر تحويل التسجيل محليًا. ", "Could not transcribe the recording locally. ") + Truncate(result.Error, 700));
             if (File.Exists(jsonPath))
             {
                 using var document = JsonDocument.Parse(await File.ReadAllTextAsync(jsonPath, cancellationToken));
@@ -402,7 +402,7 @@ public sealed class LocalVoiceService
                 var transcript = (await File.ReadAllTextAsync(textPath, cancellationToken)).Trim();
                 if (transcript.Length > 0) return transcript;
             }
-            throw new InvalidOperationException("لم يتعرف النموذج المحلي على كلام واضح. جرّب تسجيلًا أوضح وتقليل الضوضاء.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("لم يتعرف النموذج المحلي على كلام واضح. جرّب تسجيلًا أوضح وتقليل الضوضاء.", "The local model did not recognize clear speech. Try a clearer recording with less background noise."));
         }
         finally
         {
@@ -421,7 +421,7 @@ public sealed class LocalVoiceService
         string? languageCode = null)
     {
         if (!IsReady)
-            throw new InvalidOperationException("جهّز موارد الصوت المحلي أولًا من الإعدادات.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("جهّز موارد الصوت المحلي أولًا من الإعدادات.", "Set up the local voice resources from Settings first."));
         var settings = generationSettings ?? new VoiceTutGenerationSettings(
             VoiceTutLocalService.DefaultVoiceDesign,
             32,
@@ -587,9 +587,9 @@ public sealed class LocalVoiceService
             response.EnsureSuccessStatusCode();
             var declaredLength = response.Content.Headers.ContentLength;
             if (declaredLength.HasValue && declaredLength.Value > MaximumArchiveBytes && expectedSize <= MaximumArchiveBytes)
-                throw new InvalidOperationException("تجاوز حجم ملف الصوت الحد الآمن للتنزيل.");
+                throw new InvalidOperationException(LocalizedStrings.Pick("تجاوز حجم ملف الصوت الحد الآمن للتنزيل.", "The voice file exceeds the safe download limit."));
             if (declaredLength.HasValue && declaredLength.Value > 0 && declaredLength.Value != expectedSize)
-                throw new InvalidOperationException($"حجم ملف الصوت من المصدر تغيّر؛ أُلغي التنزيل للتحقق من النسخة ({declaredLength.Value:N0} بايت بدلًا من {expectedSize:N0}).");
+                throw new InvalidOperationException(LocalizedStrings.Pick($"حجم ملف الصوت من المصدر تغيّر؛ أُلغي التنزيل للتحقق من النسخة ({declaredLength.Value:N0} بايت بدلًا من {expectedSize:N0}).", $"The voice file size changed at the source; the download was cancelled to verify the version ({declaredLength.Value:N0} bytes instead of {expectedSize:N0})."));
 
             long downloaded = 0;
             // Close both streams before hashing or moving the staging file. The output stream
@@ -607,7 +607,7 @@ public sealed class LocalVoiceService
                         if (count == 0) break;
                         downloaded += count;
                         if (downloaded > expectedSize)
-                            throw new InvalidOperationException("تجاوز الملف الذي يتم تنزيله الحجم المتوقع؛ أُلغي لتجنب تخزين ملف غير موثوق.");
+                            throw new InvalidOperationException(LocalizedStrings.Pick("تجاوز الملف الذي يتم تنزيله الحجم المتوقع؛ أُلغي لتجنب تخزين ملف غير موثوق.", "The download exceeded its expected size; it was cancelled to avoid storing an untrusted file."));
                         await output.WriteAsync(buffer.AsMemory(0, count), timeout.Token);
                         progress?.Report(new LocalSpeechProgress(progressMessage, Math.Clamp(downloaded * 100d / expectedSize, 0d, 100d)));
                     }
@@ -617,10 +617,10 @@ public sealed class LocalVoiceService
             }
 
             if (downloaded != expectedSize)
-                throw new InvalidOperationException($"اكتمل تنزيل غير صحيح الحجم ({downloaded:N0} بايت بدلًا من {expectedSize:N0}). أعد المحاولة.");
+                throw new InvalidOperationException(LocalizedStrings.Pick($"اكتمل تنزيل غير صحيح الحجم ({downloaded:N0} بايت بدلًا من {expectedSize:N0}). أعد المحاولة.", $"The download finished with the wrong size ({downloaded:N0} bytes instead of {expectedSize:N0}). Try again."));
 
             if (!await MatchesExpectedFileAsync(temporary, expectedSize, expectedSha256, expectedSha1, timeout.Token))
-                throw new InvalidOperationException("فشل التحقق من بصمة ملف الصوت؛ لم نستخدم الملف.");
+                throw new InvalidOperationException(LocalizedStrings.Pick("فشل التحقق من بصمة ملف الصوت؛ لم نستخدم الملف.", "The voice file checksum could not be verified; the file was not used."));
             File.Move(temporary, destination, overwrite: true);
         }
         finally
@@ -688,7 +688,7 @@ public sealed class LocalVoiceService
         var actual = Path.GetFullPath(installRoot).TrimEnd(
             Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         if (!string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("رفض التطبيق فك أرشيف Whisper خارج مجلد التثبيت المعتمد.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("رفض التطبيق فك أرشيف Whisper خارج مجلد التثبيت المعتمد.", "The app refused to extract the Whisper archive outside the approved install folder."));
 
         // Hold the hash-verified archive open with FileShare.Read for the entire extraction
         // and comparison, so it cannot be replaced between verification and use.
@@ -833,7 +833,7 @@ public sealed class LocalVoiceService
         var actual = Path.GetFullPath(directory).TrimEnd(
             Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         if (!string.Equals(expected, actual, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("رفض التطبيق حذف مسار خارج تثبيت Whisper المعتمد.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("رفض التطبيق حذف مسار خارج تثبيت Whisper المعتمد.", "The app refused to delete a path outside the approved Whisper install."));
 
         if (Directory.Exists(actual))
             DeleteDirectoryWithoutFollowingReparsePoints(actual);
@@ -845,7 +845,7 @@ public sealed class LocalVoiceService
         {
             var attributes = File.GetAttributes(entry);
             if ((attributes & FileAttributes.ReparsePoint) != 0)
-                throw new InvalidOperationException("رفض التطبيق استخدام رابط رمزي أو reparse point داخل مجلد أدوات الصوت.");
+                throw new InvalidOperationException(LocalizedStrings.Pick("رفض التطبيق استخدام رابط رمزي أو reparse point داخل مجلد أدوات الصوت.", "The app refused to use a symbolic link or reparse point inside the voice tools folder."));
 
             if ((attributes & FileAttributes.Directory) != 0)
             {
@@ -863,7 +863,7 @@ public sealed class LocalVoiceService
     {
         var attributes = File.GetAttributes(path);
         if ((attributes & FileAttributes.ReparsePoint) != 0)
-            throw new InvalidOperationException("رفض التطبيق حذف مجلد تثبيت أدوات الصوت الذي يمثل رابطًا رمزيًا.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("رفض التطبيق حذف مجلد تثبيت أدوات الصوت الذي يمثل رابطًا رمزيًا.", "The app refused to delete the voice tools install folder because it is a symbolic link."));
 
         if ((attributes & FileAttributes.Directory) == 0)
         {
@@ -891,10 +891,10 @@ public sealed class LocalVoiceService
             var target = Path.GetFullPath(Path.Combine(destination, entry.FullName));
             if (!target.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase) &&
                 !string.Equals(target.TrimEnd(Path.DirectorySeparatorChar), fullRoot.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("رفض التطبيق مسارًا غير آمن داخل أرشيف أداة الصوت.");
+                throw new InvalidOperationException(LocalizedStrings.Pick("رفض التطبيق مسارًا غير آمن داخل أرشيف أداة الصوت.", "The app refused an unsafe path inside the voice tool archive."));
             var unixType = (entry.ExternalAttributes >> 16) & 0xF000;
             if (unixType == 0xA000)
-                throw new InvalidOperationException("رفض التطبيق رابطًا رمزيًا داخل أرشيف أداة الصوت.");
+                throw new InvalidOperationException(LocalizedStrings.Pick("رفض التطبيق رابطًا رمزيًا داخل أرشيف أداة الصوت.", "The app refused a symbolic link inside the voice tool archive."));
         }
         archive.ExtractToDirectory(destination, overwriteFiles: true);
     }
@@ -907,7 +907,7 @@ public sealed class LocalVoiceService
     {
         using var process = new Process { StartInfo = start };
         if (!process.Start())
-            throw new InvalidOperationException("تعذر تشغيل محرك الصوت المحلي.");
+            throw new InvalidOperationException(LocalizedStrings.Pick("تعذر تشغيل محرك الصوت المحلي.", "The local voice engine could not be started."));
         var stdoutTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
         var stderrTask = process.StandardError.ReadToEndAsync(cancellationToken);
         try
@@ -929,7 +929,7 @@ public sealed class LocalVoiceService
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             TryKillProcess(process);
-            throw new TimeoutException("استغرقت معالجة الصوت المحلي وقتًا أطول من المتوقع؛ أوقفنا العملية مؤقتًا.");
+            throw new TimeoutException(LocalizedStrings.Pick("استغرقت معالجة الصوت المحلي وقتًا أطول من المتوقع؛ أوقفنا العملية مؤقتًا.", "Local audio processing took longer than expected; the operation was stopped for now."));
         }
         catch
         {
@@ -957,7 +957,7 @@ public sealed class LocalVoiceService
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             throw new InvalidOperationException(
-                "تعذر فحص بقايا الصوت المحلي المؤقتة؛ أوقفنا معالجة الصوت لحماية الخصوصية.", ex);
+                LocalizedStrings.Pick("تعذر فحص بقايا الصوت المحلي المؤقتة؛ أوقفنا معالجة الصوت لحماية الخصوصية.", "Temporary local audio leftovers could not be inspected; audio processing was stopped to protect privacy."), ex);
         }
 
         foreach (var path in paths)
@@ -972,7 +972,7 @@ public sealed class LocalVoiceService
                 if ((attributes & FileAttributes.ReparsePoint) != 0)
                 {
                     throw new InvalidOperationException(
-                        "رُصد مسار معاد التوجيه ضمن ملفات الصوت المؤقتة؛ أوقفنا المعالجة لحماية الخصوصية.");
+                        LocalizedStrings.Pick("رُصد مسار معاد التوجيه ضمن ملفات الصوت المؤقتة؛ أوقفنا المعالجة لحماية الخصوصية.", "A redirected path was found among the temporary audio files; processing was stopped to protect privacy."));
                 }
 
                 lastWriteUtc = File.GetLastWriteTimeUtc(path);
@@ -983,7 +983,7 @@ public sealed class LocalVoiceService
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 throw new InvalidOperationException(
-                    "تعذر التحقق من ملف صوت محلي مؤقت قديم؛ أوقفنا المعالجة لحماية الخصوصية.", ex);
+                    LocalizedStrings.Pick("تعذر التحقق من ملف صوت محلي مؤقت قديم؛ أوقفنا المعالجة لحماية الخصوصية.", "An old temporary local audio file could not be verified; processing was stopped to protect privacy."), ex);
             }
 
             if (lastWriteUtc > cutoffUtc) continue;
@@ -994,13 +994,13 @@ public sealed class LocalVoiceService
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 throw new InvalidOperationException(
-                    "تعذر حذف بقايا ملف صوت محلي مؤقت؛ أوقفنا المعالجة بدل ترك ملف حساس دون معالجة.", ex);
+                    LocalizedStrings.Pick("تعذر حذف بقايا ملف صوت محلي مؤقت؛ أوقفنا المعالجة بدل ترك ملف حساس دون معالجة.", "Temporary local audio leftovers could not be deleted; processing was stopped instead of leaving a sensitive file unhandled."), ex);
             }
 
             if (File.Exists(path))
             {
                 throw new InvalidOperationException(
-                    "تعذر تأكيد حذف ملف صوت محلي مؤقت قديم؛ أوقفنا المعالجة لحماية الخصوصية.");
+                    LocalizedStrings.Pick("تعذر تأكيد حذف ملف صوت محلي مؤقت قديم؛ أوقفنا المعالجة لحماية الخصوصية.", "Deletion of an old temporary local audio file could not be confirmed; processing was stopped to protect privacy."));
             }
         }
     }
