@@ -837,7 +837,7 @@
                         <StackPanel Grid.Row="0" Margin="0,0,0,12">
                                 <TextBlock x:Name="CamerasHeading" FontSize="22" Text="الكاميرات والرؤية الحاسوبية"
                                            FontWeight="SemiBold" Style="{StaticResource Layal.PageHeading}"/>
-                                <TextBlock x:Name="CameraStatus" Text="غير متصل — التكامل الحقيقي غير منفذ في إصدار الأساس"
+                                <TextBlock x:Name="CameraStatus" Text="غير متصل — لا توجد كاميرا مفتوحة الآن. المعاينة المباشرة متاحة، وتحليل الصور غير متاح بعد."
                                            Foreground="{DynamicResource Layal.Warning}" FontWeight="SemiBold"
                                            TextWrapping="Wrap" Margin="0,8,0,0"/>
                                 <TextBlock x:Name="CamerasDescription"
@@ -878,7 +878,7 @@
                                           AutomationProperties.HelpText="ميزة الرؤية المستقلة لم تُنفّذ بعد؛ لا يتم التقاط إطارات للتحليل أو إرسالها."/>
 <StackPanel>
                                     <TextBlock x:Name="CameraDescription"
-                                               Text="سيُضاف اتصال RTSP/ONVIF ومعالجة الفيديو بعد إنشاء خدمة الكاميرات واختبارها على Windows مع جهاز مصرح به. لا يعرض هذا الإصدار بثًا وهميًا."
+                                               Text="افتح الكاميرا لمعاينة مباشرة من كاميرا الكمبيوتر، أو من كاميرا شبكة محلية عبر ONVIF أو عنوان RTSP بعد موافقتك. تحليل الصور والرؤية المستقلة لم يُنفّذا بعد، ولا تغادر أي لقطة جهازك."
                                                Foreground="{DynamicResource Layal.Muted}" TextWrapping="Wrap"
                                                TextAlignment="Left" FontSize="13.5"/>
                                     <Border Background="{DynamicResource Layal.HeaderGradient}" CornerRadius="14"
