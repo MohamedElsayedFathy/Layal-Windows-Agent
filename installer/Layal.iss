@@ -60,6 +60,44 @@ Name: "{autodesktop}\Layal"; Filename: "{app}\Layal.exe"; WorkingDir: "{app}"; T
 [Run]
 Filename: "{app}\Layal.exe"; Description: "Launch Layal"; WorkingDir: "{app}"; Flags: postinstall nowait skipifsilent
 
+[Code]
+function HasRequiredVcRuntime: Boolean;
+var
+  Installed: Cardinal;
+  Major: Cardinal;
+  Minor: Cardinal;
+begin
+  Result := False;
+  if not RegQueryDWordValue(HKLM64, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Installed', Installed) then
+    Exit;
+  if Installed <> 1 then
+    Exit;
+  if not RegQueryDWordValue(HKLM64, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Major', Major) then
+    Exit;
+  if not RegQueryDWordValue(HKLM64, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Minor', Minor) then
+    Exit;
+  Result := (Major > 14) or ((Major = 14) and (Minor >= 50));
+end;
+
+function InitializeSetup: Boolean;
+var
+  ResultCode: Integer;
+begin
+  Result := True;
+  if not HasRequiredVcRuntime then
+  begin
+    if MsgBox(
+      'Layal OCR requires Microsoft Visual C++ v14 x64 Redistributable 14.50 or later.' + #13#10 + #13#10 +
+      'The installer will not download or install this system prerequisite automatically.' + #13#10 +
+      'Open the official Microsoft download guidance now? Install the x64 package, then run Layal Setup again.',
+      mbConfirmation, MB_YESNO) = IDYES then
+      ShellExec('open',
+        'https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist',
+        '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
+    Result := False;
+  end;
+end;
+
 [UninstallRun]
 ; The dispatcher is user-scoped and stores only the executable path/trigger, not reminder data.
 ; Remove it with the same per-user identity on uninstall so no orphaned task can launch a deleted EXE.
