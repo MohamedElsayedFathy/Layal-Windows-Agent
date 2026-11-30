@@ -145,7 +145,7 @@ PdfPig and Open XML SDK are used for local extraction from user-selected PDF, DO
 - Project/source: https://github.com/Sicos1977/TesseractOCR
 - Package metadata: https://www.nuget.org/packages/TesseractOCR/5.5.5
 - License text: licenses/Apache-2.0-TesseractOCR.txt
-- The package includes the Tesseract/Leptonica native OCR runtime. Its Windows native DLLs are built with Visual Studio 2026 and require the Microsoft Visual C++ v14 x64 Redistributable version 14.50 or later. The per-user installer checks this prerequisite and stops with a link to Microsoft's official download guidance when it is missing; CI installs the Microsoft-signed x64 package before running OCR tests.
+- The package includes the Tesseract/Leptonica native OCR runtime. Its Windows native DLLs are built with Visual Studio 2026 and require the Microsoft Visual C++ v14 x64 Redistributable version 14.50 or later. The per-user installer checks this prerequisite and warns that local OCR will remain unavailable until it is installed, but it does not block installation or the use of other Layal features. It offers Microsoft's official download guidance without silently downloading or executing a system prerequisite; CI installs the Microsoft-signed x64 package before running OCR tests.
 
 ## Tesseract Arabic and English trained-data models
 
