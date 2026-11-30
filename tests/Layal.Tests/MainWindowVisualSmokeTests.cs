@@ -815,6 +815,7 @@ public sealed class MainWindowVisualSmokeTests
             AppRuntime.Settings.Language = language;
             applyTheme.Invoke(window, null);
             applyLanguage.Invoke(window, null);
+            AssertMainWindowAccessibilityNames(window, language);
             AssertApiConnectionFormAccessibility(window, language);
             AssertExpanderHeaderAutomationPeers(window, language);
             Assert.AreEqual(language == "ar" ? "قياس موارد ليال الآن" : "Measure Layal resources",
@@ -1138,6 +1139,7 @@ public sealed class MainWindowVisualSmokeTests
 
         // Exercise the live WPF shell, not only the pure palette values, for all named presets.
         AssertOpaqueWindowShellAcrossNamedPresets(window, rootGrid, applyTheme);
+        AssertMainWindowHighContrastAppearance(window, applyTheme, applyLanguage, outputDirectory, lines);
 
         // Render the actual mascot Visual3D tree under representative task and social states.
         var mascot = new FloatingMascotWindow { ShowInTaskbar = false };
@@ -1594,6 +1596,141 @@ public sealed class MainWindowVisualSmokeTests
         setActivityStatus.Invoke(window, new object[] { string.Empty });
     }
 
+    private static void AssertMainWindowAccessibilityNames(MainWindow window, string language)
+    {
+        var isArabic = string.Equals(language, "ar", StringComparison.Ordinal);
+        AssertAutomationName(window, "CameraVisionIndicator", isArabic ? "الكاميرا نشطة" : "Camera active");
+        var cameraStatus = window.FindName("CameraVisionStatusText") as TextBlock
+            ?? throw new InvalidOperationException("CameraVisionStatusText was not found.");
+        Assert.AreEqual(isArabic ? "كاميرا الكمبيوتر نشطة" : "Computer camera active", cameraStatus.Text,
+            "The visible camera status text must follow the current UI language when no camera is open.");
+        AssertAutomationName(window, "VoiceConversationIndicator", isArabic ? "حالة الميكروفون للمحادثة الصوتية" : "Voice conversation microphone status");
+        AssertAutomationName(window, "WeatherIconText", isArabic ? "رمز حالة الطقس" : "Weather condition icon");
+        AssertAutomationName(window, "WeatherLocationText", isArabic ? "مدينة الطقس" : "Weather city");
+        AssertAutomationName(window, "VisionAttachmentStatus", isArabic ? "حالة الصورة المرفقة" : "Attached image status");
+        AssertAutomationName(window, "DocumentAttachmentStatus", isArabic ? "حالة الملف النصي المرفق" : "Attached text file status");
+        AssertAutomationName(window, "GameModeButton", isArabic ? "تفعيل وضع الألعاب اليدوي" : "Enable manual game mode");
+        AssertAutomationHelpText(window, "GameModeButton", isArabic
+            ? "HUD يعرض الوقت وحالة ليال والاختصار العام للسؤال السريع. لا يقرأ بيانات اللعبة ولا يحقن إدخالًا. الكشف التلقائي اختياري بقائمة سماح. الإخفاء لا يستأنف المتابعة الاستباقية ما دامت اللعبة المسموح بها في المقدمة."
+            : "The HUD shows the clock, Layal status, and Quick Ask hotkey. It does not inspect game data or inject input. Automatic detection is optional and allowlist-only. Hiding the HUD does not resume proactive check-ins while the allowed game remains in front.");
+        AssertAutomationName(window, "LocalAiStatusText", isArabic ? "حالة نواة ليال والصوت المحلي" : "Layal core and local voice status");
+        AssertAutomationName(window, "MinimizeWindowButton", isArabic ? "تصغير النافذة" : "Minimize window");
+        AssertAutomationName(window, "MaximizeWindowButton", isArabic ? "تكبير أو استعادة النافذة" : "Maximize or restore window");
+        AssertAutomationName(window, "CloseWindowButton", isArabic ? "إغلاق النافذة" : "Close window");
+
+        AssertAutomationHelpText(window, "ChatToolsExpander", isArabic
+            ? "افتح هذه المنطقة للوصول إلى التقاط الشاشة والملفات والكاميرا والخصوصية والبريد."
+            : "Expand this section to access screen capture, files, camera, privacy, and email tools.");
+        AssertAutomationHelpText(window, "TaskToolsExpander", isArabic
+            ? "أدوات Windows والتذكيرات والروتينات وإعدادات المتابعة الاستباقية."
+            : "Windows tools, reminders, routines, and proactive check-in settings.");
+        AssertAutomationHelpText(window, "VoiceNormalizationCheckbox", isArabic
+            ? "توسيع الأرقام والتواريخ والأوقات والعملات والروابط والاختصارات مع الحفاظ على التشكيل المكتوب."
+            : "Expands numbers, dates, times, currencies, links and abbreviations while keeping written diacritics.");
+    }
+
+    private static void AssertAutomationName(MainWindow window, string elementName, string expectedName)
+    {
+        var element = window.FindName(elementName) as DependencyObject
+            ?? throw new InvalidOperationException("Accessibility element '" + elementName + "' was not found.");
+        Assert.AreEqual(expectedName, AutomationProperties.GetName(element),
+            "'" + elementName + "' must expose the current language's accessible name.");
+    }
+
+    private static void AssertAutomationHelpText(MainWindow window, string elementName, string expectedHelpText)
+    {
+        var element = window.FindName(elementName) as DependencyObject
+            ?? throw new InvalidOperationException("Accessibility element '" + elementName + "' was not found.");
+        Assert.AreEqual(expectedHelpText, AutomationProperties.GetHelpText(element),
+            "'" + elementName + "' must expose the current language's help text.");
+    }
+
+    private static void AssertMainWindowHighContrastAppearance(
+        MainWindow window,
+        MethodInfo applyTheme,
+        MethodInfo applyLanguage,
+        string outputDirectory,
+        List<string> evidenceLines)
+    {
+        var applyHighContrastTheme = typeof(MainWindow).GetMethod(
+            "ApplyThemeCore",
+            BindingFlags.Instance | BindingFlags.NonPublic,
+            binder: null,
+            types: new[] { typeof(bool) },
+            modifiers: null)
+            ?? throw new InvalidOperationException("The main-window high-contrast theme core was not found.");
+        var tabs = window.FindName("MainTabs") as TabControl
+            ?? throw new InvalidOperationException("MainTabs was not found for high-contrast snapshots.");
+        var originalLanguage = AppRuntime.Settings.Language;
+        var originalTheme = AppRuntime.Settings.ThemeMode;
+        var originalTab = tabs.SelectedItem;
+
+        try
+        {
+            AppRuntime.Settings.ThemeMode = "dark";
+            foreach (var language in new[] { "ar", "en" })
+            {
+                AppRuntime.Settings.Language = language;
+                applyHighContrastTheme.Invoke(window, new object[] { true });
+                applyLanguage.Invoke(window, null);
+                window.UpdateLayout();
+                window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+                var state = "high-contrast/" + language;
+                var windowBrush = window.Background as SolidColorBrush
+                    ?? throw new InvalidOperationException("Main window background is not a solid system brush (" + state + ").");
+                var background = Application.Current.Resources["Layal.Background"] as SolidColorBrush
+                    ?? throw new InvalidOperationException("Layal.Background is not a solid system brush (" + state + ").");
+                var header = Application.Current.Resources["Layal.HeaderGradient"] as SolidColorBrush
+                    ?? throw new InvalidOperationException("Layal.HeaderGradient is not a solid system brush (" + state + ").");
+                var text = Application.Current.Resources["Layal.Text"] as SolidColorBrush
+                    ?? throw new InvalidOperationException("Layal.Text is not a solid system brush (" + state + ").");
+                var dockInset = window.FindName("DockShellInset") as FrameworkElement
+                    ?? throw new InvalidOperationException("DockShellInset was not found.");
+                var activeRim = window.FindName("DockActiveGlassRim") as FrameworkElement
+                    ?? throw new InvalidOperationException("DockActiveGlassRim was not found.");
+                var activeBubble = window.FindName("DockActiveBubble") as Border
+                    ?? throw new InvalidOperationException("DockActiveBubble was not found.");
+
+                Assert.AreEqual(SystemColors.WindowColor, windowBrush.Color,
+                    "The main window must use the Windows system surface in " + state + ".");
+                Assert.AreEqual(SystemColors.WindowColor, background.Color,
+                    "The app background must use the Windows system surface in " + state + ".");
+                Assert.AreEqual(SystemColors.WindowColor, header.Color,
+                    "The header must use the Windows system surface in " + state + ".");
+                Assert.AreEqual(SystemColors.WindowTextColor, text.Color,
+                    "Primary text must use the Windows system text color in " + state + ".");
+                Assert.AreEqual(Visibility.Collapsed, dockInset.Visibility,
+                    "Decorative dock inset must disappear in " + state + ".");
+                Assert.AreEqual(Visibility.Collapsed, activeRim.Visibility,
+                    "Decorative active rim must disappear in " + state + ".");
+                Assert.IsNull(activeBubble.Effect,
+                    "The active dock bubble must not depend on a decorative shadow in " + state + ".");
+                AssertMainWindowAccessibilityNames(window, language);
+
+                foreach (var tabName in new[] { "ChatTab", "CamerasTab" })
+                {
+                    tabs.SelectedItem = window.FindName(tabName);
+                    window.UpdateLayout();
+                    window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                    var suffix = tabName == "ChatTab" ? "chat" : "cameras";
+                    var path = Path.Combine(outputDirectory, "app-high-contrast-" + language + "-" + suffix + ".png");
+                    SaveSnapshot(window, path, 1.0, background);
+                    evidenceLines.Add(Path.GetFileName(path) + " | theme=windows-high-contrast-render-path | language=" + language + " | tab=" + suffix);
+                }
+            }
+        }
+        finally
+        {
+            tabs.SelectedItem = originalTab;
+            AppRuntime.Settings.Language = originalLanguage;
+            AppRuntime.Settings.ThemeMode = originalTheme;
+            applyTheme.Invoke(window, null);
+            applyLanguage.Invoke(window, null);
+            window.UpdateLayout();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        }
+    }
     private static void AssertMascotHighContrastAppearance(FloatingMascotWindow mascot)
     {
         var applyAppearance = typeof(FloatingMascotWindow)

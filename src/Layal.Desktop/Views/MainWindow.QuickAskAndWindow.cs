@@ -152,19 +152,22 @@ public partial class MainWindow
     private static System.Windows.Media.Brush ThemeBrush(string key, System.Windows.Media.Brush fallback) =>
         Application.Current.TryFindResource(key) as System.Windows.Media.Brush ?? fallback;
 
-    private void ApplyWindowBackdrop()
+    private void ApplyWindowBackdrop() => ApplyWindowBackdrop(SystemParameters.HighContrast);
+
+    private void ApplyWindowBackdrop(bool highContrast)
     {
         var handle = new WindowInteropHelper(this).Handle;
         if (handle != IntPtr.Zero)
-            WindowBackdropService.TryApply(handle, IsDarkTheme, SystemParameters.HighContrast);
+            WindowBackdropService.TryApply(handle, IsDarkTheme, highContrast);
     }
 
-    private void ApplyTheme()
+    private void ApplyTheme() => ApplyThemeCore(SystemParameters.HighContrast);
+
+    private void ApplyThemeCore(bool highContrast)
     {
         // Replace the theme brushes and gradients themselves, not only their source colors.
         // DynamicResource consumers then receive the replacement even if a control was
         // constructed before the user switched themes.
-        var highContrast = SystemParameters.HighContrast;
         var palette = UiThemePalette.Create(IsDarkTheme, highContrast, AppRuntime.Settings.ThemePreset);
 
         var colors = new Dictionary<string, Color>(StringComparer.Ordinal);
@@ -305,7 +308,7 @@ public partial class MainWindow
 
         AppRuntime.Tray?.SetTheme(IsDarkTheme, highContrast);
         LayalWindowChrome.RefreshAll(IsDarkTheme, highContrast);
-        ApplyWindowBackdrop();
+        ApplyWindowBackdrop(highContrast);
     }
 
 }
