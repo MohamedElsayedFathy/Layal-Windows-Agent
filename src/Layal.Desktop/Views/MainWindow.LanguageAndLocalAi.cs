@@ -537,6 +537,11 @@ public partial class MainWindow
             : "No skills installed. Import a ZIP or GitHub folder to get started.";
         AutomationProperties.SetName(SkillsEmptyStateText, ar ? "حالة قائمة المهارات الفارغة" : "Skills empty state");
         AutomationProperties.SetHelpText(SkillsEmptyStateText, ar ? "استخدم زري استيراد ZIP أو GitHub لإضافة مهارة." : "Use Import ZIP or Import from GitHub to add a skill.");
+        SkillDetailHeading.Text = ar ? "المهارة المختارة" : "Selected skill";
+        SkillDetailEmptyStateText.Text = ar
+            ? "لا توجد مهارة مختارة. اختر مهارة من القائمة لعرض تفاصيلها."
+            : "No skill selected. Pick a skill in the list to see its details.";
+        AutomationProperties.SetName(SkillDetailEmptyStateText, ar ? "لا توجد مهارة مختارة" : "No skill selected");
         ImportSkillButton.Content = ar ? "استيراد ZIP" : "Import ZIP";
         RefreshSkillsButton.Content = ar ? "تحديث القائمة" : "Refresh list";
         RecentTasksGroup.Header = ar ? "المهام السابقة" : "Recent tasks";
