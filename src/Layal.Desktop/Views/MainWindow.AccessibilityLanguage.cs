@@ -11,6 +11,7 @@ public partial class MainWindow
     {
         var ar = IsArabic;
         AutomationProperties.SetName(VoiceConversationIndicator, ar ? "حالة الميكروفون للمحادثة الصوتية" : "Voice conversation microphone status");
+        AutomationProperties.SetName(CameraVisionIndicator, ar ? "حالة كاميرا الرؤية" : "Camera vision status");
         AutomationProperties.SetName(ChatSuggestionPlanButton, ar ? "اقتراح بدء محادثة للتخطيط" : "Start a chat to plan");
         AutomationProperties.SetName(ChatSuggestionSummaryButton, ar ? "اقتراح بدء محادثة للتلخيص" : "Start a chat to summarize");
         AutomationProperties.SetName(ChatSuggestionIdeasButton, ar ? "اقتراح بدء محادثة لتوليد الأفكار" : "Start a chat to generate ideas");
