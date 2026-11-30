@@ -40,6 +40,18 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Verify missing OCR runtime does not block Layal installation
+        shell: pwsh
+        run: |
+          & .\tools\Test-LayalOcrInstallerPolicy.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install Microsoft Visual C++ v14.50+ x64 runtime for Tesseract OCR
+        shell: pwsh
+        run: |
+          & .\tools\Install-LayalOcrRuntime.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Run the PowerShell final acceptance orchestrator
         shell: pwsh
         run: |

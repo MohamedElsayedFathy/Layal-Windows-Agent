@@ -368,11 +368,11 @@
     {
       "id": "TesseractOCR",
       "licenseExpression": "Apache-2.0",
-      "versionPolicy": "direct dependency pinned to 5.5.2",
-      "sourceUrl": "https://www.nuget.org/packages/TesseractOCR/5.5.2",
-      "licenseUrl": "https://github.com/Sicos1977/TesseractOCR/blob/master/LICENSE",
-      "licenseTextPath": "licenses/Apache-2.0-OpenCvSharp.txt",
-      "copyright": "TesseractOCR contributors; wraps Tesseract 5 and Leptonica native libraries.",
+      "versionPolicy": "direct dependency pinned to 5.5.5; native bindings target Tesseract 5.5.4 and Leptonica 1.87.0",
+      "sourceUrl": "https://www.nuget.org/packages/TesseractOCR/5.5.5",
+      "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "licenseTextPath": "licenses/Apache-2.0-TesseractOCR.txt",
+      "copyright": "Copyright 2012-2019 Charles Weld; Copyright 2021-2026 Kees van Spelde. Wrapper for Tesseract 5 and Leptonica native OCR libraries.",
       "reviewStatus": "Upstream NuGet metadata and Apache-2.0 license recorded; native runtime and product redistribution review remain pending."
     },
     {
@@ -388,12 +388,32 @@
     {
       "id": "Microsoft.Extensions.Logging.Abstractions",
       "licenseExpression": "MIT",
-      "versionPolicy": "transitive dependency resolved from TesseractOCR 5.5.2; version 10.0.3 observed in the CI-generated product SBOM",
-      "sourceUrl": "https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/10.0.3",
+      "versionPolicy": "transitive dependency resolved from TesseractOCR 5.5.5; version 11.0.0 observed in the CI-generated product SBOM",
+      "sourceUrl": "https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/11.0.0",
       "licenseUrl": "https://github.com/dotnet/runtime/blob/main/LICENSE.TXT",
       "licenseTextPath": "licenses/MIT-Dotnet-Extensions.txt",
       "copyright": ".NET Foundation and Contributors",
       "reviewStatus": "NuGet package metadata identifies MIT licensing; included in the product SBOM through the TesseractOCR dependency graph; human legal review remains pending."
+    },
+    {
+      "id": "System.Diagnostics.DiagnosticSource",
+      "licenseExpression": "MIT",
+      "versionPolicy": "transitive dependency resolved from the TesseractOCR 5.5.5 dependency graph; version 11.0.0 observed in the CI-generated product SBOM",
+      "sourceUrl": "https://www.nuget.org/packages/System.Diagnostics.DiagnosticSource/11.0.0",
+      "licenseUrl": "https://github.com/dotnet/runtime/blob/main/LICENSE.TXT",
+      "licenseTextPath": "licenses/MIT-Dotnet-Extensions.txt",
+      "copyright": ".NET Foundation and Contributors",
+      "reviewStatus": "NuGet package metadata identifies MIT licensing; included in the product dependency graph through TesseractOCR 5.5.5; human legal review remains pending."
+    },
+    {
+      "id": "Microsoft.Extensions.ObjectPool",
+      "licenseExpression": "MIT",
+      "versionPolicy": "transitive dependency resolved from TesseractOCR 5.5.5; version 11.0.0 observed in the CI-generated product SBOM",
+      "sourceUrl": "https://www.nuget.org/packages/Microsoft.Extensions.ObjectPool/11.0.0",
+      "licenseUrl": "https://github.com/dotnet/runtime/blob/main/LICENSE.TXT",
+      "licenseTextPath": "licenses/MIT-Dotnet-Extensions.txt",
+      "copyright": ".NET Foundation and Contributors",
+      "reviewStatus": "NuGet package metadata identifies MIT licensing; included in the product dependency graph through TesseractOCR 5.5.5; human legal review remains pending."
     },
     {
       "id": "NAudio.Wasapi",

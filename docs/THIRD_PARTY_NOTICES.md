@@ -141,11 +141,11 @@ PdfPig and Open XML SDK are used for local extraction from user-selected PDF, DO
 
 ## TesseractOCR
 
-- Package: TesseractOCR version 5.5.2 (direct dependency; Apache-2.0)
+- Package: TesseractOCR version 5.5.5 (direct dependency; Apache-2.0)
 - Project/source: https://github.com/Sicos1977/TesseractOCR
-- Package metadata: https://www.nuget.org/packages/TesseractOCR/5.5.2
-- License text: licenses/Apache-2.0-OpenCvSharp.txt
-- The package includes the Tesseract/Leptonica native OCR runtime. The x64 native runtime may require the Microsoft Visual C++ 2015-2022 x64 Redistributable on Windows installations where it is not already present.
+- Package metadata: https://www.nuget.org/packages/TesseractOCR/5.5.5
+- License text: licenses/Apache-2.0-TesseractOCR.txt
+- The package includes the Tesseract/Leptonica native OCR runtime. Its Windows native DLLs are built with Visual Studio 2026 and require the Microsoft Visual C++ v14 x64 Redistributable version 14.50 or later. The per-user installer checks this prerequisite and warns that local OCR will remain unavailable until it is installed, but it does not block installation or the use of other Layal features. It offers Microsoft's official download guidance without silently downloading or executing a system prerequisite; CI installs the Microsoft-signed x64 package before running OCR tests.
 
 ## Tesseract Arabic and English trained-data models
 
@@ -164,13 +164,29 @@ PdfPig and Open XML SDK are used for local extraction from user-selected PDF, DO
 
 ## Microsoft.Extensions.Logging.Abstractions
 
-- Package: Microsoft.Extensions.Logging.Abstractions version 10.0.3 (transitive dependency observed in the Windows product SBOM)
+- Package: Microsoft.Extensions.Logging.Abstractions version 11.0.0 (transitive dependency observed in the Windows product SBOM)
 - License declared by NuGet: MIT
 - Source/license: https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
-- Package metadata: https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/10.0.3
+- Package metadata: https://www.nuget.org/packages/Microsoft.Extensions.Logging.Abstractions/11.0.0
 - License text: licenses/MIT-Dotnet-Extensions.txt
 
 These packages are pulled transitively by the local OCR engine's dependency graph. Their package metadata identifies MIT licensing; project-level legal review remains pending.
+
+## Microsoft.Extensions.ObjectPool
+
+- Package: Microsoft.Extensions.ObjectPool version 11.0.0 (transitive dependency of TesseractOCR 5.5.5)
+- License declared by NuGet: MIT
+- Source/license: https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
+- Package metadata: https://www.nuget.org/packages/Microsoft.Extensions.ObjectPool/11.0.0
+- License text: licenses/MIT-Dotnet-Extensions.txt
+
+## System.Diagnostics.DiagnosticSource
+
+- Package: System.Diagnostics.DiagnosticSource version 11.0.0 (transitive dependency in the TesseractOCR 5.5.5 dependency graph)
+- License declared by NuGet: MIT
+- Source/license: https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
+- Package metadata: https://www.nuget.org/packages/System.Diagnostics.DiagnosticSource/11.0.0
+- License text: licenses/MIT-Dotnet-Extensions.txt
 
 ## SSH.NET
 

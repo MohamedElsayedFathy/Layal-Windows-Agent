@@ -16,6 +16,16 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File .\tools\Install-LayalOcrModels.ps1
 dotnet build Layal.sln --configuration Release
 ```
 
+
+### متطلب تشغيل ملفات OCR الأصلية على Windows x64
+
+إصدار TesseractOCR 5.5.5 يحتوي ملفات Windows أصلية بُنيت باستخدام Visual Studio 2026؛ لذلك يتطلب Microsoft Visual C++ v14 Redistributable x64 بإصدار **14.50 أو أحدث**. صفحة Microsoft الرسمية للتنزيل: https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
+
+مثبّت Layal يفحص مفتاح runtime ذي 64 بت ويتأكد من وجود الإصدار 14.50 أو أحدث. عند غيابه، يعرض تحذيرًا واضحًا بأن وظائف OCR المحلية فقط ستظل غير متاحة، مع خيار فتح صفحة Microsoft الرسمية؛ ويستمر تثبيت Layal في كل الأحوال ولا ينزّل المثبّت حزمة نظام خارجية أو يشغّلها بصمت. تظل بقية وظائف Layal قابلة للاستخدام. بعد تثبيت متطلب x64 يدويًا من Microsoft، أغلق Layal وأعد تشغيله قبل استخدام OCR. نسخة ZIP المحمولة تحتاج تثبيت المتطلب نفسه يدويًا. عند محاولة استخدام OCR دون المتطلب أو عند فشل تحميل المحرك، يعرض Layal رسالة واضحة بدل الادعاء بأن OCR يعمل.
+
+في CI، ينزّل tools/Install-LayalOcrRuntime.ps1 حزمة x64 من رابط Microsoft الرسمي، ويتحقق من توقيع Authenticode وناشر Microsoft قبل تشغيلها، ثم يتحقق من قيمة الإصدار في سجل Windows. بعد ذلك تنفّذ اختبارات Windows الفعلية ImageOcrRecognizesEnglishTextLocallyWithBundledModels وImageOcrRecognizesArabicTextWithBundledArabicAndEnglishModels ضمن اختبارات Desktop Integration. هذه اختبارات تعرف فعلية على نماذج العربية والإنجليزية المضمّنة، وليست مجرد اختبار لنجاح بدء التطبيق.
+
+
 ## ما يدعمه المسار
 
 - صور PNG وJPG/JPEG وBMP وTIFF، بما فيها إطارات TIFF المتعددة بحد أقصى 25 إطارًا.
