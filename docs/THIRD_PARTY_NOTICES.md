@@ -83,18 +83,18 @@ These notices capture license declarations published by the package sources. The
 
 ## OpenCvSharp4
 
-- Package: OpenCvSharp4 version 4.13.0.20260627 (direct dependency)
+- Package: OpenCvSharp4 version 4.14.0.20261127 (direct dependency)
 - License declared by upstream NuGet metadata: Apache-2.0
 - Project/source: https://github.com/shimat/opencvsharp
-- Package metadata: https://www.nuget.org/packages/OpenCvSharp4/4.13.0.20260627
+- Package metadata: https://www.nuget.org/packages/OpenCvSharp4/4.14.0.20261127
 - License text: licenses/Apache-2.0-OpenCvSharp.txt
 
 ## OpenCvSharp4.runtime.win
 
-- Package: OpenCvSharp4.runtime.win version 4.13.0.20260627 (direct Windows x64 native runtime dependency)
+- Package: OpenCvSharp4.runtime.win version 4.14.0.20261127 (direct Windows x64 native runtime dependency)
 - License declared by upstream NuGet metadata: Apache-2.0
 - Project/source: https://github.com/shimat/opencvsharp
-- Package metadata: https://www.nuget.org/packages/OpenCvSharp4.runtime.win/4.13.0.20260627
+- Package metadata: https://www.nuget.org/packages/OpenCvSharp4.runtime.win/4.14.0.20261127
 - License text: licenses/Apache-2.0-OpenCvSharp.txt
 
 These upstream license declarations are recorded for notice completeness; project-level redistribution and legal review remain pending.
