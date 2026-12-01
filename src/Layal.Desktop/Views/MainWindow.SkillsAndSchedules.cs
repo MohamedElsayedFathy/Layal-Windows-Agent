@@ -82,6 +82,8 @@ public partial class MainWindow
         var selected = SkillsList.SelectedItem;
         SkillsList.Items.Refresh();
         if (selected is not null) SkillsList.SelectedItem = selected;
+        if (SkillDetailValidationStatusText is not null)
+            BindingOperations.GetBindingExpression(SkillDetailValidationStatusText, TextBlock.TextProperty)?.UpdateTarget();
     }
 
     private async void ImportGitHubSkillButton_Click(object sender, RoutedEventArgs e)
