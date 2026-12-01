@@ -5,6 +5,7 @@
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
         <services:TextDirectionConverter x:Key="Layal.TextDirectionConverter" />
+        <services:SkillValidationStatusConverter x:Key="Layal.SkillValidationStatusTextConverter" />
         <FontFamily x:Key="Layal.InterfaceFont">pack://application:,,,/Layal;component/Assets/Fonts/#Cairo</FontFamily>
 
         <!-- Warm Beige: cream and beige surfaces with a brown neutral; dark mode uses warm coffee brown. -->

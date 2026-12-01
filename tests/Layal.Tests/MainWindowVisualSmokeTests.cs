@@ -631,6 +631,114 @@ public sealed class MainWindowVisualSmokeTests
         }
     }
 
+    private static void AssertSkillValidationStatusTracksLanguageSwitch(
+        MainWindow window,
+        MethodInfo applyLanguage,
+        string initialLanguage)
+    {
+        var skillsList = window.FindName("SkillsList") as ListBox
+            ?? throw new InvalidOperationException("SkillsList was not found.");
+        var detailStatus = window.FindName("SkillDetailValidationStatusText") as TextBlock
+            ?? throw new InvalidOperationException("SkillDetailValidationStatusText was not found.");
+        var previousSelection = skillsList.SelectedItem;
+        var record = new SkillRecord
+        {
+            Name = "Visual smoke validation status",
+            Description = "Temporary record used to verify live validation text localization.",
+            ValidationStatus = SkillValidationStatusText.LocalPackage
+        };
+
+        window.InstalledSkills.Add(record);
+        try
+        {
+            skillsList.SelectedItem = record;
+            window.UpdateLayout();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            Assert.AreSame(record, skillsList.SelectedItem,
+                "The temporary skill must be selected before the language-switch assertion.");
+            AssertStatusPresentation(initialLanguage, "initial language");
+
+            var switchedLanguage = initialLanguage == "ar" ? "en" : "ar";
+            AppRuntime.Settings.Language = switchedLanguage;
+            applyLanguage.Invoke(window, null);
+            window.UpdateLayout();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+            Assert.AreSame(record, skillsList.SelectedItem,
+                "Changing the interface language must preserve the selected skill.");
+            AssertStatusPresentation(switchedLanguage, "switched language");
+
+            AppRuntime.Settings.Language = initialLanguage;
+            applyLanguage.Invoke(window, null);
+            window.UpdateLayout();
+            window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+
+            Assert.AreSame(record, skillsList.SelectedItem,
+                "Switching the interface language back must preserve the selected skill.");
+            AssertStatusPresentation(initialLanguage, "restored language");
+        }
+        finally
+        {
+            AppRuntime.Settings.Language = initialLanguage;
+            applyLanguage.Invoke(window, null);
+            window.InstalledSkills.Remove(record);
+            skillsList.SelectedItem = previousSelection;
+            skillsList.UpdateLayout();
+            window.UpdateLayout();
+        }
+
+        void AssertStatusPresentation(string language, string phase)
+        {
+            window.UpdateLayout();
+            var container = skillsList.ItemContainerGenerator.ContainerFromItem(record) as ListBoxItem
+                ?? throw new InvalidOperationException($"The selected skill container was not generated during {phase}.");
+            container.ApplyTemplate();
+            container.UpdateLayout();
+            var listStatus = FindNamedTextBlock(container, "SkillValidationStatusText")
+                ?? throw new InvalidOperationException($"The list validation status was not found during {phase}.");
+
+            var expectedText = SkillValidationStatusText.Describe(
+                record.ValidationStatus,
+                isArabic: language == "ar");
+            var expectedDirection = language == "ar"
+                ? FlowDirection.RightToLeft
+                : FlowDirection.LeftToRight;
+            var expectedAlignment = language == "ar"
+                ? TextAlignment.Right
+                : TextAlignment.Left;
+
+            Assert.AreEqual(expectedText, listStatus.Text,
+                $"The skills list validation text must follow {language} during {phase}.");
+            Assert.AreEqual(expectedDirection, listStatus.FlowDirection,
+                $"The skills list validation direction must follow its rendered text during {phase}.");
+            Assert.AreEqual(expectedAlignment, listStatus.TextAlignment,
+                $"The skills list validation alignment must follow its rendered text during {phase}.");
+
+            Assert.AreEqual(expectedText, detailStatus.Text,
+                $"The selected-skill detail validation text must follow {language} during {phase}.");
+            Assert.AreEqual(expectedDirection, detailStatus.FlowDirection,
+                $"The selected-skill detail validation direction must follow its rendered text during {phase}.");
+            Assert.AreEqual(expectedAlignment, detailStatus.TextAlignment,
+                $"The selected-skill detail validation alignment must follow its rendered text during {phase}.");
+        }
+
+        static TextBlock? FindNamedTextBlock(DependencyObject root, string name)
+        {
+            if (root is TextBlock textBlock &&
+                string.Equals(textBlock.Name, name, StringComparison.Ordinal))
+                return textBlock;
+
+            for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+            {
+                var found = FindNamedTextBlock(VisualTreeHelper.GetChild(root, index), name);
+                if (found is not null)
+                    return found;
+            }
+
+            return null;
+        }
+    }
+
     private static void RenderAllStates()
     {
         using var temp = new TestTempDirectory();
@@ -926,6 +1034,8 @@ public sealed class MainWindowVisualSmokeTests
                     ?? throw new InvalidOperationException($"Content for tab '{tabNames[index]}' was not found.");
                 Assert.IsTrue(tabContent.ActualWidth > 0 && tabContent.ActualHeight > 0,
                     $"Tab '{tabNames[index]}' has an empty viewport for theme={theme}, language={language}.");
+                if (tabNames[index] == "skills")
+                    AssertSkillValidationStatusTracksLanguageSwitch(window, applyLanguage, language);
                 if (tabNames[index] == "overview")
                 {
                     var metricsGrid = window.FindName("HomeMetricsGrid") as UniformGrid

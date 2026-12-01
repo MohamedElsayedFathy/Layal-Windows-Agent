@@ -72,6 +72,20 @@ public partial class MainWindow
             InstalledSkills.Add(record);
     }
 
+    /// <summary>
+    /// Re-renders the skill validation text after a language switch. The stored
+    /// SkillRecord.ValidationStatus is not modified; only the displayed text changes.
+    /// </summary>
+    private void RefreshSkillValidationText()
+    {
+        if (SkillsList is null) return;
+        var selected = SkillsList.SelectedItem;
+        SkillsList.Items.Refresh();
+        if (selected is not null) SkillsList.SelectedItem = selected;
+        if (SkillDetailValidationStatusText is not null)
+            BindingOperations.GetBindingExpression(SkillDetailValidationStatusText, TextBlock.TextProperty)?.UpdateTarget();
+    }
+
     private async void ImportGitHubSkillButton_Click(object sender, RoutedEventArgs e)
     {
         var url = GitHubSkillUrlInput.Text.Trim();
