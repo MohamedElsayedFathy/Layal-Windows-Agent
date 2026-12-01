@@ -631,7 +631,6 @@ public sealed class MainWindowVisualSmokeTests
         }
     }
 
-
     private static void AssertSkillValidationStatusTracksLanguageSwitch(
         MainWindow window,
         MethodInfo applyLanguage,
@@ -910,7 +909,7 @@ public sealed class MainWindowVisualSmokeTests
             $"Window Width/Height DIPs after show: {window.Width:0}x{window.Height:0}",
             $"Actual client content DIPs: {windowContent.ActualWidth:0}x{windowContent.ActualHeight:0}",
             "Captures render the full WPF Window (including its own theme background) at 96 DPI multiplied by renderScale; this does not emulate physical monitor DPI or multi-monitor movement.",
-            "Coverage: 128 full-window images (8 sections x 2 themes x 2 languages x 4 render scales), plus 32 compact-window images (8 sections x 2 themes x 2 languages at 900x560 DIPs).",
+            "Coverage: 128 full-window images (8 sections x 2 themes x 2 languages x 4 render scales), plus 32 compact-window images (8 sections x 2 themes x 2 languages at the window's declared minimum size, 920x600 DIPs, measured from ActualWidth/ActualHeight after layout).",
             "Compact captures test window resizing only; they do not certify OS display scaling at 100%, 125%, 150%, or 175%."
         };
 
@@ -1132,15 +1131,32 @@ public sealed class MainWindowVisualSmokeTests
                 }
             }
 
-            // Add a smaller window pass to expose clipped controls and fixed-layout assumptions.
+            // Compact pass at the smallest size the app itself allows. The window declares
+            // MinWidth/MinHeight and WPF clamps anything smaller, so requesting a smaller size
+            // would only record a size the user can never reach. The size actually reached after
+            // layout is measured and written into the file name and the manifest.
             var fullContentWidth = windowContent.ActualWidth;
             var fullContentHeight = windowContent.ActualHeight;
-            window.Width = 900;
-            window.Height = 560;
+            var compactWidth = window.MinWidth;
+            var compactHeight = window.MinHeight;
+            Assert.IsTrue(compactWidth > 0 && compactHeight > 0,
+                $"The main window must declare a real minimum size ({theme}/{language}).");
+            Assert.IsTrue(compactWidth < window.Width || compactHeight < window.Height,
+                $"The window minimum {compactWidth:0}x{compactHeight:0} must be smaller than the full window ({theme}/{language}).");
+            window.Width = compactWidth;
+            window.Height = compactHeight;
             window.UpdateLayout();
             window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             windowContent.UpdateLayout();
 
+            var compactActualWidth = window.ActualWidth;
+            var compactActualHeight = window.ActualHeight;
+            Assert.IsTrue(Math.Abs(compactActualWidth - compactWidth) <= 1.0,
+                $"The window did not reach its declared minimum width ({theme}/{language}). Requested={compactWidth:0.0}, actual={compactActualWidth:0.0} DIPs.");
+            Assert.IsTrue(Math.Abs(compactActualHeight - compactHeight) <= 1.0,
+                $"The window did not reach its declared minimum height ({theme}/{language}). Requested={compactHeight:0.0}, actual={compactActualHeight:0.0} DIPs.");
+            Assert.IsTrue(compactActualWidth >= window.MinWidth - 0.5 && compactActualHeight >= window.MinHeight - 0.5,
+                $"The compact capture must not be smaller than the declared minimum ({theme}/{language}). Actual={compactActualWidth:0.0}x{compactActualHeight:0.0}, min={window.MinWidth:0}x{window.MinHeight:0}.");
             Assert.IsTrue(windowContent.ActualWidth < fullContentWidth,
                 $"Window width did not shrink for compact capture ({theme}/{language}).");
             Assert.IsTrue(windowContent.ActualHeight < fullContentHeight,
@@ -1236,9 +1252,10 @@ public sealed class MainWindowVisualSmokeTests
                     }
                 }
 
-                var compactPath = Path.Combine(outputDirectory, $"app-compact-{theme}-{language}-{tabNames[index]}-scale100.png");
+                var compactPath = Path.Combine(outputDirectory,
+                    $"app-compact-{theme}-{language}-{tabNames[index]}-{compactActualWidth:0}x{compactActualHeight:0}-scale100.png");
                 SaveSnapshot(window, compactPath, 1.0, Application.Current.TryFindResource("Layal.Background") as Brush);
-                lines.Add($"{Path.GetFileName(compactPath)} | tab={tabNames[index]} | theme={theme} | language={language} | windowDips={window.Width:0}x{window.Height:0} | contentDips={windowContent.ActualWidth:0}x{windowContent.ActualHeight:0} | compactResize=true");
+                lines.Add($"{Path.GetFileName(compactPath)} | tab={tabNames[index]} | theme={theme} | language={language} | actualDips={compactActualWidth:0}x{compactActualHeight:0} | minDips={window.MinWidth:0}x{window.MinHeight:0} | contentDips={windowContent.ActualWidth:0}x{windowContent.ActualHeight:0} | compactResize=true");
             }
 
             window.Width = 1320;
