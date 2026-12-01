@@ -695,9 +695,7 @@ public sealed class MainWindowVisualSmokeTests
                 ?? throw new InvalidOperationException($"The selected skill container was not generated during {phase}.");
             container.ApplyTemplate();
             container.UpdateLayout();
-            var template = container.ContentTemplate
-                ?? throw new InvalidOperationException($"The skill item template was not available during {phase}.");
-            var listStatus = template.FindName("SkillValidationStatusText", container) as TextBlock
+            var listStatus = FindNamedTextBlock(container, "SkillValidationStatusText")
                 ?? throw new InvalidOperationException($"The list validation status was not found during {phase}.");
 
             var expectedText = SkillValidationStatusText.Describe(
@@ -723,6 +721,22 @@ public sealed class MainWindowVisualSmokeTests
                 $"The selected-skill detail validation direction must follow its rendered text during {phase}.");
             Assert.AreEqual(expectedAlignment, detailStatus.TextAlignment,
                 $"The selected-skill detail validation alignment must follow its rendered text during {phase}.");
+        }
+
+        static TextBlock? FindNamedTextBlock(DependencyObject root, string name)
+        {
+            if (root is TextBlock textBlock &&
+                string.Equals(textBlock.Name, name, StringComparison.Ordinal))
+                return textBlock;
+
+            for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+            {
+                var found = FindNamedTextBlock(VisualTreeHelper.GetChild(root, index), name);
+                if (found is not null)
+                    return found;
+            }
+
+            return null;
         }
     }
 
