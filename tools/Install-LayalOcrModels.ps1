@@ -35,7 +35,7 @@ function Get-GitBlobSha1 {
     $algorithm = [Security.Cryptography.SHA1]::Create()
     try {
         $digest = $algorithm.ComputeHash($payload)
-        return ([Convert]::ToHexString($digest)).ToLowerInvariant()
+        return ([BitConverter]::ToString($digest) -replace '-', '').ToLowerInvariant()
     }
     finally {
         $algorithm.Dispose()
