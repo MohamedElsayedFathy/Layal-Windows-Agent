@@ -82,6 +82,34 @@ public sealed class ProtectedJsonStore<T> where T : class
         return Convert.ToHexString(SHA256.HashData(stream));
     }
 
+    /// <summary>
+    /// Loads a legacy protected JSON file without converting unreadable content into fallback state.
+    /// Used by one-time migrations where saving fallback data would otherwise hide a failed migration.
+    /// </summary>
+    public T LoadStrict(T fallback)
+    {
+        var json = _secretStore.Load();
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            if (!_secretStore.Exists)
+                return fallback;
+
+            PreserveOnce();
+            throw new InvalidDataException("The legacy protected JSON state is unreadable; a recovery copy was preserved and migration was stopped.");
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<T>(json, Options)
+                ?? throw new JsonException("The protected JSON state must not have a null root value.");
+        }
+        catch (Exception exception)
+        {
+            PreserveOnce();
+            throw new InvalidDataException("The legacy protected JSON state is invalid; a recovery copy was preserved and migration was stopped.", exception);
+        }
+    }
+
     public void Save(T value)
     {
         var json = JsonSerializer.Serialize(value, Options);

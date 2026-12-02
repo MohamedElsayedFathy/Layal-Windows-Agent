@@ -11,6 +11,33 @@ namespace Layal.Tests;
 public sealed class TaskHistoryArtifactTests
 {
     [TestMethod]
+    public void LegacyProtectedTaskHistoryMigratesToSqliteAndRetainsTheSourceSnapshot()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("The task history store uses Windows DPAPI.");
+
+        using var temp = new TestTempDirectory();
+        var path = Path.Combine(temp.Path, "tasks.dpapi");
+        var record = new AgentTaskRecord
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Goal = "Legacy task migration",
+            Status = "Completed",
+            CreatedAt = DateTimeOffset.UtcNow.AddDays(-1),
+            UpdatedAt = DateTimeOffset.UtcNow.AddDays(-1)
+        };
+        new ProtectedJsonStore<List<AgentTaskRecord>>(path).Save(new List<AgentTaskRecord> { record });
+
+        var history = new TaskHistoryService(path);
+        var migrated = history.GetRecent(10).Single();
+
+        Assert.AreEqual(record.Id, migrated.Id);
+        Assert.AreEqual(record.Goal, migrated.Goal);
+        Assert.IsTrue(File.Exists(path + ".sqlite"));
+        Assert.IsTrue(File.Exists(path), "The protected JSON source snapshot must remain available after migration.");
+    }
+
+    [TestMethod]
     public void SelectedReminderTaskIsIncludedWhenOlderThanTheRecentDisplayWindow()
     {
         if (!OperatingSystem.IsWindows())
@@ -40,6 +67,7 @@ public sealed class TaskHistoryArtifactTests
         })).ToArray();
 
         history.ImportManyWithIds(records);
+        Assert.IsTrue(File.Exists(Path.Combine(temp.Path, "tasks.dpapi.sqlite")));
 
         Assert.IsFalse(history.GetRecent(30).Any(item => item.Id == olderTaskId));
         var withLinkedTask = history.GetRecentWithSelectedTask(olderTaskId, 30);

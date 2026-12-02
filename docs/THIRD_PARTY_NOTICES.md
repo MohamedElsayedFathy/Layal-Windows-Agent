@@ -204,3 +204,23 @@ These packages are pulled transitively by the local OCR engine's dependency grap
 - Upstream README states that a modified Bzip2 library included in this software is licensed under Apache License 2.0. The Apache 2.0 license text is retained at `licenses/Apache-2.0-OpenCvSharp.txt`; the Bouncy Castle MIT license text is retained at `licenses/MIT-BouncyCastle.txt`.
 - Source: https://github.com/bcgit/bc-csharp
 - This inventory reflects upstream statements, not a completed legal compatibility or redistribution review.
+
+## Microsoft.Data.Sqlite and SQLitePCLRaw
+
+- Package: Microsoft.Data.Sqlite version 11.0.0 and Microsoft.Data.Sqlite.Core version 11.0.0 (direct .NET 10 dependencies).
+- License declared by NuGet: MIT; text: `licenses/MIT-Dotnet-Extensions.txt`.
+- Project/source: https://github.com/dotnet/efcore
+- Package metadata: https://www.nuget.org/packages/Microsoft.Data.Sqlite/11.0.0
+- SQLite provider bundle: SQLitePCLRaw.bundle_e_sqlite3, SQLitePCLRaw.core, and SQLitePCLRaw.config.e_sqlite3 version 3.0.5; Apache-2.0; text: `licenses/Apache-2.0-SQLitePCLRaw.txt`.
+- Source/license: https://github.com/ericsink/SQLitePCL.raw and https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/3.0.5
+- Native SQLite engine package: SQLite version 3.54.1; the upstream NuGet license page declares SQLite Public Domain; text: `licenses/SQLite-Public-Domain.txt`. https://sqlite.org/copyright.html
+- Layal encrypts each serialized memory/task record with current-user Windows DPAPI before writing it as a SQLite BLOB. Table names, collection identifiers, row counts, schema, and SQLite page structure are not encrypted; this is not whole-database SQLCipher encryption.
+- The old protected JSON file is retained unchanged as a one-time migration-source snapshot. It does not track later SQLite writes and is not a current backup; use the separate backup/export path for current recovery copies.
+- Compatibility, native-binary redistribution, and final project-level legal review remain open.
+
+## SQLitePCLRaw.provider.e_sqlite3
+
+- Package: SQLitePCLRaw.provider.e_sqlite3 version 3.0.5 (transitive native provider resolved by the e_sqlite3 bundle).
+- License declared by NuGet: Apache-2.0; text: `licenses/Apache-2.0-SQLitePCLRaw.txt`.
+- Source/license: https://github.com/ericsink/SQLitePCL.raw and https://www.nuget.org/packages/SQLitePCLRaw.provider.e_sqlite3/3.0.5
+- Native SQLite engine licensing is inventoried separately; final binary redistribution review remains pending.
