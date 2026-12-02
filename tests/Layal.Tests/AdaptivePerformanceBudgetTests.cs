@@ -89,23 +89,28 @@ public sealed class AdaptivePerformanceBudgetTests
     }
 
     [TestMethod]
-    public void InvalidMeasurementsDoNotEscalatePerformanceLevel()
+    public void InvalidMeasurementsImmediatelyThrottleCameraAndRequireHealthyRecoverySamples()
     {
         var controller = new PerformanceBudgetController();
-        var invalid = new PerformanceMeasurement(
-            DateTimeOffset.UtcNow,
-            TimeSpan.FromMilliseconds(150),
-            double.NaN,
-            0,
-            -1,
-            0,
-            0,
-            0,
-            0,
-            0);
+        var invalidCpu = Sample(double.NaN, 512 * MiB);
+        var invalidMemory = Sample(10, -1);
 
-        Assert.AreEqual(PerformanceLoadLevel.Normal, AdaptivePerformancePolicy.Classify(invalid));
-        Assert.AreEqual(PerformanceLoadLevel.Normal, controller.Observe(invalid).LoadLevel);
+        Assert.AreEqual(PerformanceLoadLevel.Constrained, AdaptivePerformancePolicy.Classify(invalidCpu));
+        Assert.AreEqual(PerformanceLoadLevel.Constrained, controller.Observe(invalidCpu).LoadLevel,
+            "Untrusted CPU telemetry must immediately select the constrained cadence.");
+
+        Assert.AreEqual(PerformanceLoadLevel.Constrained, controller.Observe(Sample(10, 300 * MiB)).LoadLevel);
+        Assert.AreEqual(PerformanceLoadLevel.Constrained, controller.Observe(Sample(10, 300 * MiB)).LoadLevel);
+        Assert.AreEqual(PerformanceLoadLevel.Normal, controller.Observe(Sample(10, 300 * MiB)).LoadLevel,
+            "Three consecutive healthy samples are required to recover from invalid telemetry.");
+
+        Assert.AreEqual(PerformanceLoadLevel.Constrained, AdaptivePerformancePolicy.Classify(invalidMemory));
+        Assert.AreEqual(PerformanceLoadLevel.Constrained, controller.Observe(invalidMemory).LoadLevel,
+            "Invalid memory telemetry must immediately fail to the constrained cadence.");
+
+        Assert.AreEqual(PerformanceLoadLevel.Constrained,
+            controller.Observe(Sample(101, 300 * MiB)).LoadLevel,
+            "CPU percentages outside the valid range must also fail closed.");
     }
 
     private const long MiB = 1024L * 1024;
