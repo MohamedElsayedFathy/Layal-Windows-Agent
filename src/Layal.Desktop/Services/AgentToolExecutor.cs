@@ -283,7 +283,9 @@ public sealed class AgentToolExecutor
         if (!await confirm(shareWithProvider ? "Share API catalog matches" : "Review API catalog matches locally",
                 disclosure + result,
                 token))
-            return "User declined to list API connection metadata.";
+            return shareWithProvider
+                ? "User declined to share API catalog metadata."
+                : "User declined local API catalog inspection.";
         token.ThrowIfCancellationRequested();
         return result;
     }
