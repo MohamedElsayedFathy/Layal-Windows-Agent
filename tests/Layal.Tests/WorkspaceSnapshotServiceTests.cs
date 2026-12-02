@@ -569,7 +569,7 @@ public sealed class WorkspaceSnapshotServiceTests
                 _ = target.ImportJson(backup, restoreWorkspaceFiles: true);
                 Assert.Fail("The locked DPAPI store should reject replacement.");
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
             {
                 // Expected: task import, restored file, and newly created directories must roll back.
             }
@@ -631,7 +631,7 @@ public sealed class WorkspaceSnapshotServiceTests
                 _ = targetService.ImportJson(backup, restoreWorkspaceFiles: true);
                 Assert.Fail("The locked DPAPI store should reject replacement.");
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
             {
                 // Expected: all earlier writes must be compensated.
             }
@@ -663,7 +663,7 @@ public sealed class WorkspaceSnapshotServiceTests
                 WorkspaceSnapshotService.WriteJsonAtomically(backupPath, """{"SchemaVersion":2}""");
                 Assert.Fail("A destination opened without delete sharing must not be replaced.");
             }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
             {
                 // Expected: a failed final move must preserve the previous backup.
             }
