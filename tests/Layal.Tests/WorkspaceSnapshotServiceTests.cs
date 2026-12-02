@@ -555,7 +555,7 @@ public sealed class WorkspaceSnapshotServiceTests
         var targetWorkspaceParent = Path.Combine(temp.Path, "created-workspace-parent");
         var targetWorkspace = Path.Combine(targetWorkspaceParent, "nested", "workspace");
         var targetTasks = new TaskHistoryService(Path.Combine(temp.Path, "target-tasks.dpapi"));
-        var targetMemoryPath = Path.Combine(temp.Path, "target-memory.dpapi");
+        var targetMemoryPath = Path.Combine(temp.Path, "target-memory.dpapi.sqlite");
         var targetMemory = new MemoryService(targetMemoryPath);
         var retained = targetMemory.Save("Keep local", "Retain this note after the failed import.");
         var target = new WorkspaceSnapshotService(targetTasks, targetMemory, targetWorkspace);
@@ -614,7 +614,7 @@ public sealed class WorkspaceSnapshotServiceTests
             .ExportJson(includeWorkspaceFileContents: true);
 
         var targetTasks = new TaskHistoryService(Path.Combine(temp.Path, "target-tasks.dpapi"));
-        var targetMemoryPath = Path.Combine(temp.Path, "target-memory.dpapi");
+        var targetMemoryPath = Path.Combine(temp.Path, "target-memory.dpapi.sqlite");
         var targetMemory = new MemoryService(targetMemoryPath);
         var retained = targetMemory.Save("Keep local", "This note must remain.");
         var targetService = new WorkspaceSnapshotService(targetTasks, targetMemory, targetWorkspace);
