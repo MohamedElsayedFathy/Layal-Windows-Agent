@@ -92,8 +92,9 @@ public partial class App : Application
         AppRuntime.ChatSessionService.SetDefaultTitle(AppRuntime.Settings.Language == "ar" ? "محادثة جديدة" : "New conversation");
         AppRuntime.WorkspaceRoot = dataPaths.WorkspaceRoot;
         AppRuntime.ApiConnectionService = new ApiConnectionService(Path.Combine(dataRoot, "api-connections.dpapi"));
+        AppRuntime.McpConnectionService = new McpConnectionService(Path.Combine(dataRoot, "mcp-servers.dpapi"));
         AppRuntime.BrowserAutomationService = new BrowserAutomationService(dataRoot);
-        AppRuntime.AgentToolExecutor = new AgentToolExecutor(AppRuntime.WorkspaceRoot, AppRuntime.MemoryService, AppRuntime.ApiConnectionService, AppRuntime.BrowserAutomationService);
+        AppRuntime.AgentToolExecutor = new AgentToolExecutor(AppRuntime.WorkspaceRoot, AppRuntime.MemoryService, AppRuntime.ApiConnectionService, AppRuntime.BrowserAutomationService, mcpConnections: AppRuntime.McpConnectionService);
         AppRuntime.NativeLearningService = new NativeLearningService(Path.Combine(dataRoot, "native-learning.dpapi"));
         AppRuntime.NativeLanguageParser = new NativeLanguageParser(AppRuntime.NativeLearningService);
         AppRuntime.NativeConversationEngine = new NativeConversationEngine(AppRuntime.NativeLanguageParser, AppRuntime.NativeLearningService, AppRuntime.MemoryService);
