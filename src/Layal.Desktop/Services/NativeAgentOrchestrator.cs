@@ -326,6 +326,104 @@ public sealed class NativeAgentOrchestrator
                     VerificationDescription: "The test tool returned its final process result.",
                     ToolResultIsSufficientEvidence: true));
                 break;
+
+            case NativeIntent.NavigateBrowser when !string.IsNullOrWhiteSpace(command.Url):
+                plan.Add(new NativePlanStep("Navigate the dedicated Layal Edge profile after local approval", "browser_navigate",
+                    JsonSerializer.Serialize(new { url = command.Url }),
+                    RequiresExternalOutcomeCheck: true,
+                    VerificationDescription: "The tool reports the browser page identity; actual site content or outcome still needs review."));
+                break;
+            case NativeIntent.ReadBrowserPage:
+                plan.Add(new NativePlanStep("Read the active page in the dedicated Layal Edge profile after disclosure approval", "browser_read_page", "{}",
+                    VerificationDescription: "The bounded visible page text and page identity were returned for review.",
+                    ToolResultIsSufficientEvidence: true));
+                break;
+            case NativeIntent.ListOpenWindows:
+                plan.Add(new NativePlanStep("List visible application windows after local consent", "get_open_window_titles", "{}",
+                    VerificationDescription: "The visible window-title list is the bounded read-only result.",
+                    ToolResultIsSufficientEvidence: true));
+                break;
+            case NativeIntent.InspectWindowControls when !string.IsNullOrWhiteSpace(command.WindowTitle):
+                plan.Add(new NativePlanStep("Inspect controls in the explicitly named window after local consent", "inspect_window_controls",
+                    JsonSerializer.Serialize(new { window_title = command.WindowTitle }),
+                    VerificationDescription: "The bounded control labels and identifiers were returned; editable values are not read.",
+                    ToolResultIsSufficientEvidence: true));
+                break;
+            case NativeIntent.ActivateWindow when !string.IsNullOrWhiteSpace(command.WindowTitle):
+                plan.Add(new NativePlanStep("Activate the explicitly named visible window after approval", "activate_window",
+                    JsonSerializer.Serialize(new { title = command.WindowTitle }),
+                    RequiresExternalOutcomeCheck: true,
+                    VerificationDescription: "The activation request was dispatched; the target application's resulting state is not inferred."));
+                break;
+            case NativeIntent.ClickUiControl when !string.IsNullOrWhiteSpace(command.WindowTitle) &&
+                                                   !string.IsNullOrWhiteSpace(command.ControlType) &&
+                                                   !string.IsNullOrWhiteSpace(command.AutomationId):
+                plan.Add(new NativePlanStep("Invoke one exact UI Automation control after per-action approval", "click_ui_control",
+                    JsonSerializer.Serialize(new { window_title = command.WindowTitle, control_type = command.ControlType, automation_id = command.AutomationId }),
+                    RequiresExternalOutcomeCheck: true,
+                    VerificationDescription: "InvokePattern was dispatched to the approved control; the application's business outcome is not assumed."));
+                break;
+            case NativeIntent.FillUiText when !string.IsNullOrWhiteSpace(command.WindowTitle) &&
+                                                !string.IsNullOrWhiteSpace(command.AutomationId) &&
+                                                command.Text is not null:
+                plan.Add(new NativePlanStep("Set one exact non-password UI Automation Edit field after per-action approval", "fill_ui_text",
+                    JsonSerializer.Serialize(new { window_title = command.WindowTitle, automation_id = command.AutomationId, text = command.Text }),
+                    RequiresExternalOutcomeCheck: true,
+                    VerificationDescription: "ValuePattern.SetValue was requested; no Enter or form submission was issued."));
+                break;
+            case NativeIntent.SetUiCheckbox when !string.IsNullOrWhiteSpace(command.WindowTitle) &&
+                                                   !string.IsNullOrWhiteSpace(command.AutomationId) &&
+                                                   command.Checked.HasValue:
+                plan.Add(new NativePlanStep("Set one exact two-state UI Automation CheckBox after per-action approval", "set_ui_checkbox",
+                    JsonSerializer.Serialize(new { window_title = command.WindowTitle, automation_id = command.AutomationId, checked = command.Checked.Value }),
+                    RequiresExternalOutcomeCheck: true,
+                    VerificationDescription: "TogglePattern was used to set the approved state; the application's downstream effect is not assumed."));
+                break;
+            case NativeIntent.ClickBrowser when !string.IsNullOrWhiteSpace(command.Selector):
+                plan.Add(new NativePlanStep("Click one uniquely matched visible browser element after approval", "browser_click",
+                    JsonSerializer.Serialize(new { selector = command.Selector }),
+                    RequiresExternalOutcomeCheck: true,
+                    VerificationDescription: "The browser click was dispatched; the site outcome must be checked separately."));
+                break;
+            case NativeIntent.FillBrowser when !string.IsNullOrWhiteSpace(command.Selector) && command.Text is not null:
+                plan.Add(new NativePlanStep("Fill one uniquely matched visible browser text field after approval", "browser_fill",
+                    JsonSerializer.Serialize(new { selector = command.Selector, text = command.Text }),
+                    RequiresExternalOutcomeCheck: true,
+                    VerificationDescription: "Text was sent to the approved field; page handlers may react immediately, and no submit action was issued."));
+                break;
+            case NativeIntent.DownloadBrowser when !string.IsNullOrWhiteSpace(command.Selector):
+                plan.Add(new NativePlanStep("Download one visible same-origin approved browser file after consent", "browser_download",
+                    JsonSerializer.Serialize(new { selector = command.Selector }),
+                    VerificationDescription: "The safe downloader validates the file and publishes it atomically in the approved workspace.",
+                    ToolResultIsSufficientEvidence: true));
+                break;
+            case NativeIntent.UploadBrowser when !string.IsNullOrWhiteSpace(command.Path) && !string.IsNullOrWhiteSpace(command.Selector):
+                plan.Add(new NativePlanStep("Select one approved workspace file in one browser file input after explicit consent", "browser_upload_file",
+                    JsonSerializer.Serialize(new { selector = command.Selector, path = command.Path }),
+                    RequiresExternalOutcomeCheck: true,
+                    VerificationDescription: "File selection may trigger an immediate site upload; check the destination site before claiming its result."));
+                break;
+            case NativeIntent.ListAppApiConnections:
+                plan.Add(new NativePlanStep("List configured REST API connections without credentials after metadata-sharing approval", "list_app_api_connections",
+                    JsonSerializer.Serialize(new { query = command.Query ?? string.Empty }),
+                    VerificationDescription: "Only non-secret connection metadata is returned.",
+                    ToolResultIsSufficientEvidence: true));
+                break;
+            case NativeIntent.CallAppApi when !string.IsNullOrWhiteSpace(command.ConnectionName) &&
+                                               !string.IsNullOrWhiteSpace(command.Method) &&
+                                               !string.IsNullOrWhiteSpace(command.Path):
+                plan.Add(new NativePlanStep("Send one exact REST API request after per-request local approval", "call_app_api",
+                    JsonSerializer.Serialize(new
+                    {
+                        connection_name = command.ConnectionName,
+                        method = command.Method,
+                        path = command.Path,
+                        query_json = command.QueryJson ?? string.Empty,
+                        body_json = command.BodyJson ?? string.Empty
+                    }),
+                    RequiresExternalOutcomeCheck: true,
+                    VerificationDescription: "The service reports the HTTP response; resource-specific business state is not assumed."));
+                break;
             case NativeIntent.SaveMemory when !string.IsNullOrWhiteSpace(command.Title) && !string.IsNullOrWhiteSpace(command.Content):
                 plan.Add(new NativePlanStep("Save the explicitly requested note to encrypted local memory", "save_memory",
                     JsonSerializer.Serialize(new { title = command.Title, content = command.Content }),
