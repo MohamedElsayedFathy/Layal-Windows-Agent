@@ -375,7 +375,7 @@ public sealed class NativeAgentOrchestrator
                                                    !string.IsNullOrWhiteSpace(command.AutomationId) &&
                                                    command.Checked.HasValue:
                 plan.Add(new NativePlanStep("Set one exact two-state UI Automation CheckBox after per-action approval", "set_ui_checkbox",
-                    JsonSerializer.Serialize(new { window_title = command.WindowTitle, automation_id = command.AutomationId, checked = command.Checked.Value }),
+                    JsonSerializer.Serialize(new { window_title = command.WindowTitle, automation_id = command.AutomationId, @checked = command.Checked.Value }),
                     RequiresExternalOutcomeCheck: true,
                     VerificationDescription: "TogglePattern was used to set the approved state; the application's downstream effect is not assumed."));
                 break;
@@ -457,8 +457,8 @@ public sealed class NativeAgentOrchestrator
 
     private static string UnsupportedIntentMessage(string language) =>
         string.Equals(language, "en", StringComparison.OrdinalIgnoreCase)
-            ? "I could not map this request to a verified native capability. Nothing was executed and no cloud/local model was called. Ask for a supported capability list or phrase the task as a bounded operation such as listing workspace files, reading/creating a file, web search, launching an allow-listed app, or building/testing a workspace project."
-            : "لم أستطع ربط الطلب بقدرة محلية متحققة. لم أنفذ أي إجراء ولم أستدعِ نموذجًا محليًا أو سحابيًا. جرّب صياغة عملية محددة مثل عرض ملفات مساحة العمل، قراءة/إنشاء ملف، البحث على الويب، تشغيل برنامج مسموح، أو بناء/اختبار مشروع داخل مساحة العمل.";
+            ? "I could not map this request to a verified native capability. Nothing was executed and no cloud/local model was called. Ask for a supported capability list or phrase the task as a bounded operation such as listing workspace files, reading/creating a file, web search, dedicated Edge navigation/reading, explicit browser selectors, a named UI Automation control, a configured API connection, launching an allow-listed app, or building/testing a workspace project."
+            : "لم أستطع ربط الطلب بقدرة محلية متحققة. لم أنفذ أي إجراء ولم أستدعِ نموذجًا محليًا أو سحابيًا. جرّب صياغة عملية محددة مثل عرض ملفات مساحة العمل، قراءة/إنشاء ملف، البحث أو فتح/قراءة صفحة في Edge المخصص، محدد متصفح واضح، نافذة وعنصر UI Automation بالمعرف، اتصال API مُعدّ مسبقًا، تشغيل برنامج مسموح، أو بناء/اختبار مشروع داخل مساحة العمل.";
 
     private sealed record NativePlanStep(
         string Description,
