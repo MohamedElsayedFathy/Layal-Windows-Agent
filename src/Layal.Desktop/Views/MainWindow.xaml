@@ -1105,6 +1105,7 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                             <Button x:Name="NewApiConnectionButton" Content="إضافة اتصال جديد" Click="NewApiConnectionButton_Click" HorizontalAlignment="Stretch" Margin="0,8,0,0"/>
+                            <Button x:Name="ManageMcpServersButton" Content="إدارة خوادم MCP / Manage MCP servers" Click="ManageMcpServersButton_Click" HorizontalAlignment="Stretch" Margin="0,6,0,0"/>
                             <TextBlock x:Name="ApiConnectionsPrivacyNote" Text="لا تشارك مفتاح API داخل المحادثة. أدخله هنا؛ سيُحفظ مشفرًا على حساب Windows الحالي." Foreground="{DynamicResource Layal.Warning}" TextWrapping="Wrap" Margin="4,8,4,0"/>
                         </StackPanel>
                         </Border>

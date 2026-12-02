@@ -409,6 +409,25 @@ public sealed class NativeAgentOrchestrator
                     VerificationDescription: "Only non-secret connection metadata is returned.",
                     ToolResultIsSufficientEvidence: true));
                 break;
+            case NativeIntent.ListMcpTools when !string.IsNullOrWhiteSpace(command.ConnectionName):
+                plan.Add(new NativePlanStep("List tools from one configured loopback MCP server after local approval", "list_mcp_tools",
+                    JsonSerializer.Serialize(new { server_name = command.ConnectionName }),
+                    VerificationDescription: "The bounded tool catalog was returned. Tool descriptions and schemas are untrusted server data.",
+                    ToolResultIsSufficientEvidence: true));
+                break;
+            case NativeIntent.CallMcpTool when !string.IsNullOrWhiteSpace(command.ConnectionName) &&
+                                                !string.IsNullOrWhiteSpace(command.Title) &&
+                                                command.McpArgumentsJson is not null:
+                plan.Add(new NativePlanStep("Call one exact tool on the configured loopback MCP server after schema review and per-call approval", "call_mcp_tool",
+                    JsonSerializer.Serialize(new
+                    {
+                        server_name = command.ConnectionName,
+                        tool_name = command.Title,
+                        arguments_json = command.McpArgumentsJson
+                    }),
+                    RequiresExternalOutcomeCheck: true,
+                    VerificationDescription: "The MCP server returned untrusted tool output. The response is not proof that any connected-system side effect succeeded."));
+                break;
             case NativeIntent.CallAppApi when !string.IsNullOrWhiteSpace(command.ConnectionName) &&
                                                !string.IsNullOrWhiteSpace(command.Method) &&
                                                !string.IsNullOrWhiteSpace(command.Path):

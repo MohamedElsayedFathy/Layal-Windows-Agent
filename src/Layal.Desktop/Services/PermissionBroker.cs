@@ -113,6 +113,13 @@ public static class PermissionRequestClassifier
             keepReadDataLocal
                 ? PermissionActionCategory.Read | PermissionActionCategory.LocalProcessing
                 : PermissionActionCategory.Read | PermissionActionCategory.ExternalShare,
+        "list_mcp_tools" => keepReadDataLocal
+            ? PermissionActionCategory.Read | PermissionActionCategory.LocalProcessing
+            : PermissionActionCategory.Read | PermissionActionCategory.ExternalShare,
+        "call_mcp_tool" => PermissionActionCategory.Unknown | PermissionActionCategory.Execute |
+                           PermissionActionCategory.Modify | PermissionActionCategory.Delete |
+                           PermissionActionCategory.PublishOrUpload | PermissionActionCategory.SystemChange |
+                           PermissionActionCategory.ExternalShare,
         "create_text_file" or "replace_text_in_file" or "save_memory" => PermissionActionCategory.Modify,
         "launch_allowed_program" or "open_notepad" or "activate_window" or "run_dotnet_build" or "run_dotnet_test" => PermissionActionCategory.Execute,
         "open_url" => PermissionActionCategory.Execute | PermissionActionCategory.ExternalShare,
@@ -142,6 +149,13 @@ public static class PermissionRequestClassifier
 
     private static string GetTarget(string toolName, JsonObject arguments)
     {
+        if (toolName == "call_mcp_tool")
+        {
+            var server = ReadString(arguments, "server_name");
+            var tool = ReadString(arguments, "tool_name");
+            return string.Join(" ", new[] { server, tool }.Where(value => value.Length > 0));
+        }
+
         if (toolName == "call_app_api")
         {
             var connection = ReadString(arguments, "connection_name");
@@ -159,6 +173,7 @@ public static class PermissionRequestClassifier
         if (toolName == "browser_read_page") return "active Layal Edge page";
         if (toolName == "get_open_window_titles") return "open Windows window titles";
         if (toolName == "list_app_api_connections") return "saved API connection catalog";
+        if (toolName == "list_mcp_tools") return "configured loopback MCP tool catalog";
         if (toolName == "search_memory") return "local memory notes";
 
         var fields = toolName switch

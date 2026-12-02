@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -12,7 +13,7 @@ public enum NativeIntent
     OpenUrl, LaunchProgram, BuildProject, TestProject, SaveMemory, TeachAlias,
     NavigateBrowser, ReadBrowserPage, ListOpenWindows, InspectWindowControls, ActivateWindow,
     ClickUiControl, FillUiText, SetUiCheckbox, ClickBrowser, FillBrowser, DownloadBrowser, UploadBrowser,
-    ListAppApiConnections, CallAppApi
+    ListAppApiConnections, CallAppApi, ListMcpTools, CallMcpTool
 }
 
 public sealed record NativeCommand(
@@ -35,7 +36,8 @@ public sealed record NativeCommand(
     string? ConnectionName = null,
     string? Method = null,
     string? QueryJson = null,
-    string? BodyJson = null);
+    string? BodyJson = null,
+    string? McpArgumentsJson = null);
 
 /// <summary>Bilingual deterministic intent parser. It executes no text as code and never calls a model.</summary>
 public sealed class NativeLanguageParser
@@ -106,6 +108,12 @@ public sealed class NativeLanguageParser
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex CallAppApiPrefixPattern = new(
         @"^\s*(?:call|send)\s+API\s+""(?<connection>[^""]{1,100})""\s+(?<method>GET|POST|PUT|PATCH|DELETE)\s+""(?<path>[^""]{1,512})""(?<options>.*)$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex ListMcpToolsPattern = new(
+        @"^\s*(?:list\s+MCP\s+tools\s+in|اعرض(?:ي)?\s+أدوات\s+MCP\s+في)\s+""(?<server>[^""]{2,80})""\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex CallMcpToolPattern = new(
+        @"^\s*(?:call|run)\s+MCP\s+tool\s+""(?<server>[^""]{2,80})""\s+""(?<tool>[^""]{1,128})""\s+args-json:\s*(?<arguments>\{.*\})\s*$|^\s*نفذ(?:ي)?\s+أداة\s+MCP\s+""(?<server>[^""]{2,80})""\s+""(?<tool>[^""]{1,128})""\s+args-json:\s*(?<arguments>\{.*\})\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private readonly NativeLearningService _learning;
@@ -216,6 +224,34 @@ public sealed class NativeLanguageParser
 
         if (ListAppApiConnectionsPattern.IsMatch(original))
             return new NativeCommand(NativeIntent.ListAppApiConnections, original, Query: string.Empty);
+
+        var listMcp = ListMcpToolsPattern.Match(original);
+        if (listMcp.Success)
+            return new NativeCommand(NativeIntent.ListMcpTools, original,
+                ConnectionName: listMcp.Groups["server"].Value.Trim());
+
+        var mcpCall = CallMcpToolPattern.Match(original);
+        if (mcpCall.Success)
+        {
+            var mcpArguments = mcpCall.Groups["arguments"].Value.Trim();
+            if (Encoding.UTF8.GetByteCount(mcpArguments) > 64 * 1024)
+                return new NativeCommand(NativeIntent.Unknown, original);
+            try
+            {
+                using var document = JsonDocument.Parse(mcpArguments);
+                if (document.RootElement.ValueKind != JsonValueKind.Object)
+                    return new NativeCommand(NativeIntent.Unknown, original);
+            }
+            catch (JsonException)
+            {
+                return new NativeCommand(NativeIntent.Unknown, original);
+            }
+
+            return new NativeCommand(NativeIntent.CallMcpTool, original,
+                ConnectionName: mcpCall.Groups["server"].Value.Trim(),
+                Title: mcpCall.Groups["tool"].Value.Trim(),
+                McpArgumentsJson: mcpArguments);
+        }
 
         var apiCall = CallAppApiPrefixPattern.Match(original);
         if (apiCall.Success &&
