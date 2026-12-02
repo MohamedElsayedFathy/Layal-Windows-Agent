@@ -389,7 +389,8 @@ internal sealed class SearchBrowserToolExecutor
     internal async Task<string> BrowserReadPageAsync(
         Func<string, string, CancellationToken, Task<bool>> confirm,
         Action<string> report,
-        CancellationToken token)
+        CancellationToken token,
+        bool shareWithProvider = true)
     {
         if (_browser is null)
             throw new InvalidOperationException("The dedicated browser service is not initialized.");
@@ -407,20 +408,22 @@ internal sealed class SearchBrowserToolExecutor
         // Show only the target identity in the second consent prompt; no visible page text or DOM values
         // are extracted until the user explicitly approves sharing the page.
         var preview = await _browser.GetCurrentPageIdentityAsync(token);
-        var warning =
-            "Read the current page from Layal's dedicated Edge session and share its title, URL, visible text (up to 20,000 characters), and bounded link/button/field metadata with the configured AI provider? Page content may contain personal or confidential information.\n\n" +
+        var disclosure = shareWithProvider
+            ? "Read the current page from Layal's dedicated Edge session and share its title, URL, visible text (up to 20,000 characters), and bounded link/button/field metadata with the configured AI provider? Page content may contain personal or confidential information.\n\n"
+            : "Read the current page from Layal's dedicated Edge session and keep its title, URL, visible text (up to 20,000 characters), and bounded link/button/field metadata in Layal's local task result only? This native task route does not send page contents to an AI provider. Page content may still contain personal or confidential information.\n\n";
+        var warning = disclosure +
             "Title: " + Truncate(preview.Title, 180) +
             "\nURL: " + preview.Url +
             "\nReady state: " + preview.ReadyState;
-        if (!await confirm("Read browser page", warning, token))
-            return "User declined to share the browser page. No page content was read for the AI provider.";
+        if (!await confirm(shareWithProvider ? "Read browser page" : "Read browser page locally", warning, token))
+            return "User declined to read the browser page. No page content was read.";
 
         token.ThrowIfCancellationRequested();
         var approved = await _browser.GetCurrentPageIdentityAsync(token);
         if (!string.Equals(preview.PageTargetId, approved.PageTargetId, StringComparison.Ordinal) ||
             !string.Equals(preview.Url, approved.Url, StringComparison.Ordinal) ||
             !string.Equals(preview.Title, approved.Title, StringComparison.Ordinal))
-            throw new InvalidOperationException("The active browser tab or page changed while awaiting approval. No page content was shared; review the new page and approve again.");
+            throw new InvalidOperationException("The active browser tab or page changed while awaiting approval. No page content was read; review the new page and approve again.");
 
         token.ThrowIfCancellationRequested();
         var result = await _browser.ReadCurrentPageAsync(token);
@@ -434,7 +437,7 @@ internal sealed class SearchBrowserToolExecutor
             !string.Equals(preview.Title, returnedTitle, StringComparison.Ordinal) ||
             !string.Equals(preview.Url, after.Url, StringComparison.Ordinal) ||
             !string.Equals(preview.Title, after.Title, StringComparison.Ordinal))
-            throw new InvalidOperationException("The browser page changed while its content was being read. The snapshot was discarded and was not shared with the AI provider.");
+            throw new InvalidOperationException("The browser page changed while its content was being read. The snapshot was discarded and was not returned.");
 
         report("The explicitly approved Layal browser page identity was revalidated before and after extracting bounded visible text and DOM metadata.");
         return WrapUntrustedBrowserPage(result);
