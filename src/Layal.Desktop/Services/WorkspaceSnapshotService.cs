@@ -194,12 +194,12 @@ public sealed class WorkspaceSnapshotService
         catch (Exception importFailure)
         {
             var rollbackFailures = new List<Exception>();
-            if (memoryImportAttempted)
+            if (memoryImportAttempted && memoryRollbackIds.Count > 0)
             {
                 try { _memory.RollbackImportedMany(memoryRollbackIds); }
                 catch (Exception rollbackFailure) { rollbackFailures.Add(rollbackFailure); }
             }
-            if (taskImportAttempted)
+            if (taskImportAttempted && taskRollbackIds.Count > 0)
             {
                 try { _taskHistory.RollbackImportedMany(taskRollbackIds); }
                 catch (Exception rollbackFailure) { rollbackFailures.Add(rollbackFailure); }
