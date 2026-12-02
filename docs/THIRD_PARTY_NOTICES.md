@@ -217,3 +217,10 @@ These packages are pulled transitively by the local OCR engine's dependency grap
 - Layal encrypts each serialized memory/task record with current-user Windows DPAPI before writing it as a SQLite BLOB. Table names, collection identifiers, row counts, schema, and SQLite page structure are not encrypted; this is not whole-database SQLCipher encryption.
 - The old protected JSON file is retained unchanged as a one-time migration-source snapshot. It does not track later SQLite writes and is not a current backup; use the separate backup/export path for current recovery copies.
 - Compatibility, native-binary redistribution, and final project-level legal review remain open.
+
+## SQLitePCLRaw.provider.e_sqlite3
+
+- Package: SQLitePCLRaw.provider.e_sqlite3 version 3.0.5 (transitive native provider resolved by the e_sqlite3 bundle).
+- License declared by NuGet: Apache-2.0; text: `licenses/Apache-2.0-SQLitePCLRaw.txt`.
+- Source/license: https://github.com/ericsink/SQLitePCL.raw and https://www.nuget.org/packages/SQLitePCLRaw.provider.e_sqlite3/3.0.5
+- Native SQLite engine licensing is inventoried separately; final binary redistribution review remains pending.
