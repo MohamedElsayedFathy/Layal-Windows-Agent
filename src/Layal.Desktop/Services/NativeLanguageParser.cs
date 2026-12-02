@@ -77,7 +77,7 @@ public sealed class NativeLanguageParser
         @"^\s*(?:inspect\s+window|افحص(?:ي)?\s+(?:عناصر\s+)?النافذة)\s+[""'](?<window>[^""']{1,256})[""']\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ActivateWindowPattern = new(
-        @"^\s*(?:activate\s+window|فعّل(?:ي)?\s+النافذة)\s+[""'](?<window>[^""']{1,256})[""']\s*$",
+        @"^\s*(?:activate\s+window|فع(?:ّ)?ل(?:ي)?\s+النافذة)\s+[""'](?<window>[^""']{1,256})[""']\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ClickUiControlPattern = new(
         @"^\s*(?:click\s+UI\s+control\s+type|اضغط(?:ي)?\s+عنصر\s+UI\s+من\s+نوع)\s+(?<type>Button|Hyperlink|MenuItem|SplitButton)\s+(?:id|بمعرف)\s+""(?<id>[^""]{1,128})""\s+(?:in\s+window|في\s+نافذة)\s+""(?<window>[^""]{1,256})""\s*$",
