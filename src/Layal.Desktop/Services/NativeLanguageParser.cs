@@ -104,7 +104,7 @@ public sealed class NativeLanguageParser
         @"^\s*(?:list\s+app\s+API\s+connections|اعرض(?:ي)?\s+اتصالات\s+API)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex CallAppApiPattern = new(
-        @"^\s*(?:call|send)\s+API\s+""(?<connection>[^""]{1,100})""\s+(?<method>GET|POST|PUT|PATCH|DELETE)\s+""(?<path>[^""]{1,512})""(?:\s+query-json:\s*(?<query>\{.*\}))?(?:\s+body-json:\s*(?<body>\{.*\}))?\s*$",
+        @"^\s*(?:call|send)\s+API\s+""(?<connection>[^""]{1,100})""\s+(?<method>GET|POST|PUT|PATCH|DELETE)\s+""(?<path>[^""]{1,512})""(?:\s+query-json:\s*(?<query>\{.*\})(?=\s+body-json:|\s*$))?(?:\s+body-json:\s*(?<body>\{.*\}))?\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private readonly NativeLearningService _learning;
@@ -155,10 +155,22 @@ public sealed class NativeLanguageParser
 
         var clickUi = ClickUiControlPattern.Match(original);
         if (clickUi.Success)
+        {
+            var controlType = clickUi.Groups["type"].Value.ToLowerInvariant() switch
+            {
+                "button" => "Button",
+                "hyperlink" => "Hyperlink",
+                "menuitem" => "MenuItem",
+                "splitbutton" => "SplitButton",
+                _ => string.Empty
+            };
+            if (controlType.Length == 0)
+                return new NativeCommand(NativeIntent.Unknown, original);
             return new NativeCommand(NativeIntent.ClickUiControl, original,
                 WindowTitle: clickUi.Groups["window"].Value.Trim(),
-                ControlType: clickUi.Groups["type"].Value,
+                ControlType: controlType,
                 AutomationId: clickUi.Groups["id"].Value.Trim());
+        }
 
         var fillUi = FillUiTextPattern.Match(original);
         if (fillUi.Success)
