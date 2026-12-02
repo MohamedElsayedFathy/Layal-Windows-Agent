@@ -130,7 +130,7 @@ public sealed class ProtectedSqliteCollectionStore<TRecord> where TRecord : clas
         try
         {
             using var connection = OpenConnection();
-            EnsureSchema(connection);
+            ValidateExistingSchema(connection);
             EnsureIntegrity(connection);
 
             var records = new List<TRecord>();
@@ -196,8 +196,12 @@ public sealed class ProtectedSqliteCollectionStore<TRecord> where TRecord : clas
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(_databasePath)!);
+            var databaseExistedBeforeOpen = File.Exists(_databasePath);
             using var connection = OpenConnection();
-            EnsureSchema(connection);
+            if (databaseExistedBeforeOpen)
+                ValidateExistingSchema(connection);
+            else
+                EnsureSchema(connection);
             EnsureIntegrity(connection);
 
             using var transaction = connection.BeginTransaction();
@@ -260,6 +264,33 @@ public sealed class ProtectedSqliteCollectionStore<TRecord> where TRecord : clas
             connection.Dispose();
             throw;
         }
+    }
+
+    private static void ValidateExistingSchema(SqliteConnection connection)
+    {
+        using var versionCommand = connection.CreateCommand();
+        versionCommand.CommandText = "PRAGMA user_version;";
+        var version = Convert.ToInt32(versionCommand.ExecuteScalar());
+        if (version != CurrentSchemaVersion)
+            throw new InvalidDataException(
+                $"An existing SQLite database must declare schema version {CurrentSchemaVersion}; found {version}. Refusing to initialize an existing unknown database as empty state.");
+
+        using var schemaCommand = connection.CreateCommand();
+        schemaCommand.CommandText = """
+            SELECT COUNT(*)
+            FROM sqlite_master
+            WHERE type = 'table'
+              AND name IN ('schema_migrations', 'protected_records');
+            """;
+        var tableCount = Convert.ToInt32(schemaCommand.ExecuteScalar());
+        if (tableCount != 2)
+            throw new InvalidDataException("The existing SQLite database is missing one or more required protected collection tables.");
+
+        using var migrationCommand = connection.CreateCommand();
+        migrationCommand.CommandText = "SELECT COUNT(*) FROM schema_migrations WHERE version = $version;";
+        migrationCommand.Parameters.AddWithValue("$version", CurrentSchemaVersion);
+        if (Convert.ToInt32(migrationCommand.ExecuteScalar()) != 1)
+            throw new InvalidDataException("The existing SQLite database is missing its applied schema migration record.");
     }
 
     private static void EnsureSchema(SqliteConnection connection)
