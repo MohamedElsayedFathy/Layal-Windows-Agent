@@ -1,5 +1,21 @@
 # Layal implementation status register
 
+## Current repository audit — 2 December 2026
+
+The current audited main baseline is `d4e8c81f3757f4e6a4c8efdb4b8613a91e0f8620` (after PR #290). PRs #293 and #294 are review patches stacked above that baseline and are not yet merged.
+
+The detailed source-versus-requirement correction is recorded in [IMPLEMENTATION_AUDIT_2026-12-02_AR.md](IMPLEMENTATION_AUDIT_2026-12-02_AR.md) and [REQUIREMENT_TRACEABILITY.csv](REQUIREMENT_TRACEABILITY.csv). In particular:
+
+- Windows UI Automation primitives, dedicated Edge automation, bounded browser upload/download, and REST/JSON API connection tools are already present in `main`; this does **not** mean every action is wired into the deterministic native task planner or accepted on a real desktop.
+- Installer/build distribution scripts and Windows CI installer lifecycle checks exist; a trusted Authenticode signature and target-device manual acceptance remain open.
+- The current accessibility source includes Ctrl+1 through Ctrl+8; PR #293 adds Ctrl+8 coverage to the static validator. Narrator/NVDA, High Contrast and physical DPI acceptance remain untested for the main window.
+- Local speech remains Whisper/VoiceTut with no consented golden recordings or measured WER/CER/MOS. Independent semantic vision, full-duplex voice, skill-script sandboxing, MCP, SQLite/RAG and self-training remain unimplemented or require an explicit architectural gate.
+- The project remains internal / release NO-GO while project licensing, asset rights, signing and target-device acceptance are unresolved.
+
+The dated sections below are historical evidence snapshots; their older commit identifiers and requirement counts do not supersede the current audit above.
+
+---
+
 ## A/B/C final hardening — 19 November 2026
 
 **Implementation status: MERGED into `main` by PR [#207](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/207) on 19 November 2026.** Merge commit: `ae7b94e513fd355afd4d8430b4ca1c903754e665`. The reviewed PR head `6a35fb15ffe20f1645a764315c24499be9d90c95` passed Windows Build/installer, PowerShell acceptance, Security/Supply-chain, and live Qwen lifecycle workflows. Post-merge Security and Windows Build both passed on the merge commit: Security run 44505850946 and Windows Build/installer run 44505851078.
