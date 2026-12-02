@@ -122,21 +122,21 @@ public sealed class AgentToolExecutor
             "launch_allowed_program" => await LaunchAllowedProgramAsync(GetString(args, "program"), RequestApprovalAsync, report, cancellationToken),
             "open_url" => await OpenUrlAsync(GetString(args, "url"), RequestApprovalAsync, cancellationToken),
             "browser_navigate" => await _searchBrowserTools.BrowserNavigateAsync(GetString(args, "url"), RequestApprovalAsync, report, cancellationToken),
-            "browser_read_page" => await _searchBrowserTools.BrowserReadPageAsync(RequestApprovalAsync, report, cancellationToken),
+            "browser_read_page" => await _searchBrowserTools.BrowserReadPageAsync(RequestApprovalAsync, report, cancellationToken, shareWithProvider: !keepReadDataLocal),
             "web_search" => await _searchBrowserTools.WebSearchAsync(GetString(args, "query"), "Search the live web", RequestApprovalAsync, report, cancellationToken),
             "fact_check_claim" => await _searchBrowserTools.FactCheckClaimAsync(GetString(args, "claim"), RequestApprovalAsync, report, cancellationToken),
             "browser_click" => await _searchBrowserTools.BrowserClickAsync(GetString(args, "selector"), RequestApprovalAsync, report, cancellationToken),
             "browser_fill" => await _searchBrowserTools.BrowserFillAsync(GetString(args, "selector"), GetString(args, "text"), RequestApprovalAsync, report, cancellationToken),
             "browser_download" => await _searchBrowserTools.BrowserDownloadAsync(GetString(args, "selector"), RequestApprovalAsync, report, cancellationToken),
             "browser_upload_file" => await _searchBrowserTools.BrowserUploadAsync(GetString(args, "selector"), GetString(args, "path"), RequestApprovalAsync, report, cancellationToken),
-            "get_open_window_titles" => await _externalWindowTools.GetWindowTitlesAsync(RequestApprovalAsync, cancellationToken),
+            "get_open_window_titles" => await _externalWindowTools.GetWindowTitlesAsync(RequestApprovalAsync, cancellationToken, shareWithProvider: !keepReadDataLocal),
             "activate_window" => await _externalWindowTools.ActivateWindowAsync(GetString(args, "title"), RequestApprovalAsync, cancellationToken),
-            "inspect_window_controls" => await _externalWindowTools.InspectWindowControlsAsync(GetString(args, "window_title"), RequestApprovalAsync, report, cancellationToken),
+            "inspect_window_controls" => await _externalWindowTools.InspectWindowControlsAsync(GetString(args, "window_title"), RequestApprovalAsync, report, cancellationToken, shareWithProvider: !keepReadDataLocal),
             "click_ui_control" => await _externalWindowTools.InvokeWindowControlAsync(GetString(args, "window_title"), GetString(args, "control_type"), GetString(args, "automation_id"), RequestApprovalAsync, report, cancellationToken),
             "fill_ui_text" => await _externalWindowTools.FillUiTextAsync(GetString(args, "window_title"), GetString(args, "automation_id"), GetString(args, "text"), RequestApprovalAsync, report, cancellationToken),
             "set_ui_checkbox" => await _externalWindowTools.SetUiCheckboxAsync(GetString(args, "window_title"), GetString(args, "automation_id"), GetBoolean(args, "checked"), RequestApprovalAsync, report, cancellationToken),
-            "list_app_api_connections" => await ListAppApiConnectionsAsync(GetString(args, "query"), RequestApprovalAsync, cancellationToken),
-            "call_app_api" => await CallAppApiAsync(GetString(args, "connection_name"), GetString(args, "method"), GetString(args, "path"), GetString(args, "query_json"), GetString(args, "body_json"), RequestApprovalAsync, report, cancellationToken),
+            "list_app_api_connections" => await ListAppApiConnectionsAsync(GetString(args, "query"), RequestApprovalAsync, cancellationToken, shareWithProvider: !keepReadDataLocal),
+            "call_app_api" => await CallAppApiAsync(GetString(args, "connection_name"), GetString(args, "method"), GetString(args, "path"), GetString(args, "query_json"), GetString(args, "body_json"), RequestApprovalAsync, report, cancellationToken, shareWithProvider: !keepReadDataLocal),
             "run_dotnet_build" => await RunDotnetAsync("build", GetString(args, "project_file"), GetString(args, "configuration"), RequestApprovalAsync, report, cancellationToken),
             "run_dotnet_test" => await RunDotnetAsync("test", GetString(args, "project_file"), GetString(args, "configuration"), RequestApprovalAsync, report, cancellationToken),
             "search_memory" => await SearchMemoryAsync(GetString(args, "query"), RequestApprovalAsync, cancellationToken),
@@ -271,15 +271,19 @@ public sealed class AgentToolExecutor
     private async Task<string> ListAppApiConnectionsAsync(
         string query,
         Func<string, string, CancellationToken, Task<bool>> confirm,
-        CancellationToken token)
+        CancellationToken token,
+        bool shareWithProvider = true)
     {
         if (_apiConnections is null)
             throw new InvalidOperationException("External app API connections are not initialized. Configure API integrations in Layal first.");
         var result = _apiConnections.SearchDescriptions(query, maxResults: 50);
-        if (!await confirm("Share API catalog matches",
-                "Layal will share the matching connection names, base URLs, and optional non-secret notes with the configured AI provider. API keys and authentication secrets are not included. Continue?\n\n" + result,
+        var disclosure = shareWithProvider
+            ? "Layal will share the matching connection names, base URLs, and optional non-secret notes with the configured AI provider. API keys and authentication secrets are not included. Continue?\n\n"
+            : "The matching connection names, base URLs, and optional non-secret notes will remain in the local task result; no credentials are included and this native task route does not send metadata to an AI provider. Continue?\n\n";
+        if (!await confirm(shareWithProvider ? "Share API catalog matches" : "Review API catalog matches locally",
+                disclosure + result,
                 token))
-            return "User declined to share API catalog metadata.";
+            return "User declined to list API connection metadata.";
         token.ThrowIfCancellationRequested();
         return result;
     }
@@ -292,22 +296,28 @@ public sealed class AgentToolExecutor
         string bodyJson,
         Func<string, string, CancellationToken, Task<bool>> confirm,
         Action<string> report,
-        CancellationToken token)
+        CancellationToken token,
+        bool shareWithProvider = true)
     {
         if (_apiConnections is null)
             throw new InvalidOperationException("External app API connections are not initialized. Configure API integrations in Layal first.");
         var approval = _apiConnections.CreateRequestApproval(connectionName, method, path, queryJson, bodyJson);
+        var responseDisclosure = shareWithProvider
+            ? "The API response will be sent back to the configured AI provider as tool output. No API credential will be shown to the model."
+            : "The API response will remain in Layal's local task result; this native task route does not forward it to an AI provider.";
         var warning =
             "Send this exact request to the configured external application API? This can read data or create, update, or delete records depending on the method and endpoint. " +
             "The complete canonical JSON body below is the exact payload that will be sent. The destination and authentication settings are bound to this approval; if the saved connection changes, Layal will refuse to send. " +
-            "The API response will be sent back to the configured AI provider as tool output. No API credential will be shown to the model.\n\n" +
+            responseDisclosure + "\n\n" +
             approval.DisplayText;
         if (!await confirm("Call external application API", warning, token))
             return "User declined the external API request. No request was sent.";
 
         token.ThrowIfCancellationRequested();
         var result = await _apiConnections.SendApprovedRequestAsync(approval, token);
-        report($"External API request to '{connectionName}' returned HTTP {result.StatusCode}; response body may have been forwarded to the configured AI provider.");
+        report(shareWithProvider
+            ? $"External API request to '{connectionName}' returned HTTP {result.StatusCode}; response body may have been forwarded to the configured AI provider."
+            : $"External API request to '{connectionName}' returned HTTP {result.StatusCode}; its response remains in Layal's local task result.");
         return result.ToDisplayText();
     }
 
