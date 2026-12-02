@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Layal.Services;
@@ -103,8 +104,8 @@ public sealed class NativeLanguageParser
     private static readonly Regex ListAppApiConnectionsPattern = new(
         @"^\s*(?:list\s+app\s+API\s+connections|اعرض(?:ي)?\s+اتصالات\s+API)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    private static readonly Regex CallAppApiPattern = new(
-        @"^\s*(?:call|send)\s+API\s+""(?<connection>[^""]{1,100})""\s+(?<method>GET|POST|PUT|PATCH|DELETE)\s+""(?<path>[^""]{1,512})""(?:\s+query-json:\s*(?<query>\{.*\})(?=\s+body-json:|\s*$))?(?:\s+body-json:\s*(?<body>\{.*\}))?\s*$",
+    private static readonly Regex CallAppApiPrefixPattern = new(
+        @"^\s*(?:call|send)\s+API\s+""(?<connection>[^""]{1,100})""\s+(?<method>GET|POST|PUT|PATCH|DELETE)\s+""(?<path>[^""]{1,512})""(?<options>.*)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private readonly NativeLearningService _learning;
@@ -216,14 +217,24 @@ public sealed class NativeLanguageParser
         if (ListAppApiConnectionsPattern.IsMatch(original))
             return new NativeCommand(NativeIntent.ListAppApiConnections, original, Query: string.Empty);
 
-        var apiCall = CallAppApiPattern.Match(original);
-        if (apiCall.Success)
+        var apiCall = CallAppApiPrefixPattern.Match(original);
+        if (apiCall.Success &&
+            TryParseApiJsonOptions(
+                apiCall.Groups["options"].Value,
+                out var queryJson,
+                out var bodyJson))
+        {
+            var method = apiCall.Groups["method"].Value.ToUpperInvariant();
+            if (method is "GET" or "DELETE" && bodyJson.Length > 0)
+                return new NativeCommand(NativeIntent.Unknown, original);
+
             return new NativeCommand(NativeIntent.CallAppApi, original,
                 ConnectionName: apiCall.Groups["connection"].Value.Trim(),
-                Method: apiCall.Groups["method"].Value.ToUpperInvariant(),
+                Method: method,
                 Path: apiCall.Groups["path"].Value.Trim(),
-                QueryJson: apiCall.Groups["query"].Success ? apiCall.Groups["query"].Value.Trim() : string.Empty,
-                BodyJson: apiCall.Groups["body"].Success ? apiCall.Groups["body"].Value.Trim() : string.Empty);
+                QueryJson: queryJson,
+                BodyJson: bodyJson);
+        }
 
         var openUrl = OpenUrlPattern.Match(original);
         if (openUrl.Success)
@@ -335,6 +346,108 @@ public sealed class NativeLanguageParser
 
     private static bool ContainsAny(string source, params string[] values) =>
         values.Any(value => source.Contains(value, StringComparison.Ordinal));
+
+
+    private static bool TryParseApiJsonOptions(
+        string options,
+        out string queryJson,
+        out string bodyJson)
+    {
+        queryJson = string.Empty;
+        bodyJson = string.Empty;
+        if (options.Length > 32_768)
+            return false;
+
+        var position = 0;
+        var bodySeen = false;
+        while (position < options.Length)
+        {
+            while (position < options.Length && char.IsWhiteSpace(options[position]))
+                position++;
+            if (position == options.Length)
+                return true;
+
+            var isQuery = options.AsSpan(position).StartsWith("query-json:", StringComparison.OrdinalIgnoreCase);
+            var isBody = options.AsSpan(position).StartsWith("body-json:", StringComparison.OrdinalIgnoreCase);
+            if (!isQuery && !isBody)
+                return false;
+            if ((isQuery && (queryJson.Length > 0 || bodySeen)) ||
+                (isBody && bodyJson.Length > 0))
+                return false;
+
+            position += isQuery ? "query-json:".Length : "body-json:".Length;
+            while (position < options.Length && char.IsWhiteSpace(options[position]))
+                position++;
+            if (!TryReadJsonObject(options, ref position, out var json))
+                return false;
+
+            try
+            {
+                using var document = JsonDocument.Parse(json);
+                if (document.RootElement.ValueKind != JsonValueKind.Object)
+                    return false;
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+
+            if (isQuery)
+                queryJson = json;
+            else
+            {
+                bodyJson = json;
+                bodySeen = true;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool TryReadJsonObject(string source, ref int position, out string json)
+    {
+        json = string.Empty;
+        if (position >= source.Length || source[position] != '{')
+            return false;
+
+        var start = position;
+        var depth = 0;
+        var inString = false;
+        var escaped = false;
+        for (var index = position; index < source.Length; index++)
+        {
+            var character = source[index];
+            if (inString)
+            {
+                if (escaped)
+                    escaped = false;
+                else if (character == '\\')
+                    escaped = true;
+                else if (character == '"')
+                    inString = false;
+                continue;
+            }
+
+            if (character == '"')
+                inString = true;
+            else if (character == '{')
+                depth++;
+            else if (character == '}')
+            {
+                depth--;
+                if (depth < 0)
+                    return false;
+                if (depth == 0)
+                {
+                    position = index + 1;
+                    json = source[start..position];
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     private static string TrimTrailingPunctuation(string value) =>
         value.TrimEnd('.', ',', ';', ')', ']', '}', '،', '؛');
