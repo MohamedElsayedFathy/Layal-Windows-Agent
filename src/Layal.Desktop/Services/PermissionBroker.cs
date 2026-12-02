@@ -108,8 +108,11 @@ public static class PermissionRequestClassifier
             ? PermissionActionCategory.Read | PermissionActionCategory.LocalProcessing
             : PermissionActionCategory.Read | PermissionActionCategory.ExternalShare,
         "list_workspace_files" or "get_current_time" or "get_system_info" or "get_workspace_info" => PermissionActionCategory.Read,
-        "search_memory" or "list_app_api_connections" => PermissionActionCategory.Read | PermissionActionCategory.ExternalShare,
-        "get_open_window_titles" or "inspect_window_controls" or "browser_read_page" => PermissionActionCategory.Read | PermissionActionCategory.ExternalShare,
+        "search_memory" => PermissionActionCategory.Read | PermissionActionCategory.ExternalShare,
+        "list_app_api_connections" or "get_open_window_titles" or "inspect_window_controls" or "browser_read_page" =>
+            keepReadDataLocal
+                ? PermissionActionCategory.Read | PermissionActionCategory.LocalProcessing
+                : PermissionActionCategory.Read | PermissionActionCategory.ExternalShare,
         "create_text_file" or "replace_text_in_file" or "save_memory" => PermissionActionCategory.Modify,
         "launch_allowed_program" or "open_notepad" or "activate_window" or "run_dotnet_build" or "run_dotnet_test" => PermissionActionCategory.Execute,
         "open_url" => PermissionActionCategory.Execute | PermissionActionCategory.ExternalShare,

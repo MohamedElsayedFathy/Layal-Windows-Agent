@@ -11,15 +11,19 @@ namespace Layal.Services;
 /// </summary>
 internal sealed class ExternalWindowToolExecutor
 {
-    internal async Task<string> GetWindowTitlesAsync(Func<string, string, CancellationToken, Task<bool>> confirm, CancellationToken token)
+    internal async Task<string> GetWindowTitlesAsync(Func<string, string, CancellationToken, Task<bool>> confirm, CancellationToken token, bool shareWithProvider = true)
     {
         if (!AppRuntime.Settings.AllowWindowTitleInspection)
             return "Window and UI inspection is disabled in Layal settings. Ask the user to enable it first.";
         var titles = WindowInventory.GetVisibleWindowTitles();
         if (titles.Count == 0) return "No titled visible windows were found.";
         var content = string.Join(Environment.NewLine, titles.Take(60).Select(x => $"{x.Title} (PID {x.ProcessId})"));
-        if (!await confirm("Share open-window titles", "The following window titles and process IDs will be sent to the configured AI provider. They may reveal private information. Continue?\n\n" + content, token))
-            return "User declined to share open-window titles.";
+        var approvalTitle = shareWithProvider ? "Share open-window titles" : "Review open-window titles locally";
+        var disclosure = shareWithProvider
+            ? "The following window titles and process IDs will be sent to the configured AI provider. They may reveal private information. Continue?\n\n"
+            : "The following window titles and process IDs will remain in Layal's local task result; this native task route does not send them to an AI provider. They may still reveal private information. Continue?\n\n";
+        if (!await confirm(approvalTitle, disclosure + content, token))
+            return "User declined open-window title inspection.";
         token.ThrowIfCancellationRequested();
         return content;
     }
@@ -51,7 +55,8 @@ internal sealed class ExternalWindowToolExecutor
         string title,
         Func<string, string, CancellationToken, Task<bool>> confirm,
         Action<string> report,
-        CancellationToken token)
+        CancellationToken token,
+        bool shareWithProvider = true)
     {
         if (!AppRuntime.Settings.AllowWindowTitleInspection)
             return "Window and UI inspection is disabled in Layal settings. Ask the user to enable it first.";
@@ -61,18 +66,20 @@ internal sealed class ExternalWindowToolExecutor
         var target = WindowsUiAutomationService.FindVisibleWindowByExactTitle(title);
         if (target is null)
             throw new InvalidOperationException("No unique visible external window with that exact title was found. Use get_open_window_titles to review available windows.");
-        var approvalText = $"Read the accessible control labels and automation identifiers in '{target.Title}' (PID {target.ProcessId})? This is read-only. Editable field values and screenshots are not read, and no click or keystroke will be sent. The selected metadata will be shared with the configured AI provider and may still reveal private information.";
+        var approvalText = shareWithProvider
+            ? $"Read the accessible control labels and automation identifiers in '{target.Title}' (PID {target.ProcessId})? This is read-only. Editable field values and screenshots are not read, and no click or keystroke will be sent. The selected metadata will be shared with the configured AI provider and may still reveal private information."
+            : $"Read the accessible control labels and automation identifiers in '{target.Title}' (PID {target.ProcessId})? This is read-only. Editable field values and screenshots are not read, and no click or keystroke will be sent. The selected metadata will remain in Layal's local task result and will not be sent to an AI provider by this native task route.";
         if (!await confirm("Inspect application controls", approvalText, token))
-            return "User declined UI inspection. No controls were read or shared.";
+            return "User declined UI inspection. No controls were read.";
 
         token.ThrowIfCancellationRequested();
         // The target may have closed or been replaced while the user reviewed the disclosure prompt.
-        // Do not read or share controls from a different window that happens to reuse the same title.
+        // Do not read controls from a different window that happens to reuse the same title.
         var confirmedTarget = WindowsUiAutomationService.FindVisibleWindowByExactTitle(title);
         if (confirmedTarget is null ||
             confirmedTarget.Handle != target.Handle ||
             confirmedTarget.ProcessId != target.ProcessId)
-            throw new InvalidOperationException("The selected window changed while awaiting approval. No controls were read or shared; inspect the target again.");
+            throw new InvalidOperationException("The selected window changed while awaiting approval. No controls were read; inspect the target again.");
 
         token.ThrowIfCancellationRequested();
         var controls = await WindowsUiAutomationService.ReadControlsAsync(confirmedTarget, maxControls: 60, cancellationToken: token);
