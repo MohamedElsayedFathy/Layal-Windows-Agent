@@ -40,7 +40,7 @@ public sealed class MemoryServiceTests
     }
 
     [TestMethod]
-    public void SaveSearchUpdateAndDeleteRoundTripThroughDpapi()
+    public void SaveSearchUpdateAndDeleteRoundTripThroughProtectedSqlite()
     {
         if (!OperatingSystem.IsWindows()) Assert.Inconclusive("Windows DPAPI round-trip must run on Windows.");
         using var temp = new TestTempDirectory();
@@ -48,7 +48,7 @@ public sealed class MemoryServiceTests
         var service = new MemoryService(path);
 
         var note = service.Save("Layal architecture", "Use a modular Windows architecture.");
-        Assert.IsTrue(File.Exists(path));
+        Assert.IsTrue(File.Exists(path + ".sqlite"));
         Assert.IsTrue(service.Search("modular").Any(n => n.Id == note.Id));
 
         var updated = service.Save("Layal architecture", "Keep the agent and UI separate.", note.Id);
@@ -248,8 +248,11 @@ public sealed class MemoryServiceTests
         var service = new MemoryService(path);
         var saved = service.Save(privateTitle, privateContent);
 
-        Assert.IsTrue(File.Exists(path));
-        var protectedPayload = File.ReadAllText(path);
+        var databasePath = path + ".sqlite";
+        Assert.IsTrue(File.Exists(databasePath));
+        Assert.IsFalse(File.Exists(path), "A new SQLite store should not create a legacy JSON file.");
+        var protectedPayload = System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(databasePath));
+        Assert.IsTrue(protectedPayload.StartsWith("SQLite format 3", StringComparison.Ordinal));
         Assert.IsFalse(protectedPayload.Contains(privateTitle, StringComparison.Ordinal));
         Assert.IsFalse(protectedPayload.Contains(privateContent, StringComparison.Ordinal));
 
@@ -401,7 +404,9 @@ public sealed class MemoryServiceTests
         Assert.AreEqual(MemoryService.MaxSavedNotes, retained.Count);
         Assert.IsTrue(retained.Any(note => note.Id == $"note-{MemoryService.MaxSavedNotes + 4}"));
         Assert.IsFalse(retained.Any(note => note.Id == "note-0"));
-        Assert.AreEqual(MemoryService.MaxSavedNotes, new ProtectedJsonStore<List<MemoryNote>>(path).Load(new List<MemoryNote>()).Count);
+        Assert.AreEqual(MemoryService.MaxSavedNotes,
+            new ProtectedSqliteCollectionStore<MemoryNote>(path, "memory-notes", note => note.Id)
+                .Load(new List<MemoryNote>()).Count);
     }
 
     [TestMethod]

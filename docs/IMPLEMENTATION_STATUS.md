@@ -2,14 +2,14 @@
 
 ## Current repository audit — 2 December 2026
 
-The current audited main baseline is `d4e8c81f3757f4e6a4c8efdb4b8613a91e0f8620` (after PR #290). PRs #293 and #294 are review patches stacked above that baseline and are not yet merged.
+The current audited main baseline is `d4e8c81f3757f4e6a4c8efdb4b8613a91e0f8620` (after PR #290). PRs #293 through #297 are review patches stacked above that baseline and are not yet merged.
 
 The detailed source-versus-requirement correction is recorded in [IMPLEMENTATION_AUDIT_2026-12-02_AR.md](IMPLEMENTATION_AUDIT_2026-12-02_AR.md) and [REQUIREMENT_TRACEABILITY.csv](REQUIREMENT_TRACEABILITY.csv). In particular:
 
 - Windows UI Automation primitives, dedicated Edge automation, bounded browser upload/download, and REST/JSON API connection tools are already present in `main`; this does **not** mean every action is wired into the deterministic native task planner or accepted on a real desktop.
 - Installer/build distribution scripts and Windows CI installer lifecycle checks exist; a trusted Authenticode signature and target-device manual acceptance remain open.
 - The current accessibility source includes Ctrl+1 through Ctrl+8; PR #293 adds Ctrl+8 coverage to the static validator. Narrator/NVDA, High Contrast and physical DPI acceptance remain untested for the main window.
-- Local speech remains Whisper/VoiceTut with no consented golden recordings or measured WER/CER/MOS. Independent semantic vision, full-duplex voice, skill-script sandboxing, MCP, SQLite/RAG and self-training remain unimplemented or require an explicit architectural gate.
+- Local speech remains Whisper/VoiceTut with no consented golden recordings or measured WER/CER/MOS. Independent semantic vision, full-duplex voice, skill-script sandboxing, MCP, vector/RAG search and self-training remain unimplemented or require an explicit architectural gate. A DPAPI-per-record SQLite store and JSON migration are introduced in open PR #297, not yet in `main`.
 - The project remains internal / release NO-GO while project licensing, asset rights, signing and target-device acceptance are unresolved.
 
 The dated sections below are historical evidence snapshots; their older commit identifiers and requirement counts do not supersede the current audit above.

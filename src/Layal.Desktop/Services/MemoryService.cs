@@ -10,10 +10,10 @@ public sealed class MemoryService
     public const int MaxRelationshipsPerNote = 12;
     public const int MaxRelationshipLabelCharacters = 60;
 
-    private readonly ProtectedJsonStore<List<MemoryNote>> _store;
+    private readonly ProtectedSqliteCollectionStore<MemoryNote> _store;
     private readonly object _sync = new();
 
-    public MemoryService(string path) => _store = new ProtectedJsonStore<List<MemoryNote>>(path);
+    public MemoryService(string path) => _store = new ProtectedSqliteCollectionStore<MemoryNote>(path, "memory-notes", note => note.Id);
 
     public IReadOnlyList<MemoryNote> GetAll(bool includeArchived = false)
     {
