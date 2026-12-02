@@ -610,7 +610,7 @@ if not re.search(r"private\s+void\s+MainWindow_PreviewKeyDown\s*\(", ui_code):
     ERRORS.append("Keyboard navigation preview handler is missing")
 if "Key.F1" not in ui_code or "ShowKeyboardHelp()" not in ui_code:
     ERRORS.append("F1 keyboard help shortcut is missing")
-for digit in range(1, 8):
+for digit in range(1, 9):
     if f"Key.D{digit} or Key.NumPad{digit}" not in ui_code:
         ERRORS.append(f"Ctrl+{digit} tab shortcut is missing")
 if "FindFirstFocusableControl" not in ui_code:
