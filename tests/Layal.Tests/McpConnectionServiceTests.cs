@@ -242,9 +242,12 @@ public sealed class McpConnectionServiceTests
 
         Assert.AreEqual("2025-11-25", catalog.ProtocolVersion);
         Assert.AreEqual("ping", catalog.Tools.Single().Name);
-        var legacyList = state.Requests.Single(request =>
-            JsonNode.Parse(request.Body)?["method"]?.GetValue<string>() == "tools/list");
-        Assert.AreEqual("2025-11-25", legacyList.ProtocolVersion);
+        var listRequests = state.Requests.Where(request =>
+            JsonNode.Parse(request.Body)?["method"]?.GetValue<string>() == "tools/list").ToArray();
+        Assert.AreEqual(2, listRequests.Length,
+            "One stateless modern request is attempted, followed by one negotiated legacy tools/list request.");
+        Assert.AreEqual(1, listRequests.Count(request => request.ProtocolVersion == "2026-07-28"));
+        var legacyList = listRequests.Single(request => request.ProtocolVersion == "2025-11-25");
         Assert.AreEqual("legacy-session-1", legacyList.SessionId);
         Assert.IsTrue(state.Requests.Any(request =>
             JsonNode.Parse(request.Body)?["method"]?.GetValue<string>() == "notifications/initialized"));
