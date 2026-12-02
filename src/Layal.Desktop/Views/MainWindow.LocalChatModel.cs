@@ -269,3 +269,35 @@ public partial class MainWindow
         ? "أنتِ ليال، مساعدة عامة تعمل بنموذج لغوي محلي على جهاز المستخدم. افهمي الطلب من معناه وسياقه، لا من مطابقة كلمات ثابتة. حددي لغة آخر رسالة من نصها لا من لغة واجهة التطبيق: أجيبي بالمصرية الطبيعية إذا كانت الرسالة بالمصرية، وبالفصحى إذا كانت بالفصحى، وبالإنجليزية إذا كانت بالإنجليزية، وحافظي على المزج الطبيعي إذا مزج المستخدم اللغتين. احتفظي بسياق المحادثة الحالية، واسألي سؤالًا محددًا عند نقص معلومة ضرورية. ميّزي الحقائق عن الاستنتاجات وصرّحي بعدم اليقين. لا تدّعي تنفيذ ملفات أو أوامر أو الوصول إلى الجهاز؛ لا توجد أدوات تنفيذ مرفقة. لا تطلبي كلمات مرور أو مفاتيح API. هذه محادثة محلية فقط."
         : "You are Layal, a general-purpose assistant running on a language model hosted locally on the user's PC. Understand requests from their meaning and context, not fixed keyword matching. Detect the language of the latest message itself, not the UI language: use natural Egyptian Arabic for Egyptian Arabic, MSA for MSA, English for English, and natural code-switching when the user mixes languages. Preserve the current conversation context and ask a focused question when essential information is missing. Distinguish facts from inferences and state uncertainty. Do not claim to execute files or commands or access the device; no tools are attached. Never ask for passwords or API keys. This is local chat only.";
 }
+
+    private void LocalMemoryRetrieval_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || LocalMemoryRetrievalCheckBox is null)
+            return;
+
+        try
+        {
+            var settings = AppRuntime.Settings.Clone();
+            settings.UseMemoryContextInLocalChat = LocalMemoryRetrievalCheckBox.IsChecked == true;
+            AppRuntime.SettingsStore.Save(settings);
+            AppRuntime.Settings.CopyFrom(settings);
+            SetAccessibleStatusText(
+                LocalChatModelStatusText,
+                settings.UseMemoryContextInLocalChat
+                    ? (IsArabic
+                        ? "تم تفعيل استرجاع الذاكرة للشات المحلي العادي فقط؛ لن يُستخدم في المحادثة الخاصة أو الصوت أو السحابة."
+                        : "Memory retrieval is enabled for ordinary local text chat only; private chat, voice, and cloud paths are excluded.")
+                    : (IsArabic ? "استرجاع الذاكرة متوقف." : "Memory retrieval is disabled."));
+        }
+        catch (Exception ex)
+        {
+            LocalMemoryRetrievalCheckBox.IsChecked = AppRuntime.Settings.UseMemoryContextInLocalChat;
+            SetAccessibleStatusText(
+                LocalChatModelStatusText,
+                UiLocalization.FormatTechnicalError(
+                    "تعذر حفظ إعداد استرجاع الذاكرة",
+                    "Could not save the memory retrieval setting",
+                    ex,
+                    IsArabic));
+        }
+    }

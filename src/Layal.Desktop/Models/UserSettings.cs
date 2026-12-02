@@ -22,6 +22,8 @@ public sealed class UserSettings
     /// <summary>Model ID served by the local loopback endpoint; blank keeps the deterministic native core active.</summary>
     public string LocalChatModelId { get; set; } = string.Empty;
     public bool UseLocalAi { get; set; } = true;
+    /// <summary>Explicit opt-in to retrieve saved local memory notes for ordinary local text chat only.</summary>
+    public bool UseMemoryContextInLocalChat { get; set; } = false;
     /// <summary>Optional local folder for AI runtimes, models, caches and resource state. User documents remain in the normal profile.</summary>
     public string LocalAiDataDirectory { get; set; } = string.Empty;
     /// <summary>Resolved Ollama model store path; remains separate from user documents and chat history.</summary>
@@ -81,6 +83,7 @@ public sealed class UserSettings
         LocalChatModelBaseUrl = LocalChatModelBaseUrl,
         LocalChatModelId = LocalChatModelId,
         UseLocalAi = UseLocalAi,
+        UseMemoryContextInLocalChat = UseMemoryContextInLocalChat,
         LocalAiDataDirectory = LocalAiDataDirectory,
         OllamaModelsDirectory = OllamaModelsDirectory,
         VoiceRepliesEnabled = VoiceRepliesEnabled,
@@ -127,6 +130,7 @@ public sealed class UserSettings
         LocalChatModelBaseUrl = source.LocalChatModelBaseUrl;
         LocalChatModelId = source.LocalChatModelId;
         UseLocalAi = source.UseLocalAi;
+        UseMemoryContextInLocalChat = source.UseMemoryContextInLocalChat;
         LocalAiDataDirectory = source.LocalAiDataDirectory;
         OllamaModelsDirectory = source.OllamaModelsDirectory;
         VoiceRepliesEnabled = source.VoiceRepliesEnabled;
