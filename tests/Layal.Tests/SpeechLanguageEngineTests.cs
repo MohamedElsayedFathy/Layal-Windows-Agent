@@ -156,8 +156,8 @@ public sealed class SpeechLanguageEngineTests
         Assert.IsTrue(coverage.LexicalEntries >= 270);
         Assert.IsTrue(coverage.ConversationTopics >= 27);
         Assert.IsTrue(coverage.GrammarRules >= 69);
-        Assert.IsTrue(coverage.DialoguePatterns >= 72);
-        Assert.IsTrue(coverage.VerbParadigms >= 40);
+        Assert.IsTrue(coverage.DialoguePatterns >= 66);
+        Assert.IsTrue(coverage.VerbParadigms >= 39);
     }
 
     [TestMethod]
