@@ -978,6 +978,53 @@ if "AnalyzeVisionImageCoreAsync(" in ui_code or "_aiClient.AnalyzeImageAsync(" i
     ERRORS.append("Main chat contains an unbounded or non-loopback image-analysis execution path")
 
 
+# Diagnostics are local-only, bounded, and redacted before persistence or export.
+diagnostics_path = ROOT / "src/Layal.Desktop/Services/DiagnosticsService.cs"
+diagnostics_test_path = ROOT / "tests/Layal.Tests/DiagnosticsServiceTests.cs"
+diagnostics_window_path = ROOT / "src/Layal.Desktop/Views/DiagnosticsWindow.xaml.cs"
+diagnostics_text = diagnostics_path.read_text(encoding="utf-8") if diagnostics_path.is_file() else ""
+diagnostics_test_text = diagnostics_test_path.read_text(encoding="utf-8") if diagnostics_test_path.is_file() else ""
+diagnostics_window_text = diagnostics_window_path.read_text(encoding="utf-8") if diagnostics_window_path.is_file() else ""
+for required in (
+    "MaximumRecentEntries = 500",
+    "MaximumLogBytes = 5L * 1024 * 1024",
+    "AssignmentSecretPattern",
+    "BearerPattern",
+    "QuerySecretPattern",
+    "UserProfilePathPattern",
+    "SensitiveKeyPattern",
+    "RecordException(",
+    "Exception.Message and Exception.Data",
+    "ExportReport(",
+):
+    if required not in diagnostics_text:
+        ERRORS.append(f"Bounded/redacted diagnostics invariant is missing: {required}")
+for required in (
+    "RedactRemovesCredentialsBearerTokensQuerySecretsEmailsAndUserProfileNames",
+    "RecordDropsSensitiveMetadataKeysAndRedactsValuesBeforePersisting",
+    "RecordExceptionNeverPersistsExceptionMessageOrData",
+    "RedactRemovesQuotedJsonCredentialProperties",
+    "RecentEventBufferRetainsOnlyTheLatestFiveHundredEntries",
+    "ReportExportCreatesJsonAndRecordsOnlyTheExportMetadata",
+):
+    if required not in diagnostics_test_text:
+        ERRORS.append(f"Diagnostics regression test is missing: {required}")
+for required in (
+    "MessageBoxButton.YesNo",
+    "ExportReport(dialog.FileName)",
+    "Chat text, voice, images, request bodies, and secrets are not collected",
+):
+    if required not in diagnostics_window_text:
+        ERRORS.append(f"Privacy-disclosed diagnostics export UI is missing: {required}")
+app_startup_text = (ROOT / "src/Layal.Desktop/App.xaml.cs").read_text(encoding="utf-8")
+if "var diagnosticsService = new DiagnosticsService(_logDirectory)" not in app_startup_text or "AppRuntime.DiagnosticsService = diagnosticsService" not in app_startup_text:
+    ERRORS.append("The application does not initialize the local diagnostics service")
+if "_diagnostics?.RecordException(" not in (ROOT / "src/Layal.Desktop/Services/AgentToolExecutor.cs").read_text(encoding="utf-8"):
+    ERRORS.append("Tool execution failures are not connected to structured diagnostics")
+if "DiagnosticsService.Redact" not in (ROOT / "src/Layal.Desktop/Services/CrashLogFormatter.cs").read_text(encoding="utf-8"):
+    ERRORS.append("Crash logs do not use the shared diagnostics redactor")
+
+
 # MCP integration is deliberately limited to explicitly configured loopback Streamable HTTP.
 mcp_service_path = ROOT / "src/Layal.Desktop/Services/McpConnectionService.cs"
 mcp_executor_path = ROOT / "src/Layal.Desktop/Services/AgentToolExecutor.cs"
