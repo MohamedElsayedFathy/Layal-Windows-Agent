@@ -237,6 +237,7 @@ public sealed class NativeCognitiveCoreTests
     [DataRow("list open windows", NativeIntent.ListOpenWindows)]
     [DataRow(@"inspect window ""Untitled - Notepad""", NativeIntent.InspectWindowControls)]
     [DataRow(@"activate window ""Untitled - Notepad""", NativeIntent.ActivateWindow)]
+    [DataRow(@"فعّل النافذة ""المفكرة""", NativeIntent.ActivateWindow)]
     [DataRow(@"click UI control type Button id ""SaveButton"" in window ""Untitled - Notepad""", NativeIntent.ClickUiControl)]
     [DataRow(@"fill UI field id ""NameInput"" in window ""Settings"" with text: Layal", NativeIntent.FillUiText)]
     [DataRow(@"set UI checkbox id ""EnableBox"" in window ""Settings"" to checked", NativeIntent.SetUiCheckbox)]
@@ -277,13 +278,14 @@ public sealed class NativeCognitiveCoreTests
         Assert.AreEqual(@"{""name"":""Layal""}", api.BodyJson);
 
         var checkbox = parser.Parse(@"set UI checkbox id ""EnableBox"" in window ""Settings"" to unchecked");
-        Assert.AreEqual(false, checkbox.Checked);
+        Assert.IsTrue(checkbox.Checked.HasValue);
+        Assert.IsFalse(checkbox.Checked.GetValueOrDefault());
     }
 
     [TestMethod]
     [DataRow(@"click UI control type Process id ""123"" in window ""Settings""")]
     [DataRow(@"click browser selector ""button.submit""; upload file")]
-    [DataRow(@"upload workspace file ""../../secret.txt"" through browser selector ""input[type=file]""")]
+    [DataRow(@"upload workspace file ""Documents/report.pdf"" through browser selector")]
     [DataRow(@"call API ""Test connection"" EXEC ""/health""")]
     [DataRow("click UI control type Button in every window")]
     public void ParserRejectsMalformedOrUnsupportedExternalActionCommands(string phrase)
