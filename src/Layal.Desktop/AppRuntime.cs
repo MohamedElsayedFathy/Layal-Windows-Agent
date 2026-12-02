@@ -11,6 +11,7 @@ namespace Layal;
 public static class AppRuntime
 {
     public static string DataRoot { get; set; } = string.Empty;
+    public static DiagnosticsService? DiagnosticsService { get; set; }
     public static SettingsStore SettingsStore { get; set; } = null!;
     public static UserSettings Settings { get; set; } = new();
     public static DpapiSecretStore SecretStore { get; set; } = null!;
