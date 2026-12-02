@@ -8,7 +8,10 @@ public enum NativeIntent
 {
     Unknown, Greeting, Identity, Capabilities, CurrentTime, CurrentDate, SystemInfo,
     WorkspaceInfo, ListWorkspaceFiles, ReadTextFile, CreateTextFile, SearchWeb,
-    OpenUrl, LaunchProgram, BuildProject, TestProject, SaveMemory, TeachAlias
+    OpenUrl, LaunchProgram, BuildProject, TestProject, SaveMemory, TeachAlias,
+    NavigateBrowser, ReadBrowserPage, ListOpenWindows, InspectWindowControls, ActivateWindow,
+    ClickUiControl, FillUiText, SetUiCheckbox, ClickBrowser, FillBrowser, DownloadBrowser, UploadBrowser,
+    ListAppApiConnections, CallAppApi
 }
 
 public sealed record NativeCommand(
@@ -21,7 +24,17 @@ public sealed record NativeCommand(
     string? Url = null,
     string? ProgramId = null,
     string? Title = null,
-    bool WasLearnedAlias = false);
+    bool WasLearnedAlias = false,
+    string? Selector = null,
+    string? WindowTitle = null,
+    string? ControlType = null,
+    string? AutomationId = null,
+    string? Text = null,
+    bool? Checked = null,
+    string? ConnectionName = null,
+    string? Method = null,
+    string? QueryJson = null,
+    string? BodyJson = null);
 
 /// <summary>Bilingual deterministic intent parser. It executes no text as code and never calls a model.</summary>
 public sealed class NativeLanguageParser
@@ -51,6 +64,49 @@ public sealed class NativeLanguageParser
         @"^\s*(?:احفظ|احفظي|سجل|سجلي)\s+(?:في\s+)?(?:الذاكره|الذاكرة|memory)\s+(?<title>[^:：]{2,80})[:：]\s*(?<content>.+?)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+    private static readonly Regex BrowserNavigatePattern = new(
+        @"^\s*(?:افتح|افتحي)\s+(?:في\s+)?(?:متصفح\s+ليال|متصفح\s+لايال|Edge)\s+(?<url>https?://[^\s]+)\s*$|^\s*navigate\s+(?:Layal\s+)?Edge\s+to\s+(?<url>https?://[^\s]+)\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex BrowserReadPagePattern = new(
+        @"^\s*(?:اقرأ|اقرا|اقرئي)\s+(?:الصفحة\s+(?:الحالية|المفتوحة))\s+في\s+(?:متصفح\s+ليال|متصفح\s+لايال|Edge)\s*$|^\s*read\s+(?:the\s+)?(?:current|open)\s+page\s+in\s+(?:Layal\s+)?Edge\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex ListOpenWindowsPattern = new(
+        @"^\s*(?:اعرض|اعرضي|قائمة)\s+(?:النوافذ\s+المفتوحة|النوافذ)\s*$|^\s*(?:list|show)\s+open\s+windows\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex InspectWindowControlsPattern = new(
+        @"^\s*(?:inspect\s+window|افحص(?:ي)?\s+(?:عناصر\s+)?النافذة)\s+[""'](?<window>[^""']{1,256})[""']\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex ActivateWindowPattern = new(
+        @"^\s*(?:activate\s+window|فعّل(?:ي)?\s+النافذة)\s+[""'](?<window>[^""']{1,256})[""']\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex ClickUiControlPattern = new(
+        @"^\s*(?:click\s+UI\s+control\s+type|اضغط(?:ي)?\s+عنصر\s+UI\s+من\s+نوع)\s+(?<type>Button|Hyperlink|MenuItem|SplitButton)\s+(?:id|بمعرف)\s+""(?<id>[^""]{1,128})""\s+(?:in\s+window|في\s+نافذة)\s+""(?<window>[^""]{1,256})""\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex FillUiTextPattern = new(
+        @"^\s*(?:fill\s+UI\s+field|املأ(?:ي)?\s+حقل\s+UI)\s+(?:id|بمعرف)\s+""(?<id>[^""]{1,128})""\s+(?:in\s+window|في\s+نافذة)\s+""(?<window>[^""]{1,256})""\s+(?:with\s+text:|بالنص:)\s*(?<text>.+)\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex SetUiCheckboxPattern = new(
+        @"^\s*(?:set\s+UI\s+checkbox|اضبط(?:ي)?\s+مربع\s+UI)\s+(?:id|بمعرف)\s+""(?<id>[^""]{1,128})""\s+(?:in\s+window|في\s+نافذة)\s+""(?<window>[^""]{1,256})""\s+(?:to|إلى)\s+(?<state>checked|unchecked|محدد|غير\s+محدد)\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex ClickBrowserPattern = new(
+        @"^\s*(?:click\s+browser\s+selector|اضغط(?:ي)?\s+عنصر\s+المتصفح\s+بمحدد)\s+""(?<selector>[^""]{1,512})""\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex FillBrowserPattern = new(
+        @"^\s*(?:fill\s+browser\s+selector|املأ(?:ي)?\s+حقل\s+المتصفح\s+بمحدد)\s+""(?<selector>[^""]{1,512})""\s+(?:with\s+text:|بالنص:)\s*(?<text>.+)\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex DownloadBrowserPattern = new(
+        @"^\s*(?:download\s+browser\s+file\s+from\s+selector|نزّل(?:ي)?\s+ملف\s+المتصفح\s+بمحدد)\s+""(?<selector>[^""]{1,512})""\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex UploadBrowserPattern = new(
+        @"^\s*(?:upload\s+workspace\s+file|ارفع(?:ي)?\s+ملف\s+مساحة\s+العمل)\s+""(?<path>[^""]{1,512})""\s+(?:through\s+browser\s+selector|من\s+خلال\s+محدد\s+المتصفح)\s+""(?<selector>[^""]{1,512})""\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex ListAppApiConnectionsPattern = new(
+        @"^\s*(?:list\s+app\s+API\s+connections|اعرض(?:ي)?\s+اتصالات\s+API)\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex CallAppApiPattern = new(
+        @"^\s*(?:call|send)\s+API\s+""(?<connection>[^""]{1,100})""\s+(?<method>GET|POST|PUT|PATCH|DELETE)\s+""(?<path>[^""]{1,512})""(?:\s+query-json:\s*(?<query>\{.*\}))?(?:\s+body-json:\s*(?<body>\{.*\}))?\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     private readonly NativeLearningService _learning;
 
     public NativeLanguageParser(NativeLearningService learning) =>
@@ -75,6 +131,88 @@ public sealed class NativeLanguageParser
 
         // Strict, fully anchored commands run first. Loose "contains" intents (time, date, system info,
         // alias teaching...) must not hijack them, e.g. "احفظ في الذاكرة: الساعة كام" is a memory save.
+
+        var browserNavigate = BrowserNavigatePattern.Match(original);
+        if (browserNavigate.Success)
+            return new NativeCommand(NativeIntent.NavigateBrowser, original,
+                Url: TrimTrailingPunctuation(browserNavigate.Groups["url"].Value));
+
+        if (BrowserReadPagePattern.IsMatch(original))
+            return new NativeCommand(NativeIntent.ReadBrowserPage, original);
+
+        if (ListOpenWindowsPattern.IsMatch(original))
+            return new NativeCommand(NativeIntent.ListOpenWindows, original);
+
+        var inspectWindow = InspectWindowControlsPattern.Match(original);
+        if (inspectWindow.Success)
+            return new NativeCommand(NativeIntent.InspectWindowControls, original,
+                WindowTitle: inspectWindow.Groups["window"].Value.Trim());
+
+        var activateWindow = ActivateWindowPattern.Match(original);
+        if (activateWindow.Success)
+            return new NativeCommand(NativeIntent.ActivateWindow, original,
+                WindowTitle: activateWindow.Groups["window"].Value.Trim());
+
+        var clickUi = ClickUiControlPattern.Match(original);
+        if (clickUi.Success)
+            return new NativeCommand(NativeIntent.ClickUiControl, original,
+                WindowTitle: clickUi.Groups["window"].Value.Trim(),
+                ControlType: clickUi.Groups["type"].Value,
+                AutomationId: clickUi.Groups["id"].Value.Trim());
+
+        var fillUi = FillUiTextPattern.Match(original);
+        if (fillUi.Success)
+            return new NativeCommand(NativeIntent.FillUiText, original,
+                WindowTitle: fillUi.Groups["window"].Value.Trim(),
+                AutomationId: fillUi.Groups["id"].Value.Trim(),
+                Text: fillUi.Groups["text"].Value);
+
+        var setCheckbox = SetUiCheckboxPattern.Match(original);
+        if (setCheckbox.Success)
+        {
+            var state = setCheckbox.Groups["state"].Value;
+            var checkedValue = state.Equals("checked", StringComparison.OrdinalIgnoreCase) ||
+                               state.Equals("محدد", StringComparison.OrdinalIgnoreCase);
+            return new NativeCommand(NativeIntent.SetUiCheckbox, original,
+                WindowTitle: setCheckbox.Groups["window"].Value.Trim(),
+                AutomationId: setCheckbox.Groups["id"].Value.Trim(),
+                Checked: checkedValue);
+        }
+
+        var clickBrowser = ClickBrowserPattern.Match(original);
+        if (clickBrowser.Success)
+            return new NativeCommand(NativeIntent.ClickBrowser, original,
+                Selector: clickBrowser.Groups["selector"].Value.Trim());
+
+        var fillBrowser = FillBrowserPattern.Match(original);
+        if (fillBrowser.Success)
+            return new NativeCommand(NativeIntent.FillBrowser, original,
+                Selector: fillBrowser.Groups["selector"].Value.Trim(),
+                Text: fillBrowser.Groups["text"].Value);
+
+        var downloadBrowser = DownloadBrowserPattern.Match(original);
+        if (downloadBrowser.Success)
+            return new NativeCommand(NativeIntent.DownloadBrowser, original,
+                Selector: downloadBrowser.Groups["selector"].Value.Trim());
+
+        var uploadBrowser = UploadBrowserPattern.Match(original);
+        if (uploadBrowser.Success)
+            return new NativeCommand(NativeIntent.UploadBrowser, original,
+                Path: uploadBrowser.Groups["path"].Value.Trim(),
+                Selector: uploadBrowser.Groups["selector"].Value.Trim());
+
+        if (ListAppApiConnectionsPattern.IsMatch(original))
+            return new NativeCommand(NativeIntent.ListAppApiConnections, original, Query: string.Empty);
+
+        var apiCall = CallAppApiPattern.Match(original);
+        if (apiCall.Success)
+            return new NativeCommand(NativeIntent.CallAppApi, original,
+                ConnectionName: apiCall.Groups["connection"].Value.Trim(),
+                Method: apiCall.Groups["method"].Value.ToUpperInvariant(),
+                Path: apiCall.Groups["path"].Value.Trim(),
+                QueryJson: apiCall.Groups["query"].Success ? apiCall.Groups["query"].Value.Trim() : string.Empty,
+                BodyJson: apiCall.Groups["body"].Success ? apiCall.Groups["body"].Value.Trim() : string.Empty);
+
         var openUrl = OpenUrlPattern.Match(original);
         if (openUrl.Success)
             return new NativeCommand(NativeIntent.OpenUrl, original, Url: TrimTrailingPunctuation(openUrl.Groups["url"].Value));
