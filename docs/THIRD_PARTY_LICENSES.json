@@ -504,6 +504,16 @@
       "licenseTextPath": "licenses/SQLite-Public-Domain.txt",
       "copyright": "SQLite authors; the SQLite engine is dedicated to the public domain",
       "reviewStatus": "NuGet's license page for this package declares SQLite Public Domain; binary packaging review remains pending."
+    },
+    {
+      "id": "SQLitePCLRaw.provider.e_sqlite3",
+      "licenseExpression": "Apache-2.0",
+      "versionPolicy": "transitive provider dependency resolved by SQLitePCLRaw.bundle_e_sqlite3 3.0.5 in the Windows product SBOM",
+      "sourceUrl": "https://www.nuget.org/packages/SQLitePCLRaw.provider.e_sqlite3/3.0.5",
+      "licenseUrl": "https://github.com/ericsink/SQLitePCL.raw/blob/main/LICENSE.TXT",
+      "licenseTextPath": "licenses/Apache-2.0-SQLitePCLRaw.txt",
+      "copyright": "Copyright 2014-2026 SourceGear, LLC",
+      "reviewStatus": "NuGet declares Apache-2.0; native engine redistribution and final legal review remain pending."
     }
   ],
   "provenanceReview": {
