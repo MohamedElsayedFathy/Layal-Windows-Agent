@@ -978,6 +978,66 @@ if "AnalyzeVisionImageCoreAsync(" in ui_code or "_aiClient.AnalyzeImageAsync(" i
     ERRORS.append("Main chat contains an unbounded or non-loopback image-analysis execution path")
 
 
+# MCP integration is deliberately limited to explicitly configured loopback Streamable HTTP.
+mcp_service_path = ROOT / "src/Layal.Desktop/Services/McpConnectionService.cs"
+mcp_executor_path = ROOT / "src/Layal.Desktop/Services/AgentToolExecutor.cs"
+mcp_parser_path = ROOT / "src/Layal.Desktop/Services/NativeLanguageParser.cs"
+mcp_ui_path = ROOT / "src/Layal.Desktop/Views/McpServersWindow.xaml.cs"
+mcp_test_path = ROOT / "tests/Layal.Tests/McpConnectionServiceTests.cs"
+mcp_service_text = mcp_service_path.read_text(encoding="utf-8") if mcp_service_path.is_file() else ""
+mcp_executor_text = mcp_executor_path.read_text(encoding="utf-8") if mcp_executor_path.is_file() else ""
+mcp_parser_text = mcp_parser_path.read_text(encoding="utf-8") if mcp_parser_path.is_file() else ""
+mcp_ui_text = mcp_ui_path.read_text(encoding="utf-8") if mcp_ui_path.is_file() else ""
+mcp_test_text = mcp_test_path.read_text(encoding="utf-8") if mcp_test_path.is_file() else ""
+for required in (
+    "uri.IsLoopback",
+    "UseProxy = false",
+    "AllowAutoRedirect = false",
+    "MCP-Protocol-Version",
+    "Mcp-Method",
+    "Mcp-Name",
+    "Mcp-Param-",
+    "MaximumResponseBytes",
+    "MaximumRequestBytes",
+    "TryValidateHeaderAnnotations",
+    "McpMethodNotSupportedException",
+    "TryGetJsonRpcResponseId",
+):
+    if required not in mcp_service_text:
+        ERRORS.append(f"Loopback MCP transport boundary is missing: {required}")
+for required in (
+    '"list_mcp_tools"',
+    '"call_mcp_tool"',
+    "Approve this exact MCP tool call",
+    "User declined the MCP tool call. No tool was executed.",
+    "UNTRUSTED MCP",
+):
+    if required not in mcp_executor_text:
+        ERRORS.append(f"Per-call MCP approval/output handling is missing: {required}")
+for required in (
+    "ListMcpToolsPattern",
+    "CallMcpToolPattern",
+    "TryReadJsonObject",
+):
+    if required not in mcp_parser_text:
+        ERRORS.append(f"Deterministic MCP command parsing is missing: {required}")
+for required in (
+    "MessageBoxButton.YesNo",
+    "Only loopback endpoints are accepted",
+    "Discover tools (read only)",
+):
+    if required not in mcp_ui_text:
+        ERRORS.append(f"Local MCP server management approval UI is missing: {required}")
+for required in (
+    "EndpointValidationAllowsOnlyAbsoluteLoopbackHttpUrls",
+    "ModernProtocolListsAndCallsOneToolWithRequiredHeaders",
+    "LegacyServerUsesInitializeAndOneBoundedSessionForSinglePageDiscovery",
+    "JsonRpcErrorOnToolCallNeverCausesAnAutomaticSecondToolCall",
+):
+    if required not in mcp_test_text:
+        ERRORS.append(f"MCP transport regression test is missing: {required}")
+
+
 # Home dashboard clock/date and configurable current weather.
 weather_service_path = ROOT / "src/Layal.Desktop/Services/WeatherService.cs"
 weather_test_path = ROOT / "tests/Layal.Tests/WeatherServiceTests.cs"

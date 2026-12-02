@@ -247,6 +247,9 @@ public sealed class NativeCognitiveCoreTests
     [DataRow(@"upload workspace file ""Documents/report.pdf"" through browser selector ""input[type=file]""", NativeIntent.UploadBrowser)]
     [DataRow("list app API connections", NativeIntent.ListAppApiConnections)]
     [DataRow(@"call API ""Test connection"" GET ""/health""", NativeIntent.CallAppApi)]
+    [DataRow(@"list MCP tools in ""Local Server""", NativeIntent.ListMcpTools)]
+    [DataRow(@"call MCP tool ""Local Server"" ""echo"" args-json: {""message"":""hello""}", NativeIntent.CallMcpTool)]
+    [DataRow(@"نفذ أداة MCP ""خادم محلي"" ""echo"" args-json: {""message"":""أهلا""}", NativeIntent.CallMcpTool)]
     public void ParserMapsExplicitBrowserWindowsAndApiCommandsToBoundedNativeIntents(string phrase, NativeIntent expected)
     {
         using var temp = new TestTempDirectory();
@@ -277,6 +280,14 @@ public sealed class NativeCognitiveCoreTests
         Assert.AreEqual(@"{""page"":1}", api.QueryJson);
         Assert.AreEqual(@"{""name"":""Layal""}", api.BodyJson);
 
+        var mcpList = parser.Parse(@"list MCP tools in ""Local Server""");
+        Assert.AreEqual("Local Server", mcpList.ConnectionName);
+
+        var mcpCall = parser.Parse(@"call MCP tool ""Local Server"" ""echo"" args-json: {""message"":""hello""}");
+        Assert.AreEqual("Local Server", mcpCall.ConnectionName);
+        Assert.AreEqual("echo", mcpCall.Title);
+        Assert.AreEqual(@"{""message"":""hello""}", mcpCall.McpArgumentsJson);
+
         var checkbox = parser.Parse(@"set UI checkbox id ""EnableBox"" in window ""Settings"" to unchecked");
         Assert.IsTrue(checkbox.Checked.HasValue);
         Assert.IsFalse(checkbox.Checked.GetValueOrDefault());
@@ -287,6 +298,8 @@ public sealed class NativeCognitiveCoreTests
     [DataRow(@"click browser selector ""button.submit""; upload file")]
     [DataRow(@"upload workspace file ""Documents/report.pdf"" through browser selector")]
     [DataRow(@"call API ""Test connection"" EXEC ""/health""")]
+    [DataRow(@"call MCP tool ""Local Server"" ""echo"" args-json: [""not an object""]")]
+    [DataRow(@"call MCP tool ""Local Server"" ""echo"" args-json: {""message"":""hello""} extra")]
     [DataRow("click UI control type Button in every window")]
     public void ParserRejectsMalformedOrUnsupportedExternalActionCommands(string phrase)
     {

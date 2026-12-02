@@ -387,6 +387,12 @@ public partial class MainWindow
     }
 
 
+    private void ManageMcpServersButton_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new McpServersWindow(AppRuntime.McpConnectionService, IsArabic) { Owner = this };
+        window.ShowDialog();
+    }
+
     private void ClockTimer_Tick(object? sender, EventArgs e) => UpdateClockDisplay();
 
     private async void WeatherRefreshTimer_Tick(object? sender, EventArgs e)
