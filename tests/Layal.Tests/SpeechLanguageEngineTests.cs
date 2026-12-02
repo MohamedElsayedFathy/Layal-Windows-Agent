@@ -152,12 +152,12 @@ public sealed class SpeechLanguageEngineTests
     public void ReferenceCoverageIncludesLexiconGrammarDialogueAndVerbs()
     {
         var coverage = _engine.Reference.GetCoverage();
-        Assert.AreEqual("2.1.0", coverage.ReferenceVersion);
-        Assert.IsTrue(coverage.LexicalEntries >= 200);
-        Assert.IsTrue(coverage.ConversationTopics >= 20);
-        Assert.IsTrue(coverage.GrammarRules >= 60);
-        Assert.IsTrue(coverage.DialoguePatterns >= 60);
-        Assert.IsTrue(coverage.VerbParadigms >= 30);
+        Assert.AreEqual("2.2.0", coverage.ReferenceVersion);
+        Assert.IsTrue(coverage.LexicalEntries >= 270);
+        Assert.IsTrue(coverage.ConversationTopics >= 27);
+        Assert.IsTrue(coverage.GrammarRules >= 69);
+        Assert.IsTrue(coverage.DialoguePatterns >= 72);
+        Assert.IsTrue(coverage.VerbParadigms >= 40);
     }
 
     [TestMethod]
@@ -344,4 +344,65 @@ public sealed class SpeechLanguageEngineTests
             return Task.CompletedTask;
         }
     }
+
+    [TestMethod]
+    public void Reference22CoversAccessibilityPrivacyAndAutomationInThreeLanguages()
+    {
+        Assert.IsNotNull(_engine.Reference.GetTopic("accessibility"));
+        Assert.IsNotNull(_engine.Reference.GetTopic("digital-privacy"));
+        Assert.IsNotNull(_engine.Reference.GetTopic("automation"));
+
+        Assert.IsTrue(_engine.Reference.Find("وريني", SpeechLanguageKind.EgyptianArabic)
+            .Any(entry => entry.Id == "eg-show-me"));
+        Assert.IsTrue(_engine.Reference.Find("قارئ الشاشة", SpeechLanguageKind.ArabicStandard)
+            .Any(entry => entry.Id == "msa-screen-reader"));
+        Assert.IsTrue(_engine.Reference.Find("screen reader", SpeechLanguageKind.English)
+            .Any(entry => entry.Id == "en-screen-reader"));
+        Assert.IsTrue(_engine.Reference.Find("موافقة صريحة", SpeechLanguageKind.ArabicStandard)
+            .Any(entry => entry.Id == "msa-explicit-consent"));
+        Assert.IsTrue(_engine.Reference.Find("explicit consent", SpeechLanguageKind.English)
+            .Any(entry => entry.Id == "en-explicit-consent"));
+    }
+
+    [TestMethod]
+    public void Reference22IncludesClarificationAndPurposeBoundPermissionDialogues()
+    {
+        Assert.IsTrue(_engine.Reference.FindDialoguePatterns(
+                "ممكن توضحلي تقصد إيه؟",
+                DialogueIntent.Clarification,
+                SpeechLanguageKind.EgyptianArabic)
+            .Any(pattern => pattern.Id == "clarification-eg"));
+
+        Assert.IsTrue(_engine.Reference.FindDialoguePatterns(
+                "هل توافق على حفظ نسخة احتياطية؟",
+                DialogueIntent.Permission,
+                SpeechLanguageKind.ArabicStandard)
+            .Any(pattern => pattern.Id == "permission-msa"));
+
+        Assert.IsTrue(_engine.Reference.FindDialoguePatterns(
+                "Do you approve this action?",
+                DialogueIntent.Permission,
+                SpeechLanguageKind.English)
+            .Any(pattern => pattern.Id == "permission-en"));
+    }
+
+    [TestMethod]
+    public void Reference22IncludesActionGrammarAndVerificationVerbs()
+    {
+        Assert.IsTrue(_engine.Reference.FindGrammar(
+                "ما تبعتش الملف قبل الموافقة",
+                SpeechLanguageKind.EgyptianArabic)
+            .Any(rule => rule.Id == "eg-negative-command"));
+
+        Assert.IsTrue(_engine.Reference.FindGrammar(
+                "يرجى مراجعة الملف",
+                SpeechLanguageKind.ArabicStandard)
+            .Any(rule => rule.Id == "msa-polite-request"));
+
+        Assert.IsTrue(_engine.Reference.FindVerbParadigms(
+                "استعاد",
+                SpeechLanguageKind.ArabicStandard)
+            .Any(verb => verb.Id == "msa-restore"));
+    }
+
 }

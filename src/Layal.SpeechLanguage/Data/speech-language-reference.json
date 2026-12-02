@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "referenceVersion": "2.1.0",
-  "coverageNote": "مرجع لغوي عملي موسع بإصدار 2.1.0: معجم وقواعد وتصريفات وموضوعات وقوالب حوار، مع أوزان أدلة قابلة للمراجعة للتمييز المحافظ بين المصرية والفصحى وترك العربية غير المحسومة دون تصنيف قسري. لا يدعي حصر جميع مفردات اللغة أو جميع اللهجات.",
+  "referenceVersion": "2.2.0",
+  "coverageNote": "Curated practical reference for Egyptian Arabic, Modern Standard Arabic, and English across everyday conversation, digital privacy, accessibility, and task automation. This is an expandable reviewed subset, not an exhaustive dictionary or proof of speech-recognition accuracy.",
   "entries": [
     {
       "id": "msa-greeting",
@@ -6102,6 +6102,1218 @@
         "learning"
       ],
       "isDialectMarker": false
+    },
+    {
+      "id": "eg-open-for-me",
+      "term": "افتحلي",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب مصري دارج بفتح شيء للمتحدث أو بالنيابة عنه.",
+      "meaningEnglish": "An Egyptian colloquial request to open something for the speaker.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [
+        "افتح لي"
+      ],
+      "antonyms": [],
+      "forms": [
+        "افتحلي",
+        "افتح لي"
+      ],
+      "examples": [
+        "افتحلي صفحة الإعدادات من فضلك."
+      ],
+      "topics": [
+        "automation",
+        "technology"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-show-me",
+      "term": "وريني",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب مصري دارج لعرض شيء أو إظهاره.",
+      "meaningEnglish": "An Egyptian colloquial request to show or display something.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "وريني",
+        "ورّيني"
+      ],
+      "examples": [
+        "وريني النتيجة قبل ما تحفظها."
+      ],
+      "topics": [
+        "accessibility",
+        "automation"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-search-for-me",
+      "term": "دورلي على",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "صيغة مصرية دارجة لطلب البحث عن شيء.",
+      "meaningEnglish": "An Egyptian colloquial phrase asking someone to search for something.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [
+        "ابحث لي عن"
+      ],
+      "antonyms": [],
+      "forms": [
+        "دورلي على",
+        "دور لي على"
+      ],
+      "examples": [
+        "دورلي على الملف اللي حفظته امبارح."
+      ],
+      "topics": [
+        "automation",
+        "digital-life"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-send-me",
+      "term": "ابعتلي",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "صيغة مصرية دارجة لطلب إرسال شيء إلى المتحدث.",
+      "meaningEnglish": "An Egyptian colloquial request to send something to the speaker.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "ابعتلي",
+        "ابعت لي",
+        "ابعتيلي"
+      ],
+      "examples": [
+        "ابعتلي ملخص النتيجة بعد المراجعة."
+      ],
+      "topics": [
+        "communication",
+        "automation"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-tell-me",
+      "term": "قوللي",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "صيغة مصرية دارجة لطلب إخبار المتحدث أو شرح شيء له.",
+      "meaningEnglish": "An Egyptian colloquial way to ask someone to tell or explain something.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "قوللي",
+        "قوليلي",
+        "قول لي"
+      ],
+      "examples": [
+        "قوللي إيه اللي اتغير في الملف."
+      ],
+      "topics": [
+        "communication",
+        "learning"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-watch-out",
+      "term": "خد بالك من",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "تنبيه مصري دارج للانتباه إلى شيء أو خطر محتمل.",
+      "meaningEnglish": "An Egyptian colloquial warning to pay attention to something.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "خد بالك من",
+        "خدي بالك من",
+        "خدوا بالكم من"
+      ],
+      "examples": [
+        "خد بالك من إن الملف فيه بيانات خاصة."
+      ],
+      "topics": [
+        "digital-privacy",
+        "problem-solving"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-not-working",
+      "term": "مش شغال",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "تعبير مصري دارج عن أن جهازًا أو خدمة لا تعمل.",
+      "meaningEnglish": "An Egyptian colloquial expression meaning that a device or service is not working.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "مش شغال",
+        "مش شغالة",
+        "مش شغالين"
+      ],
+      "examples": [
+        "الميكروفون مش شغال بعد إعادة التشغيل."
+      ],
+      "topics": [
+        "technology",
+        "problem-solving"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-try-again",
+      "term": "جرب تاني",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب مصري دارج لإعادة المحاولة.",
+      "meaningEnglish": "An Egyptian colloquial instruction to try again.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "جرب تاني",
+        "جربي تاني",
+        "جربوا تاني"
+      ],
+      "examples": [
+        "لو الاتصال فشل، جرب تاني بعد ما تراجع الإعدادات."
+      ],
+      "topics": [
+        "problem-solving",
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-let-me-review",
+      "term": "خليني أراجع",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "صيغة مصرية لطلب وقت لمراجعة المعلومات قبل اتخاذ قرار.",
+      "meaningEnglish": "An Egyptian colloquial phrase asking for time to review information before deciding.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "خليني أراجع",
+        "خلينا نراجع"
+      ],
+      "examples": [
+        "خليني أراجع الصلاحيات قبل ما أوافق."
+      ],
+      "topics": [
+        "digital-privacy",
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-need-help",
+      "term": "محتاج مساعدة",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "تعبير مصري دارج لطلب المساعدة.",
+      "meaningEnglish": "An Egyptian colloquial expression for needing help.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "محتاج مساعدة",
+        "محتاجة مساعدة",
+        "محتاجين مساعدة"
+      ],
+      "examples": [
+        "أنا محتاج مساعدة في إعداد الميكروفون."
+      ],
+      "topics": [
+        "communication",
+        "problem-solving"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-backup",
+      "term": "اعمل نسخة احتياطية",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب مصري دارج لإنشاء نسخة إضافية للحماية من فقدان البيانات.",
+      "meaningEnglish": "An Egyptian colloquial request to create a backup copy.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "اعمل نسخة احتياطية",
+        "اعملي نسخة احتياطية",
+        "اعملوا نسخة احتياطية"
+      ],
+      "examples": [
+        "اعمل نسخة احتياطية قبل تعديل المستند."
+      ],
+      "topics": [
+        "automation",
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-restore-settings",
+      "term": "رجع الإعدادات",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب مصري لإعادة الإعدادات إلى حالة سابقة أو افتراضية.",
+      "meaningEnglish": "An Egyptian colloquial request to restore settings.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "رجع الإعدادات",
+        "رجّع الإعدادات",
+        "رجعي الإعدادات"
+      ],
+      "examples": [
+        "رجع الإعدادات الافتراضية لو التغيير سبب مشكلة."
+      ],
+      "topics": [
+        "automation",
+        "technology"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-negative-execution",
+      "term": "ما تنفذش",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "صيغة نهي مصرية تطلب عدم تنفيذ فعل.",
+      "meaningEnglish": "An Egyptian colloquial negative command asking someone not to execute an action.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "ما تنفذش",
+        "متنفذش",
+        "ما تعملش"
+      ],
+      "examples": [
+        "ما تنفذش الأمر قبل ما أوافق."
+      ],
+      "topics": [
+        "digital-privacy",
+        "automation"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-wait-a-bit",
+      "term": "استنى شوية",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب مصري دارج بالانتظار لمدة قصيرة.",
+      "meaningEnglish": "An Egyptian colloquial request to wait briefly.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "استنى شوية",
+        "استني شوية",
+        "استنوا شوية"
+      ],
+      "examples": [
+        "استنى شوية لحد ما يخلص التحقق."
+      ],
+      "topics": [
+        "communication",
+        "automation"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 1
+    },
+    {
+      "id": "eg-make-sure",
+      "term": "اتأكد من",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "صيغة مصرية دارجة لطلب فحص شيء والتحقق منه.",
+      "meaningEnglish": "An Egyptian colloquial phrase asking someone to check or verify something.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "اتأكد من",
+        "اتأكدي من",
+        "اتأكدوا من"
+      ],
+      "examples": [
+        "اتأكد من اسم الملف قبل ما تفتحه."
+      ],
+      "topics": [
+        "problem-solving",
+        "automation"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 1
+    },
+    {
+      "id": "msa-accessibility",
+      "term": "إمكانية الوصول",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "قدرة الأشخاص ذوي الاحتياجات المختلفة على استخدام التطبيق وواجهاته.",
+      "meaningEnglish": "The ability of people with different needs to use an application and its interfaces.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "تدعم إمكانية الوصول التنقل دون استخدام الماوس."
+      ],
+      "topics": [
+        "accessibility"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-screen-reader",
+      "term": "قارئ الشاشة",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "برنامج يقرأ عناصر الواجهة ومحتواها صوتيًا أو بطريقة برايل.",
+      "meaningEnglish": "Software that reads interface elements and content aloud or through braille.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "يجب أن يعلن قارئ الشاشة اسم الحقل وغرضه."
+      ],
+      "topics": [
+        "accessibility"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-keyboard-navigation",
+      "term": "التنقل بلوحة المفاتيح",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "استخدام مفاتيح الحاسوب للتنقل وتفعيل عناصر الواجهة.",
+      "meaningEnglish": "Using keyboard keys to navigate and activate interface controls.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "يجب اختبار التنقل بلوحة المفاتيح في كل شاشة."
+      ],
+      "topics": [
+        "accessibility"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-high-contrast",
+      "term": "التباين العالي",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "نمط عرض يزيد وضوح الفروق بين النص والخلفية والعناصر.",
+      "meaningEnglish": "A display mode that increases contrast between text, backgrounds, and controls.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "يساعد التباين العالي على تمييز مؤشر التركيز."
+      ],
+      "topics": [
+        "accessibility"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-focus-indicator",
+      "term": "مؤشر التركيز",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "علامة مرئية توضح العنصر الذي يستقبل إدخال لوحة المفاتيح.",
+      "meaningEnglish": "A visible indicator showing which element currently receives keyboard input.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "يجب ألا يختفي مؤشر التركيز عند التنقل."
+      ],
+      "topics": [
+        "accessibility"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-digital-privacy",
+      "term": "الخصوصية الرقمية",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "حماية معلومات الشخص وأنشطته أثناء استخدام الخدمات الرقمية.",
+      "meaningEnglish": "Protection of a person's information and activities when using digital services.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "تتطلب الخصوصية الرقمية تقليل جمع البيانات."
+      ],
+      "topics": [
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-data-encryption",
+      "term": "تشفير البيانات",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "تحويل البيانات إلى صيغة لا يقرأها إلا من يملك وسيلة فك التشفير.",
+      "meaningEnglish": "Transforming data into a form readable only by parties with the required decryption capability.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "يُستخدم تشفير البيانات لحماية الأسرار المحلية."
+      ],
+      "topics": [
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-password",
+      "term": "كلمة مرور",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "قيمة سرية تستخدم للتحقق من هوية المستخدم أو السماح له بالدخول.",
+      "meaningEnglish": "A secret value used to authenticate a user or permit access.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "لا تكشف كلمة المرور في سجل المحادثة."
+      ],
+      "topics": [
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-backup-copy",
+      "term": "نسخة احتياطية",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "نسخة إضافية من البيانات تستخدم للاستعادة عند الفقد أو التلف.",
+      "meaningEnglish": "An additional copy of data used for recovery after loss or corruption.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "أنشئ نسخة احتياطية قبل ترحيل البيانات."
+      ],
+      "topics": [
+        "digital-privacy",
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-data-recovery",
+      "term": "استعادة البيانات",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "إرجاع البيانات من نسخة محفوظة أو مصدر موثوق بعد فقدها.",
+      "meaningEnglish": "Recovering data from a saved copy or trusted source after loss.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "تتطلب استعادة البيانات التحقق من سلامة النسخة."
+      ],
+      "topics": [
+        "digital-privacy",
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-access-permission",
+      "term": "صلاحية الوصول",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "الإذن المحدد الذي يسمح باستخدام مورد أو تنفيذ إجراء.",
+      "meaningEnglish": "A specific permission allowing access to a resource or action.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "يجب التحقق من صلاحية الوصول قبل تنفيذ الإجراء."
+      ],
+      "topics": [
+        "digital-privacy",
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-explicit-consent",
+      "term": "موافقة صريحة",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "إذن واضح ومحدد يصدر عن المستخدم قبل الإجراء أو مشاركة البيانات.",
+      "meaningEnglish": "Clear, specific permission given by the user before an action or data sharing.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "تتطلب مشاركة التسجيل موافقة صريحة."
+      ],
+      "topics": [
+        "digital-privacy",
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-workflow",
+      "term": "سير العمل",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "ترتيب الخطوات والقرارات والنتائج اللازمة لإكمال مهمة.",
+      "meaningEnglish": "The ordered steps, decisions, and outcomes needed to complete a task.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "يحدد سير العمل متى يلزم طلب الموافقة."
+      ],
+      "topics": [
+        "automation",
+        "work-study"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-task-automation",
+      "term": "أتمتة المهام",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "تنفيذ خطوات متكررة أو محددة بواسطة نظام آلي وفق قواعد معلومة.",
+      "meaningEnglish": "Automating repeated or defined steps according to known rules.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "تحتاج أتمتة المهام إلى حدود وصلاحيات واضحة."
+      ],
+      "topics": [
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-verification-result",
+      "term": "نتيجة التحقق",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "الدليل الذي يوضح ما إذا كان الإجراء قد حقق النتيجة المطلوبة.",
+      "meaningEnglish": "Evidence indicating whether an action achieved its intended result.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "لا تعلن اكتمال المهمة دون نتيجة تحقق مستقلة."
+      ],
+      "topics": [
+        "automation",
+        "problem-solving"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-accessibility",
+      "term": "accessibility",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "سهولة استخدام المنتج من أشخاص لديهم قدرات واحتياجات مختلفة.",
+      "meaningEnglish": "The usability of a product by people with different abilities and needs.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Accessibility should be tested with keyboard-only use."
+      ],
+      "topics": [
+        "accessibility"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-screen-reader",
+      "term": "screen reader",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Assistive software that announces interface content and controls.",
+      "meaningEnglish": "Assistive software that announces interface content and controls.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "The screen reader should announce the field label."
+      ],
+      "topics": [
+        "accessibility"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-keyboard-navigation",
+      "term": "keyboard navigation",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Using keyboard keys to move through and activate interface controls.",
+      "meaningEnglish": "Using keyboard keys to move through and activate interface controls.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Keyboard navigation should not trap focus."
+      ],
+      "topics": [
+        "accessibility"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-high-contrast",
+      "term": "high contrast",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A display setting that increases the visual difference between foreground and background.",
+      "meaningEnglish": "A display setting that increases the visual difference between foreground and background.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "High contrast should keep focus indicators visible."
+      ],
+      "topics": [
+        "accessibility"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-focus-indicator",
+      "term": "focus indicator",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A visible marker showing which control receives keyboard input.",
+      "meaningEnglish": "A visible marker showing which control receives keyboard input.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "The focus indicator must remain visible on every tab."
+      ],
+      "topics": [
+        "accessibility"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-digital-privacy",
+      "term": "digital privacy",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Protection of personal information and activity in digital services.",
+      "meaningEnglish": "Protection of personal information and activity in digital services.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Digital privacy requires clear consent boundaries."
+      ],
+      "topics": [
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-data-encryption",
+      "term": "data encryption",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Transforming data so it can be read only with the required key.",
+      "meaningEnglish": "Transforming data so it can be read only with the required key.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Data encryption protects locally stored secrets."
+      ],
+      "topics": [
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-password",
+      "term": "password",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A secret value used to authenticate a user or grant access.",
+      "meaningEnglish": "A secret value used to authenticate a user or grant access.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Never write a password to a diagnostic log."
+      ],
+      "topics": [
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-backup-copy",
+      "term": "backup copy",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "An additional copy of data kept for recovery.",
+      "meaningEnglish": "An additional copy of data kept for recovery.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Create a backup copy before changing the document."
+      ],
+      "topics": [
+        "digital-privacy",
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-data-recovery",
+      "term": "data recovery",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Restoring information from a saved or trusted source after loss.",
+      "meaningEnglish": "Restoring information from a saved or trusted source after loss.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Data recovery should verify the backup before restoring it."
+      ],
+      "topics": [
+        "digital-privacy",
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-access-permission",
+      "term": "access permission",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "An authorization that allows a person or process to use a resource or perform an action.",
+      "meaningEnglish": "An authorization that allows a person or process to use a resource or perform an action.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Check the access permission before running the action."
+      ],
+      "topics": [
+        "digital-privacy",
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-explicit-consent",
+      "term": "explicit consent",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Clear and specific permission given before an action or data sharing.",
+      "meaningEnglish": "Clear and specific permission given before an action or data sharing.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Recording evaluation requires explicit consent."
+      ],
+      "topics": [
+        "digital-privacy",
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-workflow",
+      "term": "workflow",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "An ordered sequence of steps and decisions used to complete a task.",
+      "meaningEnglish": "An ordered sequence of steps and decisions used to complete a task.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "The workflow pauses when an approval is required."
+      ],
+      "topics": [
+        "automation",
+        "work-study"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-task-automation",
+      "term": "task automation",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Using software to carry out repeated or well-defined task steps.",
+      "meaningEnglish": "Using software to carry out repeated or well-defined task steps.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Task automation must preserve permission checks."
+      ],
+      "topics": [
+        "automation"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-verification-result",
+      "term": "verification result",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Evidence showing whether an action achieved its intended outcome.",
+      "meaningEnglish": "Evidence showing whether an action achieved its intended outcome.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Report the verification result instead of assuming success."
+      ],
+      "topics": [
+        "automation",
+        "problem-solving"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
     }
   ],
   "topics": [
@@ -6706,6 +7918,88 @@
       ],
       "promptsEnglish": [
         "How do you organize information you keep digitally?"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "nameArabic": "إمكانية الوصول والتقنيات المساعدة",
+      "nameEnglish": "Accessibility and assistive technology",
+      "descriptionArabic": "استخدام الواجهة بوسائل بديلة مثل لوحة المفاتيح وقارئات الشاشة واحتياجات التباين.",
+      "descriptionEnglish": "Using interfaces with keyboard navigation, screen readers, and contrast accommodations.",
+      "keywords": [
+        "إمكانية الوصول",
+        "قارئ الشاشة",
+        "لوحة المفاتيح",
+        "التباين",
+        "accessibility",
+        "screen reader",
+        "keyboard navigation",
+        "high contrast"
+      ],
+      "promptsArabicFusha": [
+        "ما التغيير الذي يجعل التطبيق أسهل للاستخدام دون الاعتماد على الماوس؟"
+      ],
+      "promptsEgyptian": [
+        "إيه اللي يخلي استخدام التطبيق أسهل من غير ماوس؟"
+      ],
+      "promptsEnglish": [
+        "What would make this app easier to use without a mouse?"
+      ]
+    },
+    {
+      "id": "digital-privacy",
+      "nameArabic": "الخصوصية والأمان الرقمي",
+      "nameEnglish": "Digital privacy and security",
+      "descriptionArabic": "حماية الحسابات والبيانات والأذونات والموافقة قبل مشاركة المعلومات أو تنفيذ الأفعال.",
+      "descriptionEnglish": "Protecting accounts and data, handling permissions, and requesting consent before sharing or acting.",
+      "keywords": [
+        "خصوصية",
+        "أمان",
+        "تشفير",
+        "كلمة مرور",
+        "موافقة",
+        "privacy",
+        "security",
+        "encryption",
+        "password",
+        "consent"
+      ],
+      "promptsArabicFusha": [
+        "كيف تتأكد أن بياناتك لا تُشارك دون إذنك؟"
+      ],
+      "promptsEgyptian": [
+        "إزاي تتأكد إن بياناتك مش بتتشارك من غير إذنك؟"
+      ],
+      "promptsEnglish": [
+        "How do you make sure your data is not shared without permission?"
+      ]
+    },
+    {
+      "id": "automation",
+      "nameArabic": "الأتمتة وتنفيذ المهام",
+      "nameEnglish": "Automation and task execution",
+      "descriptionArabic": "وصف المهام والخطوات والموافقات والتحقق من النتيجة قبل إعلان اكتمال التنفيذ.",
+      "descriptionEnglish": "Describing tasks and steps, approvals, and verifying outcomes before reporting completion.",
+      "keywords": [
+        "أتمتة",
+        "تنفيذ مهمة",
+        "سير العمل",
+        "موافقة",
+        "تحقق",
+        "automation",
+        "task execution",
+        "workflow",
+        "approval",
+        "verification"
+      ],
+      "promptsArabicFusha": [
+        "ما الخطوات التي يجب التحقق منها قبل اعتبار المهمة مكتملة؟"
+      ],
+      "promptsEgyptian": [
+        "إيه الخطوات اللي لازم نتأكد منها قبل ما نقول إن المهمة خلصت؟"
+      ],
+      "promptsEnglish": [
+        "What should be checked before marking a task as complete?"
       ]
     }
   ],
@@ -8068,6 +9362,102 @@
       "keywords": [
         "stress",
         "pronunciation"
+      ]
+    },
+    {
+      "id": "eg-negative-command",
+      "language": "ar",
+      "dialect": "egyptian",
+      "category": "pragmatics",
+      "titleArabic": "النهي المصري",
+      "titleEnglish": "Egyptian negative commands",
+      "explanationArabic": "تستخدم العامية المصرية غالبًا «ما» قبل الفعل و«ش» في نهايته لصياغة النهي، مع اختلاف الصيغة بحسب الفعل والسياق.",
+      "explanationEnglish": "Egyptian Arabic commonly forms negative commands with ma- before the verb and -sh at the end, depending on the verb and context.",
+      "pattern": "ما + فعل + ش",
+      "examples": [
+        "ما تبعتش الملف قبل الموافقة.",
+        "ما تمسحش النسخة الأصلية."
+      ],
+      "commonErrors": [
+        "إسقاط أداة النفي أو تغيير موضعها بما يقلب معنى الأمر."
+      ],
+      "keywords": [
+        "ما تبعتش",
+        "ما تمسحش",
+        "النهي",
+        "negative command"
+      ]
+    },
+    {
+      "id": "msa-polite-request",
+      "language": "ar",
+      "dialect": "msa",
+      "category": "pragmatics",
+      "titleArabic": "الطلب الرسمي المهذب",
+      "titleEnglish": "Formal polite requests",
+      "explanationArabic": "يمكن صياغة الطلب الرسمي باستخدام «يرجى» أو «من فضلك» متبوعتين بالفعل أو المطلوب، مع تحديد الإجراء بدقة.",
+      "explanationEnglish": "Formal requests can use expressions such as please or kindly, followed by a clearly specified action.",
+      "pattern": "يرجى + فعل / من فضلك + فعل",
+      "examples": [
+        "يرجى مراجعة الملف قبل اعتماده.",
+        "من فضلك، تحقق من صلاحية الوصول."
+      ],
+      "commonErrors": [
+        "ترك المطلوب عامًا دون تحديد الملف أو الإجراء."
+      ],
+      "keywords": [
+        "يرجى",
+        "من فضلك",
+        "طلب رسمي",
+        "polite request"
+      ]
+    },
+    {
+      "id": "en-polite-imperative",
+      "language": "en",
+      "dialect": "general",
+      "category": "pragmatics",
+      "titleArabic": "صياغة الطلب المهذب بالإنجليزية",
+      "titleEnglish": "Polite English imperatives",
+      "explanationArabic": "يمكن تلطيف الأمر المباشر بإضافة please وتحديد الفعل والشيء المطلوب، مع ذكر شرط الموافقة عند الحاجة.",
+      "explanationEnglish": "A direct instruction can be made polite with please while clearly naming the action and target; consent requirements should remain explicit.",
+      "pattern": "Please + base verb + object",
+      "examples": [
+        "Please review the file before saving it.",
+        "Please ask for consent before recording."
+      ],
+      "commonErrors": [
+        "Treating polite wording as permission to skip approval."
+      ],
+      "keywords": [
+        "please",
+        "imperative",
+        "polite request",
+        "consent"
+      ]
+    },
+    {
+      "id": "eg-polite-request",
+      "language": "ar",
+      "dialect": "egyptian",
+      "category": "pragmatics",
+      "titleArabic": "الطلب المصري المهذب",
+      "titleEnglish": "Polite Egyptian requests",
+      "explanationArabic": "تستخدم العامية المصرية «ممكن» أو «لو سمحت» قبل الفعل لصياغة طلب مهذب، ولا تعني الصيغة وحدها الموافقة على أثر جانبي.",
+      "explanationEnglish": "Egyptian Arabic often uses mumkin or law samaht before a verb to form a polite request; the wording itself is not approval for side effects.",
+      "pattern": "ممكن + فعل / لو سمحت + فعل",
+      "examples": [
+        "ممكن تراجع الملف؟",
+        "لو سمحت، وريني النتيجة قبل الحفظ."
+      ],
+      "commonErrors": [
+        "اعتبار الطلب موافقةً مسبقة على التنفيذ."
+      ],
+      "keywords": [
+        "ممكن",
+        "لو سمحت",
+        "طلب مهذب",
+        "approval"
       ]
     }
   ],
@@ -9799,6 +11189,76 @@
       "imperative": "—",
       "verbalNoun": "understanding",
       "notesArabic": "فعل غير منتظم."
+    },
+    {
+      "id": "eg-open",
+      "lemma": "فتح",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "إظهار ملف أو تطبيق أو الانتقال إلى عنصر مفتوح.",
+      "meaningEnglish": "to open a file, application, or item",
+      "past": "فتحت / فتح / فتحوا",
+      "present": "بفتح / بتفتح / بيفتح / بنفتح",
+      "future": "هفتح / هتفتح / هيفتح",
+      "imperative": "افتح / افتحي / افتحوا",
+      "verbalNoun": "فتح",
+      "notesArabic": "تختلف الصيغة بحسب الشخص والسياق."
+    },
+    {
+      "id": "eg-review",
+      "lemma": "راجع",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "فحص المحتوى أو النتيجة قبل الموافقة أو الحفظ.",
+      "meaningEnglish": "to review content or a result before approval or saving",
+      "past": "راجعت / راجع / راجعوا",
+      "present": "براجع / بتراجع / بيراجع / بنراجع",
+      "future": "هراجع / هتراجع / هيراجع",
+      "imperative": "راجع / راجعي / راجعوا",
+      "verbalNoun": "مراجعة",
+      "notesArabic": "لا تعني المراجعة الموافقة على التنفيذ."
+    },
+    {
+      "id": "msa-restore",
+      "lemma": "استعاد",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "إرجاع بيانات أو إعدادات إلى حالة سابقة محفوظة.",
+      "meaningEnglish": "to restore data or settings to a previously saved state",
+      "past": "استعاد / استعادت / استعادوا",
+      "present": "يستعيد / تستعيد / نستعيد",
+      "future": "سيستعيد / سنستعيد",
+      "imperative": "استعد / استعيدي / استعيدوا",
+      "verbalNoun": "استعادة",
+      "notesArabic": "يجب التحقق من مصدر النسخة قبل الاستعادة."
+    },
+    {
+      "id": "msa-verify",
+      "lemma": "تحقق",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "فحص دليل أو نتيجة للتأكد من مطابقتها للمتطلب.",
+      "meaningEnglish": "to verify evidence or an outcome against a requirement",
+      "past": "تحقق / تحققت / تحققوا",
+      "present": "يتحقق / تتحقق / نتحقق",
+      "future": "سيتحقق / سنتحقق",
+      "imperative": "تحقق / تحققي / تحققوا",
+      "verbalNoun": "تحقق",
+      "notesArabic": "التحقق يعتمد على دليل قابل للمراجعة."
+    },
+    {
+      "id": "en-approve",
+      "lemma": "approve",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "إعطاء موافقة صريحة على شيء محدد.",
+      "meaningEnglish": "to give explicit approval to a specific item or action",
+      "past": "approved",
+      "present": "approve / approves",
+      "future": "will approve",
+      "imperative": "approve",
+      "verbalNoun": "approval",
+      "notesArabic": "Approval should be scoped to the stated action."
     }
   ]
 }
