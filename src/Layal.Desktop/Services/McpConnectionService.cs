@@ -302,9 +302,10 @@ public sealed class McpConnectionService
             },
             ["io.modelcontextprotocol/clientCapabilities"] = new JsonObject()
         };
-        parameters["_meta"] = meta;
+        var requestParameters = (JsonObject)parameters.DeepClone();
+        requestParameters["_meta"] = meta;
         var response = await SendHttpRpcAsync(
-            client, profile, method, parameters, ModernProtocolVersion, toolName, sessionId: null,
+            client, profile, method, requestParameters, ModernProtocolVersion, toolName, sessionId: null,
             allowMethodNotSupported: true, token, customHeaders).ConfigureAwait(false);
         return response;
     }
@@ -358,7 +359,7 @@ public sealed class McpConnectionService
             ["jsonrpc"] = "2.0",
             ["id"] = id,
             ["method"] = method,
-            ["params"] = parameters
+            ["params"] = parameters.DeepClone()
         };
         var bytes = Encoding.UTF8.GetBytes(requestBody.ToJsonString(JsonOptions));
         if (bytes.Length > MaximumRequestBytes)
