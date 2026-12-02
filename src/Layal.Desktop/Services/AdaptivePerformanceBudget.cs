@@ -38,16 +38,20 @@ public static class AdaptivePerformancePolicy
             _ => throw new ArgumentOutOfRangeException(nameof(level))
         };
 
+    public static bool IsValidMeasurement(PerformanceMeasurement measurement)
+    {
+        ArgumentNullException.ThrowIfNull(measurement);
+        return double.IsFinite(measurement.CpuPercent) &&
+               measurement.CpuPercent >= 0 &&
+               measurement.CpuPercent <= 100 &&
+               measurement.PrivateBytes >= 0;
+    }
+
     public static PerformanceLoadLevel Classify(PerformanceMeasurement measurement)
     {
         ArgumentNullException.ThrowIfNull(measurement);
-        if (!double.IsFinite(measurement.CpuPercent) ||
-            measurement.CpuPercent < 0 ||
-            measurement.CpuPercent > 100 ||
-            measurement.PrivateBytes < 0)
-        {
-            return PerformanceLoadLevel.Normal;
-        }
+        if (!IsValidMeasurement(measurement))
+            return PerformanceLoadLevel.Constrained;
 
         if (measurement.CpuPercent >= 85 ||
             measurement.PrivateBytes >= 2L * 1024 * 1024 * 1024)
@@ -81,6 +85,16 @@ public sealed class PerformanceBudgetController
 
     public AdaptivePerformanceBudget Observe(PerformanceMeasurement measurement)
     {
+        if (!AdaptivePerformancePolicy.IsValidMeasurement(measurement))
+        {
+            // Invalid telemetry must reduce capture work immediately; do not wait for
+            // the normal overload hysteresis because the measurement cannot be trusted.
+            _current = PerformanceLoadLevel.Constrained;
+            _consecutiveHigher = 0;
+            _consecutiveLower = 0;
+            return Current;
+        }
+
         var observed = AdaptivePerformancePolicy.Classify(measurement);
         if (observed == _current)
         {
