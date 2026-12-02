@@ -1018,7 +1018,7 @@ for required in (
 for required in (
     "TwoConsecutiveOverloadSamplesThrottleCameraWork",
     "ThreeHealthySamplesAreRequiredBeforeRestoringNormalCadence",
-    "InvalidMeasurementsDoNotEscalatePerformanceLevel",
+    "InvalidMeasurementsImmediatelyThrottleCameraAndRequireHealthyRecoverySamples",
     "LoadClassificationUsesOnlyTheSuppliedLayalProcessMeasurement",
 ):
     if required not in adaptive_budget_test_text:
