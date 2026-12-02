@@ -2,7 +2,7 @@
 
 ## Current repository audit — 2 December 2026
 
-The current audited main baseline is `d4e8c81f3757f4e6a4c8efdb4b8613a91e0f8620` (after PR #290). PRs #293 through #299 are review patches stacked above that baseline. PR #300 adds structured redacted diagnostics on top of PR #299. These patches are still open and are not merged into `main`.
+The current audited main baseline is `d4e8c81f3757f4e6a4c8efdb4b8613a91e0f8620` (after PR #290). PRs #293 through #299 are review patches stacked above that baseline. PR #300 adds structured redacted diagnostics on top of PR #299. PR #301 adds an adaptive process-load budget on top of #300. These patches are still open and are not merged into `main`.
 
 The detailed source-versus-requirement correction is recorded in [IMPLEMENTATION_AUDIT_2026-12-02_AR.md](IMPLEMENTATION_AUDIT_2026-12-02_AR.md) and [REQUIREMENT_TRACEABILITY.csv](REQUIREMENT_TRACEABILITY.csv). In particular:
 

@@ -978,6 +978,53 @@ if "AnalyzeVisionImageCoreAsync(" in ui_code or "_aiClient.AnalyzeImageAsync(" i
     ERRORS.append("Main chat contains an unbounded or non-loopback image-analysis execution path")
 
 
+# Adaptive camera cadence uses current-process metrics only and applies hysteresis.
+adaptive_budget_path = ROOT / "src/Layal.Desktop/Services/AdaptivePerformanceBudget.cs"
+adaptive_budget_test_path = ROOT / "tests/Layal.Tests/AdaptivePerformanceBudgetTests.cs"
+vision_window_path = ROOT / "src/Layal.Desktop/Views/VisionCameraWindow.xaml.cs"
+adaptive_budget_text = adaptive_budget_path.read_text(encoding="utf-8") if adaptive_budget_path.is_file() else ""
+adaptive_budget_test_text = adaptive_budget_test_path.read_text(encoding="utf-8") if adaptive_budget_test_path.is_file() else ""
+vision_window_text = vision_window_path.read_text(encoding="utf-8") if vision_window_path.is_file() else ""
+for required in (
+    "PerformanceLoadLevel.Normal",
+    "PerformanceLoadLevel.Elevated",
+    "PerformanceLoadLevel.Constrained",
+    "SamplesToThrottle = 2",
+    "SamplesToRecover = 3",
+    "CameraPreviewInterval",
+    "CameraObservationInterval",
+):
+    if required not in adaptive_budget_text:
+        ERRORS.append(f"Adaptive performance policy invariant is missing: {required}")
+performance_metrics_path = ROOT / "src/Layal.Desktop/Services/PerformanceMetricsService.cs"
+performance_metrics_text = performance_metrics_path.read_text(encoding="utf-8") if performance_metrics_path.is_file() else ""
+for required in (
+    "Process.GetCurrentProcess()",
+    "CalculateCpuPercent(",
+    "PrivateMemorySize64",
+    "samplingWindow > TimeSpan.FromSeconds(5)",
+):
+    if required not in performance_metrics_text:
+        ERRORS.append(f"Current-process performance measurement boundary is missing: {required}")
+for required in (
+    "Sample only the Layal process",
+    "MeasureCurrentProcessAsync(",
+    "PerformanceBudgetController",
+    "_performanceSampleTimer.Start()",
+    "UpdateObservationCadenceLabel(",
+):
+    if required not in vision_window_text:
+        ERRORS.append(f"Camera adaptive performance wiring is missing: {required}")
+for required in (
+    "TwoConsecutiveOverloadSamplesThrottleCameraWork",
+    "ThreeHealthySamplesAreRequiredBeforeRestoringNormalCadence",
+    "InvalidMeasurementsDoNotEscalatePerformanceLevel",
+    "LoadClassificationUsesOnlyTheSuppliedLayalProcessMeasurement",
+):
+    if required not in adaptive_budget_test_text:
+        ERRORS.append(f"Adaptive performance regression test is missing: {required}")
+
+
 # Diagnostics are local-only, bounded, and redacted before persistence or export.
 diagnostics_path = ROOT / "src/Layal.Desktop/Services/DiagnosticsService.cs"
 diagnostics_test_path = ROOT / "tests/Layal.Tests/DiagnosticsServiceTests.cs"

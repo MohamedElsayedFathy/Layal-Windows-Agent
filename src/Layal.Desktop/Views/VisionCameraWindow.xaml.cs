@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -23,11 +24,14 @@ public partial class VisionCameraWindow : System.Windows.Window
     private VideoCapture? _capture;
     private bool _isNetworkCamera;
     private bool _switchingSource;
-    // Model-free image understanding is not implemented yet. Keep all frame-dispatch paths closed.
+    // Vision dispatch remains consent-gated; process-load telemetry only adjusts local capture cadence.
     private readonly bool _localVisionAvailable;
     private readonly bool _localSpeechAvailable;
     private readonly DispatcherTimer _previewTimer = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private readonly DispatcherTimer _observationTimer = new() { Interval = TimeSpan.FromSeconds(10) };
+    private readonly DispatcherTimer _performanceSampleTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+    private readonly PerformanceBudgetController _performanceBudgetController = new();
+    private bool _performanceSampleInProgress;
     private readonly CancellationTokenSource _lifetimeCancellation = new();
     private readonly CancellationToken _lifetimeToken;
     private byte[]? _latestJpeg;
@@ -58,6 +62,7 @@ public partial class VisionCameraWindow : System.Windows.Window
         DiscoveredCamerasSelector.ItemsSource = _discoveredCameras;
         _previewTimer.Tick += PreviewTimer_Tick;
         _observationTimer.Tick += ObservationTimer_Tick;
+        _performanceSampleTimer.Tick += PerformanceSampleTimer_Tick;
         Loaded += VisionCameraWindow_Loaded;
         Closed += VisionCameraWindow_Closed;
     }
@@ -180,7 +185,7 @@ public partial class VisionCameraWindow : System.Windows.Window
             _captureReady = true;
             _isNetworkCamera = false;
             ClearLatestFrame();
-            _previewTimer.Start();
+            StartPreviewTimers();
             CameraStatusText.Text = _isArabic
                 ? "الكاميرا نشطة محليًا — لم تُرسل أي صورة بعد."
                 : "Camera is previewing locally — no image has been sent yet.";
@@ -212,6 +217,80 @@ public partial class VisionCameraWindow : System.Windows.Window
                 ConnectNetworkCameraButton.IsEnabled = true;
             }
         }
+    }
+
+    private void StartPreviewTimers()
+    {
+        _previewTimer.Start();
+        _performanceSampleTimer.Start();
+    }
+
+    private async void PerformanceSampleTimer_Tick(object? sender, EventArgs e)
+    {
+        if (_performanceSampleInProgress || !_captureReady || _isClosing)
+            return;
+
+        _performanceSampleInProgress = true;
+        try
+        {
+            // Sample only the Layal process. No other processes, screen contents, or GPU identifiers are queried.
+            var measurement = await PerformanceMetricsService.MeasureCurrentProcessAsync(
+                TimeSpan.FromMilliseconds(150),
+                _lifetimeToken);
+            if (_isClosing || !_captureReady)
+                return;
+
+            var budget = _performanceBudgetController.Observe(measurement);
+            _previewTimer.Interval = budget.CameraPreviewInterval;
+            _observationTimer.Interval = budget.CameraObservationInterval;
+            UpdateObservationCadenceLabel(budget);
+
+            AppRuntime.DiagnosticsService?.Record(
+                "performance",
+                "camera_budget_updated",
+                metadata: new Dictionary<string, string>
+                {
+                    ["load_level"] = budget.LoadLevel.ToString(),
+                    ["process_cpu_percent"] = measurement.CpuPercent.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture),
+                    ["process_private_bytes"] = measurement.PrivateBytes.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ["preview_interval_ms"] = budget.CameraPreviewInterval.TotalMilliseconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture),
+                    ["observation_interval_seconds"] = budget.CameraObservationInterval.TotalSeconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture)
+                },
+                duration: measurement.SamplingDuration);
+        }
+        catch (OperationCanceledException)
+        {
+            // Closing the camera or enabling Privacy Shield cancels the in-flight sample.
+        }
+        catch (Exception exception)
+        {
+            AppRuntime.DiagnosticsService?.RecordException("camera_performance_sample_failed", exception, "performance", DiagnosticSeverity.Warning);
+            // A telemetry failure must not stop the camera or alter the user's consent state.
+        }
+        finally
+        {
+            _performanceSampleInProgress = false;
+        }
+    }
+
+    private void UpdateObservationCadenceLabel(AdaptivePerformanceBudget budget)
+    {
+        var seconds = (int)budget.CameraObservationInterval.TotalSeconds;
+        ContinuousObservationCheckBox.Content = budget.LoadLevel switch
+        {
+            PerformanceLoadLevel.Normal => _isArabic
+                ? "تحليل محلي تلقائي كل 10 ثوانٍ"
+                : "Local automatic analysis every 10 seconds",
+            PerformanceLoadLevel.Elevated => _isArabic
+                ? "تحليل محلي تلقائي كل 15 ثانية (تخفيف الحمل)"
+                : "Local automatic analysis every 15 seconds (reduced load)",
+            _ => _isArabic
+                ? "تحليل محلي تلقائي كل 30 ثانية (حمل مرتفع)"
+                : "Local automatic analysis every 30 seconds (high load)"
+        };
+        AutomationProperties.SetHelpText(ContinuousObservationCheckBox, _isArabic
+            ? $"تُرسل لقطة ثابتة إلى النموذج المحلي فقط كل {seconds} ثانية حسب حمل ليال؛ ألغِ الاختيار لإيقاف الإرسال."
+            : $"A still frame is sent only to the local model every {seconds} seconds, adjusted to Layal's process load. Uncheck to stop sending.");
     }
 
         private async void PreviewTimer_Tick(object? sender, EventArgs e)
@@ -470,7 +549,7 @@ public partial class VisionCameraWindow : System.Windows.Window
             CameraStatusText.Text = _isArabic
                 ? "بث كاميرا الشبكة متصل للمعاينة المحلية فقط؛ الرؤية المستقلة غير متاحة ولن تُرسل أي لقطة إلى نموذج."
                 : "Network camera stream is connected for local preview only; independent vision is unavailable and no frame will be sent to a model.";
-            _previewTimer.Start();
+            StartPreviewTimers();
             CameraStatusChanged?.Invoke(true);
         }
         catch (OperationCanceledException)
@@ -597,7 +676,7 @@ public partial class VisionCameraWindow : System.Windows.Window
             CameraStatusText.Text = _isArabic
                 ? "كاميرا الكمبيوتر تعمل للمعاينة المحلية فقط؛ الرؤية المستقلة غير متاحة ولن تُرسل أي لقطة إلى نموذج."
                 : "Computer camera is active for local preview only; independent vision is unavailable and no frame will be sent to a model.";
-            _previewTimer.Start();
+            StartPreviewTimers();
             CameraStatusChanged?.Invoke(true);
         }
         catch (OperationCanceledException)
@@ -649,6 +728,7 @@ public partial class VisionCameraWindow : System.Windows.Window
         _lifetimeCancellation.Cancel();
         _previewTimer.Stop();
         _observationTimer.Stop();
+        _performanceSampleTimer.Stop();
         if (ContinuousObservationCheckBox.IsChecked == true)
             ContinuousObservationCheckBox.IsChecked = false;
         ClearLatestFrame();
@@ -825,6 +905,8 @@ public partial class VisionCameraWindow : System.Windows.Window
         _observationTimer.Stop();
         _previewTimer.Tick -= PreviewTimer_Tick;
         _observationTimer.Tick -= ObservationTimer_Tick;
+        _performanceSampleTimer.Stop();
+        _performanceSampleTimer.Tick -= PerformanceSampleTimer_Tick;
         if (ContinuousObservationCheckBox.IsChecked == true)
             AutomaticObservationChanged?.Invoke(false);
         var currentRead = _frameReadTask;
