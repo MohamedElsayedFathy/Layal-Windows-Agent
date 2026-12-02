@@ -11,7 +11,7 @@ namespace Layal.Services;
 /// </summary>
 internal sealed class ExternalWindowToolExecutor
 {
-    internal async Task<string> GetWindowTitlesAsync(Func<string, string, CancellationToken, Task<bool>> confirm, CancellationToken token)
+    internal async Task<string> GetWindowTitlesAsync(Func<string, string, CancellationToken, Task<bool>> confirm, CancellationToken token, bool shareWithProvider = true)
     {
         if (!AppRuntime.Settings.AllowWindowTitleInspection)
             return "Window and UI inspection is disabled in Layal settings. Ask the user to enable it first.";
@@ -55,7 +55,8 @@ internal sealed class ExternalWindowToolExecutor
         string title,
         Func<string, string, CancellationToken, Task<bool>> confirm,
         Action<string> report,
-        CancellationToken token)
+        CancellationToken token,
+        bool shareWithProvider = true)
     {
         if (!AppRuntime.Settings.AllowWindowTitleInspection)
             return "Window and UI inspection is disabled in Layal settings. Ask the user to enable it first.";
