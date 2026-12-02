@@ -941,14 +941,41 @@ for required in (
 ):
     if required not in camera_code_text:
         ERRORS.append(f"Camera/network discovery flow is missing: {required}")
-# The native-core milestone deliberately blocks model-backed image analysis until
-# Layal has an owned vision implementation. Do not silently fall back to a provider.
-if "Computer vision is not yet implemented in Layal's independent core." not in ui_code:
-    ERRORS.append("Native vision must clearly report that model-free image analysis is not implemented")
-if "PrivacyShieldPolicy.ClearCapturedBuffer(imageBytes)" not in ui_code:
-    ERRORS.append("Blocked native image analysis must clear the captured image buffer")
+# Vision inference is allowed only through the configured loopback local model.
+# A remote endpoint or implicit cloud fallback is a release-blocking regression.
+local_chat_path = ROOT / "src/Layal.Desktop/Services/LocalChatModelService.cs"
+local_chat_test_path = ROOT / "tests/Layal.Tests/LocalChatModelServiceTests.cs"
+local_chat_text = local_chat_path.read_text(encoding="utf-8") if local_chat_path.is_file() else ""
+local_chat_test_text = local_chat_test_path.read_text(encoding="utf-8") if local_chat_test_path.is_file() else ""
+for required in (
+    "public async Task<string> AnalyzeImageAsync(",
+    "ValidateBaseUrl(baseUrl)",
+    "imageBytes.Length is < 1 or > 10 * 1024 * 1024",
+    "_client.AnalyzeImageAsync(",
+    "No API key is supplied",
+    "no cloud/provider fallback",
+):
+    if required not in local_chat_text:
+        ERRORS.append(f"Loopback-only local vision behavior is missing: {required}")
+for required in (
+    "LocalVisionSendsImageOnlyToLoopbackAndDoesNotSendAuthorization",
+    "LocalVisionRejectsRemoteEndpointAndInvalidImageBeforeSending",
+):
+    if required not in local_chat_test_text:
+        ERRORS.append(f"Local vision loopback regression test is missing: {required}")
+for required in (
+    "TryGetLocalVisionConfiguration(",
+    "_localChatModelService.AnalyzeImageAsync(",
+    "MessageBoxButton.YesNo",
+    "_automaticVisionConsentGranted",
+    "PrivacyShieldPolicy.ClearCapturedBuffer(imageBytes)",
+):
+    if required not in ui_code:
+        ERRORS.append(f"Approved local image-analysis flow is missing: {required}")
+if "new VisionCameraWindow(IsArabic, localVisionAvailable, _localVoiceReady)" not in ui_code:
+    ERRORS.append("Camera vision window does not receive the local vision/TTS readiness state")
 if "AnalyzeVisionImageCoreAsync(" in ui_code or "_aiClient.AnalyzeImageAsync(" in ui_code:
-    ERRORS.append("Main chat still contains a model-backed image-analysis execution path")
+    ERRORS.append("Main chat contains an unbounded or non-loopback image-analysis execution path")
 
 
 # Home dashboard clock/date and configurable current weather.
