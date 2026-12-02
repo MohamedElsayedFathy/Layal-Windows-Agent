@@ -28,6 +28,25 @@ namespace Layal.Views;
 
 public partial class MainWindow
 {
+    private bool _automaticVisionConsentGranted;
+    private bool _visionAnalysisActive;
+
+    private bool TryGetLocalVisionConfiguration(out string baseUrl, out string modelId)
+    {
+        baseUrl = string.Empty;
+        modelId = string.Empty;
+        try
+        {
+            baseUrl = LocalChatModelService.ValidateBaseUrl(AppRuntime.Settings.LocalChatModelBaseUrl);
+            modelId = LocalChatModelService.ValidateModelId(AppRuntime.Settings.LocalChatModelId);
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
     private void CamerasOpenCameraButton_Click(object sender, RoutedEventArgs e) => CameraVisionButton_Click(sender, e);
 
     private void CameraVisionButton_Click(object sender, RoutedEventArgs e)
@@ -54,10 +73,15 @@ public partial class MainWindow
             return;
         }
 
+        var localVisionAvailable = TryGetLocalVisionConfiguration(out _, out _);
         var consent = LayalDialogService.Show(this,
-            IsArabic
-                ? "ستظهر معاينة الكاميرا على جهازك فقط. تحليل الصور غير متاح في النواة المستقلة حاليًا؛ أزرار التحليل والملاحظة التلقائية متوقفة، ولن تُرسل أي لقطة إلى نموذج أو جهة خارجية. هل تريد فتح المعاينة المحلية؟"
-                : "The camera preview stays on this device. Image analysis is not yet available in Layal's native core; analysis and automatic-observation controls are disabled, and no frame is sent to a model or external service. Open the local preview?",
+            localVisionAvailable
+                ? (IsArabic
+                    ? "ستظل معاينة الكاميرا على جهازك. يمكن تحليل لقطة ثابتة بعد موافقة منفصلة، وستُرسل إلى النموذج المحلي على هذا الجهاز فقط عبر عنوان loopback؛ لن يحدث إرسال سحابي أو حفظ تلقائي للصورة. هل تريد فتح المعاينة؟"
+                    : "The camera preview stays on this device. A still image can be analyzed after separate approval and is sent only to the local model on this device through a loopback endpoint; there is no cloud upload or automatic image storage. Open the preview?")
+                : (IsArabic
+                    ? "ستظهر معاينة الكاميرا محليًا فقط. لا يوجد نموذج محادثة محلي مُعد لتحليل الصور؛ لن تُرسل أي لقطة إلى نموذج أو جهة خارجية. هل تريد فتح المعاينة؟"
+                    : "The camera preview stays local only. No local chat model is configured for image analysis; no frame will be sent to any model or external service. Open the preview?"),
             IsArabic ? "موافقة على تشغيل الكاميرا" : "Confirm camera access",
             MessageBoxButton.YesNo, MessageBoxImage.Information);
         if (consent != MessageBoxResult.Yes) return;
@@ -69,7 +93,7 @@ public partial class MainWindow
             return;
         }
 
-        var camera = new VisionCameraWindow(IsArabic) { Owner = this };
+        var camera = new VisionCameraWindow(IsArabic, localVisionAvailable, _localVoiceReady) { Owner = this };
         camera.CameraStatusChanged += CameraVisionWindow_CameraStatusChanged;
         camera.AnalyzeRequested += CameraVisionWindow_AnalyzeRequested;
         camera.ScanSurroundingsRequested += CameraVisionWindow_ScanSurroundingsRequested;
@@ -155,8 +179,11 @@ public partial class MainWindow
             return;
         }
 
-        // Automatic observation never interrupts a typed request or live voice session.
-        if (_chatCancellation is not null || _voiceConversationCancellation is not null ||
+        // Automatic observation requires the explicit session consent granted by the camera window.
+        // It never interrupts a typed request or live voice session.
+        if (!_automaticVisionConsentGranted ||
+            _chatCancellation is not null ||
+            _voiceConversationCancellation is not null ||
             _cameraVisionWindow is not { IsVisible: true })
         {
             PrivacyShieldPolicy.ClearCapturedBuffer(imageBytes);
@@ -176,6 +203,9 @@ public partial class MainWindow
 
     private void CameraVisionWindow_AutomaticObservationChanged(bool enabled)
     {
+        _automaticVisionConsentGranted = enabled;
+        if (!enabled && _visionAnalysisActive)
+            _chatCancellation?.Cancel();
         UpdateCameraVisionIndicator();
         SetChatActivityStatus(enabled
             ? (IsArabic ? "التحليل البصري التلقائي نشط: لقطة كل 10 ثوانٍ." : "Automatic visual observation is active: one still every 10 seconds.")
@@ -184,6 +214,7 @@ public partial class MainWindow
 
     private void CameraVisionWindow_Closed(object? sender, EventArgs e)
     {
+        _automaticVisionConsentGranted = false;
         if (_cameraVisionWindow is not null)
         {
             _cameraVisionWindow.CameraStatusChanged -= CameraVisionWindow_CameraStatusChanged;
@@ -195,6 +226,8 @@ public partial class MainWindow
             _cameraVisionWindow = null;
         }
         UpdateCameraVisionIndicator();
+        if (_visionAnalysisActive)
+            _chatCancellation?.Cancel();
         if (IsLoaded)
             SetChatActivityStatus(IsArabic ? "تم إيقاف الكاميرا." : "Camera stopped.");
     }
@@ -218,7 +251,7 @@ public partial class MainWindow
             : (IsArabic ? "الكاميرا نشطة" : "Camera active"));
     }
 
-    private Task AnalyzeVisionImageAsync(
+    private async Task AnalyzeVisionImageAsync(
         byte[] imageBytes,
         string contentType,
         string fileName,
@@ -228,25 +261,182 @@ public partial class MainWindow
         bool clearChatInput = false,
         bool capturedSource = false)
     {
-        PrivacyShieldPolicy.ClearCapturedBuffer(imageBytes);
-        if (consumePendingAttachment)
+        CancellationTokenSource? requestCancellation = null;
+        var accepted = false;
+        try
         {
-            PrivacyShieldPolicy.ClearCapturedBuffer(_pendingVisionImageBytes);
-            _pendingVisionImageBytes = null;
-            _pendingVisionContentType = null;
-            _pendingVisionFileName = null;
-            UpdateVisionAttachmentControls();
+            if (AppRuntime.Settings.PrivacyShieldEnabled ||
+                !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+            {
+                SetChatActivityStatus(IsArabic
+                    ? "درع الخصوصية مفعّل؛ تم رفض الصورة ولم تُرسل."
+                    : "Privacy shield is enabled; the image was rejected and not sent.");
+                return;
+            }
+
+            if (automaticObservation && !_automaticVisionConsentGranted)
+            {
+                SetChatActivityStatus(IsArabic
+                    ? "التحليل التلقائي متوقف لأنه لا توجد موافقة جلسة نشطة."
+                    : "Automatic vision stopped because no active session consent is present.");
+                _cameraVisionWindow?.StopAutomaticObservation();
+                return;
+            }
+
+            if (!TryGetLocalVisionConfiguration(out var baseUrl, out var modelId))
+            {
+                SetChatActivityStatus(IsArabic
+                    ? "لا يوجد نموذج محلي مُعد لتحليل الصور. جهّز عنوانًا محليًا (loopback) ونموذجًا يدعم الصور."
+                    : "No local image-analysis model is configured. Set a loopback endpoint and an image-capable model.");
+                if (automaticObservation)
+                    _cameraVisionWindow?.StopAutomaticObservation();
+                return;
+            }
+
+            if (_chatCancellation is not null || _voiceConversationCancellation is not null)
+            {
+                SetChatActivityStatus(IsArabic
+                    ? "انتظر انتهاء المحادثة الحالية قبل تحليل صورة."
+                    : "Wait for the current conversation to finish before analyzing an image.");
+                return;
+            }
+
+            var effectivePrompt = (prompt ?? string.Empty).Trim();
+            if (effectivePrompt.Length == 0)
+                effectivePrompt = IsArabic
+                    ? "حلّل الصورة وصف ما يظهر فيها من أشياء ونصوص وتفاصيل مكانية واضحة. اذكر درجة الثقة وما لا يمكن استنتاجه من الصورة وحدها."
+                    : "Describe the visible objects, text, and clear spatial details in this image. State uncertainty and what cannot be inferred from the image alone.";
+            if (effectivePrompt.Length > 4_000)
+            {
+                SetChatActivityStatus(IsArabic
+                    ? "طلب تحليل الصورة أطول من الحد المسموح."
+                    : "The image-analysis prompt exceeds the supported length.");
+                return;
+            }
+
+            if (!automaticObservation)
+            {
+                var sourceDescription = capturedSource
+                    ? (IsArabic ? "لقطة من الكاميرا" : "a camera still")
+                    : (IsArabic ? "الصورة المحددة" : "the selected image");
+                var consent = LayalDialogService.Show(this,
+                    IsArabic
+                        ? $"ستُرسل {sourceDescription} إلى النموذج المحلي '{modelId}' على هذا الجهاز فقط عبر {baseUrl}. لن تُرسل إلى خدمة سحابية ولن تُحفظ كملف جديد. قد لا يدعم النموذج إدخال الصور؛ إذا لم يدعمه فسيتوقف الطلب دون fallback خارجي. هل توافق على تحليل هذه الصورة؟"
+                        : $"The {sourceDescription} will be sent only to the local model '{modelId}' on this device through {baseUrl}. It will not be sent to a cloud service or saved as a new file. The model may not support image input; unsupported requests stop without an external fallback. Do you approve analyzing this image?",
+                    IsArabic ? "موافقة على تحليل الصورة محليًا" : "Approve local image analysis",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (consent != MessageBoxResult.Yes)
+                {
+                    SetChatActivityStatus(IsArabic
+                        ? "لم تتم الموافقة؛ لم تُرسل الصورة إلى النموذج."
+                        : "Approval was declined; the image was not sent to the model.");
+                    return;
+                }
+            }
+
+            if (consumePendingAttachment)
+            {
+                PrivacyShieldPolicy.ClearCapturedBuffer(_pendingVisionImageBytes);
+                _pendingVisionImageBytes = null;
+                _pendingVisionContentType = null;
+                _pendingVisionFileName = null;
+                UpdateVisionAttachmentControls();
+            }
+            accepted = true;
+
+            requestCancellation = new CancellationTokenSource();
+            _chatCancellation = requestCancellation;
+            _visionAnalysisActive = true;
+            SendButton.IsEnabled = false;
+            CancelResponseButton.IsEnabled = true;
+            SetChatActivityStatus(IsArabic
+                ? "ليال تحلل الصورة على النموذج المحلي في هذا الجهاز…"
+                : "Layal is analyzing the image on the local model on this device…");
+            AppRuntime.MascotWindow?.SetMood("thinking");
+
+            var answer = await _localChatModelService.AnalyzeImageAsync(
+                baseUrl,
+                modelId,
+                effectivePrompt,
+                imageBytes,
+                contentType,
+                requestCancellation.Token);
+
+            if (automaticObservation)
+            {
+                if (_cameraVisionWindow?.SpeakAutomaticObservations == true && _localVoiceReady)
+                {
+                    try
+                    {
+                        await _speechLanguageRuntime.SpeakAsync(
+                            answer,
+                            new SpeechSynthesisOptions(
+                                AppRuntime.Settings.AudioOutputDeviceId,
+                                AppRuntime.Settings.VoiceDeliveryStyleId),
+                            requestCancellation.Token);
+                        SetChatActivityStatus(IsArabic
+                            ? "اكتمل التحليل المحلي ونُطقت الملاحظة بالصوت المحلي؛ لم تغادر الصورة هذا الجهاز."
+                            : "Local analysis completed and the observation was spoken with local voice; the image stayed on this device.");
+                    }
+                    catch (OperationCanceledException) { throw; }
+                    catch (Exception speechError)
+                    {
+                        SetChatActivityStatus((IsArabic
+                            ? "اكتمل التحليل المحلي لكن تعذر نطق الملاحظة: "
+                            : "Local analysis completed, but the observation could not be spoken: ") + speechError.Message);
+                    }
+                }
+                else
+                {
+                    SetChatActivityStatus(IsArabic
+                        ? "اكتمل التحليل البصري المحلي؛ لم تُرسل الصورة خارج هذا الجهاز."
+                        : "Local visual analysis completed; the image was not sent outside this device.");
+                }
+            }
+            else
+            {
+                AddMessage("user", effectivePrompt + Environment.NewLine +
+                    (IsArabic ? $"[صورة: {fileName}]" : $"[Image: {fileName}]"));
+                AddMessage("assistant", answer);
+                if (clearChatInput)
+                    ChatInput.Clear();
+                AppRuntime.MascotWindow?.SetMood("curious");
+                SetChatActivityStatus(IsArabic
+                    ? "اكتمل تحليل الصورة محليًا. لم يُستخدم مزود سحابي."
+                    : "Local image analysis completed. No cloud provider was used.");
+            }
         }
-        if (automaticObservation)
-            _cameraVisionWindow?.StopAutomaticObservation();
-        else
-            AddMessage("status", IsArabic
-                ? "الرؤية الحاسوبية لم تُنفّذ بعد داخل نواة ليال المستقلة. لم يتم إرسال الصورة إلى أي نموذج."
-                : "Computer vision is not yet implemented in Layal's independent core. The image was not sent to a model.");
-        SetChatActivityStatus(IsArabic
-            ? "تحليل الصور غير متاح في النواة المستقلة الحالية."
-            : "Image analysis is unavailable in the current independent core.");
-        return Task.CompletedTask;
+        catch (OperationCanceledException)
+        {
+            if (automaticObservation)
+                _cameraVisionWindow?.StopAutomaticObservation();
+            SetChatActivityStatus(IsArabic ? "تم إلغاء تحليل الصورة." : "Image analysis was canceled.");
+        }
+        catch (Exception exception)
+        {
+            if (automaticObservation)
+                _cameraVisionWindow?.StopAutomaticObservation();
+            SetChatActivityStatus((IsArabic
+                ? "تعذر تحليل الصورة بالنموذج المحلي: "
+                : "The local model could not analyze this image: ") + exception.Message);
+        }
+        finally
+        {
+            PrivacyShieldPolicy.ClearCapturedBuffer(imageBytes);
+            if (requestCancellation is not null)
+            {
+                if (ReferenceEquals(_chatCancellation, requestCancellation))
+                {
+                    _chatCancellation = null;
+                    SendButton.IsEnabled = true;
+                    CancelResponseButton.IsEnabled = false;
+                }
+                requestCancellation.Dispose();
+            }
+            _visionAnalysisActive = false;
+            if (!accepted && consumePendingAttachment)
+                UpdateVisionAttachmentControls();
+        }
     }
 
     private void ChatSuggestionButton_Click(object sender, RoutedEventArgs e)
@@ -301,9 +491,20 @@ public partial class MainWindow
 
         if (!voiceChannel && _pendingVisionImageBytes is { Length: > 0 })
         {
-            SetChatActivityStatus(IsArabic
-                ? "تحليل الصور لم يُنقل بعد إلى نواة ليال المستقلة. لم يتم إرسال الصورة إلى أي نموذج."
-                : "Image understanding has not yet been moved into Layal's independent core. The image was not sent to any model.");
+            var imagePrompt = string.IsNullOrWhiteSpace(text)
+                ? (IsArabic
+                    ? "حلّل الصورة المرفقة وصف الأشياء والنصوص والتفاصيل الظاهرة، مع توضيح ما لا يمكن الجزم به."
+                    : "Analyze the attached image and describe visible objects, text, and details, including uncertainty.")
+                : text;
+            await AnalyzeVisionImageAsync(
+                _pendingVisionImageBytes.ToArray(),
+                _pendingVisionContentType ?? "image/png",
+                _pendingVisionFileName ?? (IsArabic ? "صورة مرفقة" : "attached image"),
+                imagePrompt,
+                automaticObservation: false,
+                consumePendingAttachment: true,
+                clearChatInput: true,
+                capturedSource: false);
             return;
         }
 

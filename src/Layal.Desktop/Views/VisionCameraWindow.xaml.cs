@@ -24,7 +24,8 @@ public partial class VisionCameraWindow : System.Windows.Window
     private bool _isNetworkCamera;
     private bool _switchingSource;
     // Model-free image understanding is not implemented yet. Keep all frame-dispatch paths closed.
-    private static readonly bool NativeVisionAnalysisAvailable = false;
+    private readonly bool _localVisionAvailable;
+    private readonly bool _localSpeechAvailable;
     private readonly DispatcherTimer _previewTimer = new() { Interval = TimeSpan.FromMilliseconds(120) };
     private readonly DispatcherTimer _observationTimer = new() { Interval = TimeSpan.FromSeconds(10) };
     private readonly CancellationTokenSource _lifetimeCancellation = new();
@@ -45,9 +46,11 @@ public partial class VisionCameraWindow : System.Windows.Window
     public event Action<byte[]>? ObserveRequested;
     public event Action<bool>? AutomaticObservationChanged;
 
-    public VisionCameraWindow(bool isArabic)
+    public VisionCameraWindow(bool isArabic, bool localVisionAvailable = false, bool localSpeechAvailable = false)
     {
         _isArabic = isArabic;
+        _localVisionAvailable = localVisionAvailable;
+        _localSpeechAvailable = localSpeechAvailable;
         _lifetimeToken = _lifetimeCancellation.Token;
         InitializeComponent();
         LayalWindowChrome.ApplyGlass(this, isArabic);
@@ -63,23 +66,39 @@ public partial class VisionCameraWindow : System.Windows.Window
     {
         AutomationProperties.SetName(this, _isArabic ? "نافذة الرؤية بالكاميرا" : "Camera vision window");
         Title = _isArabic ? "الرؤية بالكاميرا" : "Camera vision";
-        VisionPrivacyText.Text = _isArabic
-            ? "هذه نافذة معاينة محلية فقط. محرك الرؤية المستقل لم يُنفّذ بعد؛ لذلك أزرار التحليل والمسح والملاحظات الصوتية والتحليل الدوري متوقفة. لا تُرسل أي صورة أو لقطة إلى نموذج أو جهة خارجية. أغلق الكاميرا لإيقاف الالتقاط."
-            : "This window provides a local preview only. Layal's independent vision engine is not implemented yet, so analysis, scene scanning, spoken observations, and periodic analysis are disabled. No image or camera frame is sent to a model or external service. Close the camera to stop capture.";
-        ContinuousObservationCheckBox.Content = _isArabic ? "التحليل التلقائي غير متاح حاليًا" : "Automatic analysis unavailable";
-        AnalyzeCurrentFrameButton.Content = _isArabic ? "تحليل اللقطة غير متاح حاليًا" : "Frame analysis unavailable";
-        SpeakCameraObservationsCheckBox.Content = _isArabic ? "النطق التلقائي للملاحظات غير متاح" : "Automatic spoken observations unavailable";
-        ScanSurroundingsButton.Content = _isArabic ? "مسح المكان غير متاح حاليًا" : "Scene scan unavailable";
+        VisionPrivacyText.Text = _localVisionAvailable
+            ? (_isArabic
+                ? "يمكن إرسال اللقطة يدويًا إلى النموذج المحلي على هذا الجهاز فقط بعد موافقة منفصلة. لا يوجد إرسال سحابي أو حفظ تلقائي للصورة. قد لا يدعم النموذج المختار الصور؛ عندها ستظهر رسالة خطأ دون fallback خارجي."
+                : "A still image can be sent manually to the local model on this device only after separate approval. There is no cloud upload or automatic image storage. The selected model may not support vision; unsupported requests fail without an external fallback.")
+            : (_isArabic
+                ? "هذه نافذة معاينة محلية فقط. جهّز نموذج محادثة محليًا بعنوان loopback لدعم تحليل الصور؛ لا تُرسل أي صورة إلى نموذج أو جهة خارجية الآن."
+                : "This is a local preview only. Configure a loopback local chat model to enable image analysis; no image is sent to a model or external service right now.");
+        ContinuousObservationCheckBox.Content = _localVisionAvailable
+            ? (_isArabic ? "تحليل محلي تلقائي كل 10 ثوانٍ" : "Local automatic analysis every 10 seconds")
+            : (_isArabic ? "التحليل التلقائي غير متاح" : "Automatic analysis unavailable");
+        AnalyzeCurrentFrameButton.Content = _isArabic ? "تحليل اللقطة محليًا" : "Analyze frame locally";
+        SpeakCameraObservationsCheckBox.Content = _localSpeechAvailable
+            ? (_isArabic ? "نطق الملاحظات بالصوت المحلي" : "Speak observations with local voice")
+            : (_isArabic ? "النطق التلقائي غير متاح؛ جهّز الصوت المحلي" : "Automatic speech unavailable; set up local speech");
+        ScanSurroundingsButton.Content = _isArabic ? "وصف المكان محليًا" : "Describe surroundings locally";
+        ContinuousObservationCheckBox.IsEnabled = _localVisionAvailable;
+        AnalyzeCurrentFrameButton.IsEnabled = false;
+        ScanSurroundingsButton.IsEnabled = false;
+        SpeakCameraObservationsCheckBox.IsEnabled = _localVisionAvailable && _localSpeechAvailable;
         AutomationProperties.SetName(SpeakCameraObservationsCheckBox, _isArabic
-            ? "النطق التلقائي للملاحظات البصرية غير متاح"
-            : "Automatic spoken observations unavailable");
-        AutomationProperties.SetHelpText(SpeakCameraObservationsCheckBox, _isArabic
-            ? "غير متاح حتى تنفيذ محرك الرؤية المستقل؛ لا يتم توليد ملاحظات بصرية."
-            : "Unavailable until independent vision is implemented; no visual observations are generated.");
-        AutomationProperties.SetName(ScanSurroundingsButton, _isArabic ? "مسح المكان غير متاح" : "Scene scanning unavailable");
+            ? "نطق الملاحظات البصرية بالصوت المحلي"
+            : "Speak visual observations with local voice");
+        AutomationProperties.SetHelpText(SpeakCameraObservationsCheckBox, _localSpeechAvailable
+            ? (_isArabic
+                ? "عند تفعيل الخيار، تُنطق نتائج التحليل الدوري باستخدام الصوت المحلي فقط؛ لا يُستخدم صوت سحابي."
+                : "When enabled, periodic analysis results are spoken using local speech only; no cloud voice is used.")
+            : (_isArabic
+                ? "جهّز موارد الصوت المحلي لتفعيل نطق الملاحظات."
+                : "Set up local speech resources to enable spoken observations."));
+        AutomationProperties.SetName(ScanSurroundingsButton, _isArabic ? "وصف المكان باستخدام النموذج المحلي" : "Describe surroundings with local model");
         AutomationProperties.SetHelpText(ScanSurroundingsButton, _isArabic
-            ? "غير متاح حتى تنفيذ تحليل المشهد المستقل؛ لا يُلتقط إطار لهذا الغرض ولا يُرسل شيء إلى نموذج."
-            : "Unavailable until independent scene analysis is implemented; no frame is captured for this purpose or sent to a model.");
+            ? "يرسل لقطة ثابتة واحدة إلى النموذج المحلي فقط بعد موافقة صريحة؛ لا يوجد fallback سحابي."
+            : "Sends one still image to the local model only after explicit approval; no cloud fallback is available.");
         CloseCameraButton.Content = _isArabic ? "إيقاف الكاميرا" : "Stop camera";
         ScanNetworkCamerasButton.Content = _isArabic ? "فحص كاميرات الشبكة المحلية" : "Scan local network cameras";
         UseLocalCameraButton.Content = _isArabic ? "استخدام كاميرا الكمبيوتر" : "Use computer camera";
@@ -110,14 +129,16 @@ public partial class VisionCameraWindow : System.Windows.Window
             : "Requires valid credentials and ONVIF permission; authentication is never bypassed.");
         CameraStatusText.Text = _isArabic ? "جارٍ تهيئة الكاميرا..." : "Preparing camera...";
         AutomationProperties.SetName(CameraPreview, _isArabic ? "المعاينة المباشرة للكاميرا" : "Live camera preview");
-        AutomationProperties.SetName(ContinuousObservationCheckBox, _isArabic ? "التحليل البصري التلقائي غير متاح" : "Automatic visual analysis unavailable");
-        AutomationProperties.SetHelpText(ContinuousObservationCheckBox, _isArabic
-            ? "متوقف حاليًا؛ لا يوجد محرك رؤية مستقل، ولن تُلتقط لقطات للتحليل أو تُرسل إلى أي نموذج."
-            : "Currently disabled; no independent vision engine is available, and no frames are captured for analysis or sent to a model.");
-        AutomationProperties.SetName(AnalyzeCurrentFrameButton, _isArabic ? "تحليل اللقطة غير متاح" : "Frame analysis unavailable");
+        AutomationProperties.SetName(ContinuousObservationCheckBox, _isArabic ? "إرسال لقطة للتحليل المحلي كل عشر ثوانٍ" : "Send a still for local analysis every ten seconds");
+        AutomationProperties.SetHelpText(ContinuousObservationCheckBox, _localVisionAvailable
+            ? (_isArabic
+                ? "يتطلب موافقة مستقلة للجلسة؛ ترسل اللقطات إلى عنوان النموذج المحلي فقط، ويمكن إيقافها بإلغاء الاختيار."
+                : "Requires separate session approval; frames go only to the configured local model and can be stopped by unchecking.")
+            : (_isArabic ? "جهّز نموذجًا محليًا يدعم الصور لتفعيل هذا الخيار." : "Configure an image-capable local model to enable this option."));
+        AutomationProperties.SetName(AnalyzeCurrentFrameButton, _isArabic ? "تحليل اللقطة الحالية محليًا" : "Analyze current frame locally");
         AutomationProperties.SetHelpText(AnalyzeCurrentFrameButton, _isArabic
-            ? "لا يوجد محرك رؤية مستقل؛ لا يتم تحليل اللقطة أو إرسالها إلى أي نموذج."
-            : "No independent vision engine is available; the frame is not analyzed or sent to any model.");
+            ? "يعالج اللقطة باستخدام النموذج المحلي المختار فقط وبعد موافقة منفصلة."
+            : "Processes the still image with the selected local model only, after separate approval.");
         AutomationProperties.SetName(CameraStatusText, _isArabic ? "حالة الكاميرا" : "Camera status");
         RtspAddressLabel.Text = _isArabic ? "عنوان RTSP (اختياري)" : "RTSP address (optional)";
         CameraUsernameLabel.Text = _isArabic ? "اسم المستخدم" : "Username";
@@ -251,8 +272,8 @@ public partial class VisionCameraWindow : System.Windows.Window
             bitmap.EndInit();
             bitmap.Freeze();
             CameraPreview.Source = bitmap;
-            AnalyzeCurrentFrameButton.IsEnabled = true;
-            ScanSurroundingsButton.IsEnabled = true;
+            AnalyzeCurrentFrameButton.IsEnabled = _localVisionAvailable;
+            ScanSurroundingsButton.IsEnabled = _localVisionAvailable;
         }
         catch (Exception ex)
         {
@@ -665,7 +686,7 @@ public partial class VisionCameraWindow : System.Windows.Window
 
     private void ObservationTimer_Tick(object? sender, EventArgs e)
     {
-        if (!NativeVisionAnalysisAvailable)
+        if (!_localVisionAvailable)
         {
             _observationTimer.Stop();
             if (ContinuousObservationCheckBox.IsChecked == true)
@@ -689,7 +710,7 @@ public partial class VisionCameraWindow : System.Windows.Window
 
     private void ContinuousObservationCheckBox_Click(object sender, RoutedEventArgs e)
     {
-        if (!NativeVisionAnalysisAvailable)
+        if (!_localVisionAvailable)
         {
             ContinuousObservationCheckBox.IsChecked = false;
             _observationTimer.Stop();
@@ -710,10 +731,10 @@ public partial class VisionCameraWindow : System.Windows.Window
         {
             var answer = LayalDialogService.Show(this,
                 _isArabic
-                    ? "التحليل البصري التلقائي غير متاح في النواة المستقلة الحالية؛ لا يمكن تشغيل هذا الخيار ولن تُرسل أي لقطة إلى نموذج."
-                    : "Automatic visual analysis is unavailable in the current native core; this option cannot start and no frame will be sent to a model.",
-                _isArabic ? "موافقة على التحليل البصري التلقائي" : "Confirm automatic visual analysis",
-                MessageBoxButton.YesNo, MessageBoxImage.Information);
+                    ? "ستُرسل لقطة ثابتة من الكاميرا كل 10 ثوانٍ إلى النموذج المحلي المُعد على هذا الجهاز. لن تُرسل إلى خدمة سحابية ولن تُحفظ كملف. أوقف الخيار أو أغلق النافذة لإيقاف الإرسال. هل توافق؟"
+                    : "A still camera frame will be sent to the configured local model on this device every 10 seconds. It will not be sent to a cloud service or saved as a file. Turn this option off or close the window to stop sending. Do you approve?",
+                _isArabic ? "موافقة على التحليل البصري المحلي التلقائي" : "Approve local automatic vision",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (answer != MessageBoxResult.Yes)
             {
                 ContinuousObservationCheckBox.IsChecked = false;
@@ -732,8 +753,8 @@ public partial class VisionCameraWindow : System.Windows.Window
 
             _observationTimer.Start();
             CameraStatusText.Text = _isArabic
-                ? "المعاينة نشطة والتحليل التلقائي مفعّل؛ تُرسل لقطة كل 10 ثوانٍ."
-                : "Preview active and automatic analysis enabled; one still is sent every 10 seconds.";
+                ? "التحليل المحلي نشط؛ تُرسل لقطة كل 10 ثوانٍ إلى الجهاز نفسه فقط."
+                : "Local analysis is active; one still is sent every 10 seconds to this device only.";
             AutomaticObservationChanged?.Invoke(true);
         }
         else
@@ -748,11 +769,11 @@ public partial class VisionCameraWindow : System.Windows.Window
 
     private void AnalyzeCurrentFrameButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!NativeVisionAnalysisAvailable)
+        if (!_localVisionAvailable)
         {
             CameraStatusText.Text = _isArabic
-                ? "تحليل الصور غير متاح في النواة المستقلة الحالية؛ لم تُرسل أي لقطة."
-                : "Image analysis is unavailable in the current native core; no frame was sent.";
+                ? "جهّز نموذجًا محليًا يدعم الصور؛ لم تُرسل أي لقطة."
+                : "Configure a local image-capable model; no frame was sent.";
             return;
         }
         if (!PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
@@ -771,11 +792,11 @@ public partial class VisionCameraWindow : System.Windows.Window
 
     private void ScanSurroundingsButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!NativeVisionAnalysisAvailable)
+        if (!_localVisionAvailable)
         {
             CameraStatusText.Text = _isArabic
-                ? "تحليل المشهد غير متاح في النواة المستقلة الحالية؛ لم تُرسل أي لقطة."
-                : "Scene analysis is unavailable in the current native core; no frame was sent.";
+                ? "جهّز نموذجًا محليًا يدعم الصور؛ لم تُرسل أي لقطة."
+                : "Configure a local image-capable model; no frame was sent.";
             return;
         }
         if (!PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))

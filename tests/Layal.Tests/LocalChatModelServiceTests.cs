@@ -78,6 +78,56 @@ public sealed class LocalChatModelServiceTests
         Assert.IsNull(handler.LastAuthorizationScheme);
     }
 
+
+    [TestMethod]
+    public async Task LocalVisionSendsImageOnlyToLoopbackAndDoesNotSendAuthorization()
+    {
+        using var handler = new ChatRecordingHandler();
+        var client = new OpenAiCompatibleClient(_ => new HttpClient(handler, disposeHandler: false));
+        var service = new LocalChatModelService(client);
+        var image = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+
+        var reply = await service.AnalyzeImageAsync(
+            LocalChatModelService.DefaultBaseUrl,
+            "qwen3.5:4b",
+            "Describe the objects visible in this image.",
+            image,
+            "image/png");
+
+        Assert.AreEqual("OK", reply);
+        Assert.AreEqual("http://127.0.0.1:11434/v1/chat/completions", handler.LastRequestUri?.AbsoluteUri);
+        Assert.IsNull(handler.LastAuthorizationScheme);
+        StringAssert.Contains(handler.LastRequestBody ?? string.Empty, "\"image_url\"");
+        StringAssert.Contains(handler.LastRequestBody ?? string.Empty, "data:image/png;base64,");
+        StringAssert.Contains(handler.LastRequestBody ?? string.Empty, "\"qwen3.5:4b\"");
+    }
+
+    [TestMethod]
+    public async Task LocalVisionRejectsRemoteEndpointAndInvalidImageBeforeSending()
+    {
+        using var handler = new ChatRecordingHandler();
+        var client = new OpenAiCompatibleClient(_ => new HttpClient(handler, disposeHandler: false));
+        var service = new LocalChatModelService(client);
+
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
+            service.AnalyzeImageAsync(
+                "https://example.com/v1",
+                "qwen3.5:4b",
+                "Describe the image.",
+                new byte[] { 1, 2, 3 },
+                "image/jpeg"));
+
+        await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+            service.AnalyzeImageAsync(
+                LocalChatModelService.DefaultBaseUrl,
+                "qwen3.5:4b",
+                "Describe the image.",
+                new byte[] { 1, 2, 3 },
+                "application/octet-stream"));
+
+        Assert.IsNull(handler.LastRequestUri, "No HTTP request may be sent after local endpoint or image validation fails.");
+    }
+
     private sealed class ChatRecordingHandler : HttpMessageHandler
     {
         public Uri? LastRequestUri { get; private set; }
