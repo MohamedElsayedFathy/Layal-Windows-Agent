@@ -230,4 +230,70 @@ public sealed class NativeCognitiveCoreTests
         StringAssert.Contains(normal, "zebrafish-secret-title");
     }
 
+
+    [TestMethod]
+    [DataRow("navigate Layal Edge to https://example.com", NativeIntent.NavigateBrowser)]
+    [DataRow("اقرأ الصفحة الحالية في متصفح ليال", NativeIntent.ReadBrowserPage)]
+    [DataRow("list open windows", NativeIntent.ListOpenWindows)]
+    [DataRow("inspect window ""Untitled - Notepad""", NativeIntent.InspectWindowControls)]
+    [DataRow("activate window ""Untitled - Notepad""", NativeIntent.ActivateWindow)]
+    [DataRow("click UI control type Button id ""SaveButton"" in window ""Untitled - Notepad""", NativeIntent.ClickUiControl)]
+    [DataRow("fill UI field id ""NameInput"" in window ""Settings"" with text: Layal", NativeIntent.FillUiText)]
+    [DataRow("set UI checkbox id ""EnableBox"" in window ""Settings"" to checked", NativeIntent.SetUiCheckbox)]
+    [DataRow("click browser selector ""main a.download""", NativeIntent.ClickBrowser)]
+    [DataRow("fill browser selector ""input[name=q]"" with text: Layal", NativeIntent.FillBrowser)]
+    [DataRow("download browser file from selector ""a.export""", NativeIntent.DownloadBrowser)]
+    [DataRow("upload workspace file ""Documents/report.pdf"" through browser selector ""input[type=file]""", NativeIntent.UploadBrowser)]
+    [DataRow("list app API connections", NativeIntent.ListAppApiConnections)]
+    [DataRow("call API ""Test connection"" GET ""/health""", NativeIntent.CallAppApi)]
+    public void ParserMapsExplicitBrowserWindowsAndApiCommandsToBoundedNativeIntents(string phrase, NativeIntent expected)
+    {
+        using var temp = new TestTempDirectory();
+        var parser = new NativeLanguageParser(
+            new NativeLearningService(Path.Combine(temp.Path, "native-learning.dpapi")));
+
+        var command = parser.Parse(phrase);
+
+        Assert.AreEqual(expected, command.Intent, command.ToString());
+    }
+
+    [TestMethod]
+    public void ParserPreservesExactArgumentsForApprovedExternalActions()
+    {
+        using var temp = new TestTempDirectory();
+        var parser = new NativeLanguageParser(
+            new NativeLearningService(Path.Combine(temp.Path, "native-learning.dpapi")));
+
+        var fill = parser.Parse("fill UI field id ""NameInput"" in window ""Settings"" with text: exact value");
+        Assert.AreEqual("NameInput", fill.AutomationId);
+        Assert.AreEqual("Settings", fill.WindowTitle);
+        Assert.AreEqual("exact value", fill.Text);
+
+        var api = parser.Parse("call API ""Test connection"" POST ""/records"" query-json: {""page"":1} body-json: {""name"":""Layal""}");
+        Assert.AreEqual("Test connection", api.ConnectionName);
+        Assert.AreEqual("POST", api.Method);
+        Assert.AreEqual("/records", api.Path);
+        Assert.AreEqual("{""page"":1}", api.QueryJson);
+        Assert.AreEqual("{""name"":""Layal""}", api.BodyJson);
+
+        var checkbox = parser.Parse("set UI checkbox id ""EnableBox"" in window ""Settings"" to unchecked");
+        Assert.AreEqual(false, checkbox.Checked);
+    }
+
+    [TestMethod]
+    [DataRow("click UI control type Process id ""123"" in window ""Settings""")]
+    [DataRow("click browser selector ""button.submit""; upload file")]
+    [DataRow("upload workspace file ""../../secret.txt"" through browser selector ""input[type=file]""")]
+    [DataRow("call API ""Test connection"" EXEC ""/health""")]
+    [DataRow("click UI control type Button in every window")]
+    public void ParserRejectsMalformedOrUnsupportedExternalActionCommands(string phrase)
+    {
+        using var temp = new TestTempDirectory();
+        var parser = new NativeLanguageParser(
+            new NativeLearningService(Path.Combine(temp.Path, "native-learning.dpapi")));
+
+        Assert.AreEqual(NativeIntent.Unknown, parser.Parse(phrase).Intent, phrase);
+    }
+
+
 }
