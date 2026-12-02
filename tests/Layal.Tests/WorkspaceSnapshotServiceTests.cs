@@ -555,13 +555,14 @@ public sealed class WorkspaceSnapshotServiceTests
         var targetWorkspaceParent = Path.Combine(temp.Path, "created-workspace-parent");
         var targetWorkspace = Path.Combine(targetWorkspaceParent, "nested", "workspace");
         var targetTasks = new TaskHistoryService(Path.Combine(temp.Path, "target-tasks.dpapi"));
-        var targetMemoryPath = Path.Combine(temp.Path, "target-memory.dpapi.sqlite");
+        var targetMemoryPath = Path.Combine(temp.Path, "target-memory.dpapi");
+        var targetMemoryDatabasePath = targetMemoryPath + ".sqlite";
         var targetMemory = new MemoryService(targetMemoryPath);
         var retained = targetMemory.Save("Keep local", "Retain this note after the failed import.");
         var target = new WorkspaceSnapshotService(targetTasks, targetMemory, targetWorkspace);
 
         using (var memoryLease = new FileStream(
-                   targetMemoryPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                   targetMemoryDatabasePath, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
             try
             {
@@ -614,15 +615,16 @@ public sealed class WorkspaceSnapshotServiceTests
             .ExportJson(includeWorkspaceFileContents: true);
 
         var targetTasks = new TaskHistoryService(Path.Combine(temp.Path, "target-tasks.dpapi"));
-        var targetMemoryPath = Path.Combine(temp.Path, "target-memory.dpapi.sqlite");
+        var targetMemoryPath = Path.Combine(temp.Path, "target-memory.dpapi");
+        var targetMemoryDatabasePath = targetMemoryPath + ".sqlite";
         var targetMemory = new MemoryService(targetMemoryPath);
         var retained = targetMemory.Save("Keep local", "This note must remain.");
         var targetService = new WorkspaceSnapshotService(targetTasks, targetMemory, targetWorkspace);
 
-        // Permit reads during preflight but deny replacement/deletion of the target memory file.
+        // Permit reads during preflight but deny replacement/deletion of the target SQLite database.
         // Task import and file restoration therefore happen first; the memory save then fails.
         using (var memoryLease = new FileStream(
-                   targetMemoryPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                   targetMemoryDatabasePath, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
             try
             {
