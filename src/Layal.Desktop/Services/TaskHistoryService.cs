@@ -7,10 +7,10 @@ public sealed class TaskHistoryService
     public const int MaximumArtifactsPerTask = 50;
     public const int MaximumArtifactPathCharacters = 400;
 
-    private readonly ProtectedJsonStore<List<AgentTaskRecord>> _store;
+    private readonly ProtectedSqliteCollectionStore<AgentTaskRecord> _store;
     private readonly object _sync = new();
 
-    public TaskHistoryService(string path) => _store = new ProtectedJsonStore<List<AgentTaskRecord>>(path);
+    public TaskHistoryService(string path) => _store = new ProtectedSqliteCollectionStore<AgentTaskRecord>(path, "agent-tasks", task => task.Id);
 
     public IReadOnlyList<AgentTaskRecord> GetRecent(int count = 30) =>
         GetRecentWithSelectedTask(null, count);

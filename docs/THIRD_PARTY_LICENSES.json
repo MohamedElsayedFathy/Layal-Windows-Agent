@@ -444,6 +444,76 @@
       "licenseTextPath": "licenses/MIT-BouncyCastle.txt",
       "copyright": "Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc.",
       "reviewStatus": "NuGet metadata declares MIT; upstream documentation separately states the modified Bzip2 library is Apache-2.0. The license exception is documented in THIRD_PARTY_NOTICES.md; human legal review remains pending."
+    },
+    {
+      "id": "Microsoft.Data.Sqlite",
+      "licenseExpression": "MIT",
+      "versionPolicy": "direct dependency pinned to 11.0.0 for the net10.0-windows desktop target",
+      "sourceUrl": "https://www.nuget.org/packages/Microsoft.Data.Sqlite/11.0.0",
+      "licenseUrl": "https://github.com/dotnet/efcore/blob/main/LICENSE.txt",
+      "licenseTextPath": "licenses/MIT-Dotnet-Extensions.txt",
+      "copyright": ".NET Foundation and Contributors",
+      "reviewStatus": "NuGet package metadata declares MIT; integration and final legal review remain pending."
+    },
+    {
+      "id": "Microsoft.Data.Sqlite.Core",
+      "licenseExpression": "MIT",
+      "versionPolicy": "direct dependency pinned to 11.0.0 as the ADO.NET provider core",
+      "sourceUrl": "https://www.nuget.org/packages/Microsoft.Data.Sqlite.Core/11.0.0",
+      "licenseUrl": "https://github.com/dotnet/efcore/blob/main/LICENSE.txt",
+      "licenseTextPath": "licenses/MIT-Dotnet-Extensions.txt",
+      "copyright": ".NET Foundation and Contributors",
+      "reviewStatus": "NuGet package metadata declares MIT; integration and final legal review remain pending."
+    },
+    {
+      "id": "SQLitePCLRaw.bundle_e_sqlite3",
+      "licenseExpression": "Apache-2.0",
+      "versionPolicy": "direct dependency pinned to 3.0.5 for the e_sqlite3 native provider bundle",
+      "sourceUrl": "https://www.nuget.org/packages/SQLitePCLRaw.bundle_e_sqlite3/3.0.5",
+      "licenseUrl": "https://github.com/ericsink/SQLitePCL.raw/blob/main/LICENSE.TXT",
+      "licenseTextPath": "licenses/Apache-2.0-SQLitePCLRaw.txt",
+      "copyright": "Copyright 2014-2026 SourceGear, LLC",
+      "reviewStatus": "NuGet declares Apache-2.0; native engine has a separate Public Domain notice; Windows binary redistribution review remains pending."
+    },
+    {
+      "id": "SQLitePCLRaw.core",
+      "licenseExpression": "Apache-2.0",
+      "versionPolicy": "direct dependency pinned to 3.0.5 to keep the provider API in lockstep with the bundle",
+      "sourceUrl": "https://www.nuget.org/packages/SQLitePCLRaw.core/3.0.5",
+      "licenseUrl": "https://github.com/ericsink/SQLitePCL.raw/blob/main/LICENSE.TXT",
+      "licenseTextPath": "licenses/Apache-2.0-SQLitePCLRaw.txt",
+      "copyright": "Copyright 2014-2026 SourceGear, LLC",
+      "reviewStatus": "NuGet declares Apache-2.0; final legal review remains pending."
+    },
+    {
+      "id": "SQLitePCLRaw.config.e_sqlite3",
+      "licenseExpression": "Apache-2.0",
+      "versionPolicy": "direct dependency pinned to 3.0.5 with the e_sqlite3 bundle",
+      "sourceUrl": "https://www.nuget.org/packages/SQLitePCLRaw.config.e_sqlite3/3.0.5",
+      "licenseUrl": "https://github.com/ericsink/SQLitePCL.raw/blob/main/LICENSE.TXT",
+      "licenseTextPath": "licenses/Apache-2.0-SQLitePCLRaw.txt",
+      "copyright": "Copyright 2014-2026 SourceGear, LLC",
+      "reviewStatus": "NuGet declares Apache-2.0; final legal review remains pending."
+    },
+    {
+      "id": "SQLite",
+      "licenseExpression": "Public Domain",
+      "versionPolicy": "direct native SQLite engine package pinned to 3.54.1; selected by the SQLitePCLRaw e_sqlite3 bundle",
+      "sourceUrl": "https://www.nuget.org/packages/SQLite/3.54.1",
+      "licenseUrl": "https://sqlite.org/copyright.html",
+      "licenseTextPath": "licenses/SQLite-Public-Domain.txt",
+      "copyright": "SQLite authors; the SQLite engine is dedicated to the public domain",
+      "reviewStatus": "NuGet's license page for this package declares SQLite Public Domain; binary packaging review remains pending."
+    },
+    {
+      "id": "SQLitePCLRaw.provider.e_sqlite3",
+      "licenseExpression": "Apache-2.0",
+      "versionPolicy": "transitive provider dependency resolved by SQLitePCLRaw.bundle_e_sqlite3 3.0.5 in the Windows product SBOM",
+      "sourceUrl": "https://www.nuget.org/packages/SQLitePCLRaw.provider.e_sqlite3/3.0.5",
+      "licenseUrl": "https://github.com/ericsink/SQLitePCL.raw/blob/main/LICENSE.TXT",
+      "licenseTextPath": "licenses/Apache-2.0-SQLitePCLRaw.txt",
+      "copyright": "Copyright 2014-2026 SourceGear, LLC",
+      "reviewStatus": "NuGet declares Apache-2.0; native engine redistribution and final legal review remain pending."
     }
   ],
   "provenanceReview": {
