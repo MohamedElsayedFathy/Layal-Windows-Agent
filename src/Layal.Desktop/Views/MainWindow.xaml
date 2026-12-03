@@ -1249,6 +1249,13 @@
                         <TextBox x:Name="LocalChatModelIdInput" FlowDirection="LeftToRight" MinHeight="40"
                                  AutomationProperties.LabeledBy="{Binding ElementName=LocalChatModelIdLabel}"
                                  ToolTip="مثال: qwen2.5:7b"/>
+                        <CheckBox x:Name="LocalMemoryRetrievalCheckBox"
+                                  Content="استرجاع ملاحظات الذاكرة ذات الصلة في الشات المحلي (اختياري)"
+                                  IsChecked="False" Margin="4,8,4,4"
+                                  Checked="LocalMemoryRetrieval_Changed"
+                                  Unchecked="LocalMemoryRetrieval_Changed"
+                                  AutomationProperties.Name="استرجاع الذاكرة المحلية في الشات"
+                                  AutomationProperties.HelpText="اختياري ومتوقف افتراضيًا. لا يستخدم في المحادثة الخاصة أو الصوت أو مسار مزود سحابي."/>
                         <WrapPanel Margin="4,6,4,0">
                             <Button x:Name="SaveLocalChatModelButton" Content="حفظ النموذج المحلي" Click="SaveLocalChatModelButton_Click"/>
                             <Button x:Name="TestLocalChatModelButton" Content="اختبار الخادم المحلي" Click="TestLocalChatModelButton_Click"/>
