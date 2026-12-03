@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Security.Cryptography;
 
 namespace Layal.Services;
 
@@ -65,14 +66,30 @@ public sealed class DiagnosticsService
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private readonly object _sync = new();
+    private static readonly byte[] LogEntropy = Encoding.UTF8.GetBytes("Layal.Diagnostics.Log.v1");
+    private const string ProtectedLogDescription = "Layal local diagnostic event";
+    private const string ProtectedLogFormatPrefix = "DPAPI1:";
     private readonly Queue<DiagnosticEntry> _recent = new();
     private readonly string _logPath;
+    private readonly bool _logPersistenceReady;
 
     public DiagnosticsService(string logDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(logDirectory);
         Directory.CreateDirectory(logDirectory);
         _logPath = Path.Combine(Path.GetFullPath(logDirectory), "diagnostics.jsonl");
+        try
+        {
+            // Protect previous plaintext JSONL logs and rotated copies before new writes.
+            // If migration fails, disk persistence stays disabled rather than adding cleartext.
+            ProtectExistingLogFile(_logPath);
+            ProtectExistingLogFile(_logPath + ".old");
+            _logPersistenceReady = true;
+        }
+        catch
+        {
+            _logPersistenceReady = false;
+        }
     }
 
     public void Record(
@@ -229,16 +246,101 @@ public sealed class DiagnosticsService
 
     private void AppendBounded(DiagnosticEntry entry)
     {
-        var json = JsonSerializer.Serialize(entry, JsonOptions) + Environment.NewLine;
-        var bytes = Encoding.UTF8.GetByteCount(json);
-        if (File.Exists(_logPath) && new FileInfo(_logPath).Length + bytes > MaximumLogBytes)
+        if (!_logPersistenceReady)
+            return;
+
+        var plaintext = JsonSerializer.SerializeToUtf8Bytes(entry, JsonOptions);
+        byte[]? ciphertext = null;
+        try
         {
-            var oldPath = _logPath + ".old";
-            if (File.Exists(oldPath))
-                File.Delete(oldPath);
-            File.Move(_logPath, oldPath);
+            ciphertext = DpapiByteProtector.Protect(plaintext, ProtectedLogDescription, LogEntropy);
+            var line = ProtectedLogFormatPrefix + Convert.ToBase64String(ciphertext) + Environment.NewLine;
+            var bytes = Encoding.UTF8.GetByteCount(line);
+            if (File.Exists(_logPath) && new FileInfo(_logPath).Length + bytes > MaximumLogBytes)
+            {
+                var oldPath = _logPath + ".old";
+                if (File.Exists(oldPath))
+                    File.Delete(oldPath);
+                File.Move(_logPath, oldPath);
+            }
+
+            File.AppendAllText(_logPath, line, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(plaintext);
+            if (ciphertext is not null)
+                CryptographicOperations.ZeroMemory(ciphertext);
+        }
+    }
+
+    private static void ProtectExistingLogFile(string path)
+    {
+        if (!File.Exists(path))
+            return;
+
+        var lines = File.ReadAllLines(path);
+        var protectedLines = new List<string>(lines.Length);
+        foreach (var line in lines)
+        {
+            if (string.IsNullOrWhiteSpace(line))
+                continue;
+            protectedLines.Add(IsCurrentUserProtectedLine(line) ? line : ProtectLegacyLine(line));
         }
 
-        File.AppendAllText(_logPath, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        var temporaryPath = path + ".dpapi-migration.tmp";
+        try
+        {
+            File.WriteAllLines(temporaryPath, protectedLines, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            File.Replace(temporaryPath, path, null);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
+    private static bool IsCurrentUserProtectedLine(string line)
+    {
+        if (!line.StartsWith(ProtectedLogFormatPrefix, StringComparison.Ordinal))
+            return false;
+
+        byte[]? ciphertext = null;
+        byte[]? plaintext = null;
+        try
+        {
+            ciphertext = Convert.FromBase64String(line[ProtectedLogFormatPrefix.Length..]);
+            plaintext = DpapiByteProtector.Unprotect(ciphertext, LogEntropy);
+            return plaintext.Length > 0;
+        }
+        catch (Exception exception) when (exception is FormatException or CryptographicException or System.ComponentModel.Win32Exception or ArgumentException)
+        {
+            return false;
+        }
+        finally
+        {
+            if (ciphertext is not null)
+                CryptographicOperations.ZeroMemory(ciphertext);
+            if (plaintext is not null)
+                CryptographicOperations.ZeroMemory(plaintext);
+        }
+    }
+
+    private static string ProtectLegacyLine(string line)
+    {
+        var plaintext = Encoding.UTF8.GetBytes(line);
+        byte[]? ciphertext = null;
+        try
+        {
+            ciphertext = DpapiByteProtector.Protect(plaintext, ProtectedLogDescription, LogEntropy);
+            return ProtectedLogFormatPrefix + Convert.ToBase64String(ciphertext);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(plaintext);
+            if (ciphertext is not null)
+                CryptographicOperations.ZeroMemory(ciphertext);
+        }
     }
 }
