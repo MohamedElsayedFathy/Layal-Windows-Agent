@@ -42,7 +42,8 @@ public sealed class NativeAgentOrchestrator
         Func<string, string, CancellationToken, Task<bool>> confirm,
         Action<string> onEvent,
         CancellationToken cancellationToken,
-        string interfaceLanguage = "ar")
+        string interfaceLanguage = "ar",
+        Func<string, CancellationToken, Task<IReadOnlyList<string>>>? proposeLocalPlan = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(goal);
         ArgumentNullException.ThrowIfNull(confirm);
@@ -73,7 +74,7 @@ public sealed class NativeAgentOrchestrator
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            Log("Native cognitive core selected. No external model, Ollama, Qwen, or AI API will be called.");
+            Log("Native execution safety, allow-listed tools, per-action approvals, and result verification are active. No remote model or API will be used for this task.");
 
             if (_learning.TryTeachFromUtterance(goal, out var learnedMessage, interfaceLanguage))
             {
@@ -96,26 +97,40 @@ public sealed class NativeAgentOrchestrator
             // segment invalidates the whole sequence, so a partially understood goal cannot
             // trigger an earlier side effect.
             var commands = commandTexts.Select(text => _parser.Parse(text)).ToList();
-            intentName = commands.Count == 1
-                ? commands[0].Intent.ToString()
-                : "Sequence";
-            var plan = new List<NativePlanStep>();
-            foreach (var command in commands)
+            var plan = BuildCompleteVerifiedPlan(commands);
+            var usedLocalPlanProposal = false;
+
+            // The optional planner is consulted only for one genuinely unknown free-form request.
+            // Explicit command sequences, known intents, and partially understood multi-line goals
+            // are never rewritten by a model.
+            if (plan.Count == 0 &&
+                commandTexts.Count == 1 &&
+                commands.Count == 1 &&
+                commands[0].Intent == NativeIntent.Unknown &&
+                proposeLocalPlan is not null)
             {
-                var commandPlan = CreatePlan(command);
-                if (commandPlan.Count == 0)
-                {
-                    plan.Clear();
-                    break;
-                }
-                plan.AddRange(commandPlan);
+                cancellationToken.ThrowIfCancellationRequested();
+                Log("The request is not a known native phrase. Asking the configured loopback-only local model for command text; no tool calls or raw tool arguments are accepted.");
+                var proposedTexts = await proposeLocalPlan(goal.Trim(), cancellationToken).ConfigureAwait(false);
+                commands = ValidateProposedCommands(proposedTexts);
+                plan = BuildCompleteVerifiedPlan(commands);
+                if (plan.Count == 0)
+                    throw new InvalidOperationException(
+                        "The local model's proposed commands did not map completely to verified native capabilities. Nothing was executed.");
+
+                usedLocalPlanProposal = true;
+                Log("The local model proposed command text only. Every command passed the native parser and allow-listed planner before any action could start.");
             }
+
+            intentName = usedLocalPlanProposal
+                ? "ModelAssistedPlan"
+                : commands.Count == 1 ? commands[0].Intent.ToString() : "Sequence";
 
             if (plan.Count == 0)
             {
                 task.Status = "Failed";
                 task.Result = UnsupportedIntentMessage(interfaceLanguage);
-                Log("At least one command has no verified native plan. The complete sequence was rejected before execution; no model fallback was attempted.");
+                Log("At least one command has no verified native plan. The complete request was rejected before execution; no tool action was started and no model fallback was attempted for this explicit command sequence.");
                 _learning.RecordExperience(intentName, task.Status, verified: false);
                 _history.Upsert(task);
                 return task;
@@ -125,7 +140,7 @@ public sealed class NativeAgentOrchestrator
                 throw new InvalidOperationException($"The native planner supports at most {MaximumPlanSteps} plan steps. Nothing was executed.");
 
             if (commands.Count > 1)
-                Log($"Parsed the complete request into {commands.Count} explicit commands; every command matched a native rule.");
+                Log($"Parsed the complete request into {commands.Count} explicit commands; every command matched a verified native rule.");
             Log($"Native plan created: {plan.Count} bounded step(s).");
             foreach (var step in plan)
                 Log("Planned: " + step.Description);
@@ -238,6 +253,68 @@ public sealed class NativeAgentOrchestrator
             _history.Upsert(task);
             return task;
         }
+    }
+
+    private List<NativeCommand> ValidateProposedCommands(IReadOnlyList<string>? proposedTexts)
+    {
+        if (proposedTexts is null ||
+            proposedTexts.Count is < 1 or > NativePlanProposalParser.MaximumCommands)
+            throw new InvalidOperationException(
+                $"The local planner must return 1 to {NativePlanProposalParser.MaximumCommands} bounded commands.");
+
+        var commands = new List<NativeCommand>(proposedTexts.Count);
+        foreach (var text in proposedTexts)
+        {
+            if (string.IsNullOrWhiteSpace(text) ||
+                text.Length > NativePlanProposalParser.MaximumCommandCharacters ||
+                text.Any(char.IsControl))
+                throw new InvalidOperationException("A proposed command is empty, multi-line, oversized, or contains control characters.");
+
+            var command = _parser.Parse(text);
+            var plan = CreatePlan(command);
+            if (command.Intent == NativeIntent.Unknown ||
+                !IsAllowedInModelProposedPlan(command.Intent) ||
+                plan.Count == 0)
+                throw new InvalidOperationException(
+                    "The local planner proposed an unsupported, high-impact, or ambiguous command. The complete plan was rejected before execution.");
+            commands.Add(command);
+        }
+
+        if (BuildCompleteVerifiedPlan(commands).Count > MaximumPlanSteps)
+            throw new InvalidOperationException($"The local planner exceeded the {MaximumPlanSteps}-step native execution limit.");
+
+        return commands;
+    }
+
+    private static bool IsAllowedInModelProposedPlan(NativeIntent intent) => intent is
+        NativeIntent.CurrentTime or
+        NativeIntent.SystemInfo or
+        NativeIntent.WorkspaceInfo or
+        NativeIntent.ListWorkspaceFiles or
+        NativeIntent.ReadTextFile or
+        NativeIntent.CreateTextFile or
+        NativeIntent.SearchWeb or
+        NativeIntent.OpenUrl or
+        NativeIntent.NavigateBrowser or
+        NativeIntent.ReadBrowserPage or
+        NativeIntent.ListOpenWindows or
+        NativeIntent.InspectWindowControls or
+        NativeIntent.SaveMemory;
+
+    private static List<NativePlanStep> BuildCompleteVerifiedPlan(IReadOnlyList<NativeCommand> commands)
+    {
+        var plan = new List<NativePlanStep>();
+        foreach (var command in commands)
+        {
+            var commandPlan = CreatePlan(command);
+            if (commandPlan.Count == 0)
+                return new List<NativePlanStep>();
+            plan.AddRange(commandPlan);
+            if (plan.Count > MaximumPlanSteps)
+                return new List<NativePlanStep>();
+        }
+
+        return plan;
     }
 
     private static List<string> SplitGoalSequence(string goal)
@@ -476,8 +553,8 @@ public sealed class NativeAgentOrchestrator
 
     private static string UnsupportedIntentMessage(string language) =>
         string.Equals(language, "en", StringComparison.OrdinalIgnoreCase)
-            ? "I could not map this request to a verified native capability. Nothing was executed and no cloud/local model was called. Ask for a supported capability list or phrase the task as a bounded operation such as listing workspace files, reading/creating a file, web search, dedicated Edge navigation/reading, explicit browser selectors, a named UI Automation control, a configured API connection, launching an allow-listed app, or building/testing a workspace project."
-            : "لم أستطع ربط الطلب بقدرة محلية متحققة. لم أنفذ أي إجراء ولم أستدعِ نموذجًا محليًا أو سحابيًا. جرّب صياغة عملية محددة مثل عرض ملفات مساحة العمل، قراءة/إنشاء ملف، البحث أو فتح/قراءة صفحة في Edge المخصص، محدد متصفح واضح، نافذة وعنصر UI Automation بالمعرف، اتصال API مُعدّ مسبقًا، تشغيل برنامج مسموح، أو بناء/اختبار مشروع داخل مساحة العمل.";
+            ? "I could not map this request to a complete verified native plan. No tool action was executed. Configure an approved loopback-only local model to propose bounded commands, or phrase the task as a supported operation such as listing workspace files, reading/creating a file, web search, dedicated Edge navigation/reading, explicit browser selectors, a named UI Automation control, a configured API connection, launching an allow-listed app, or building/testing a workspace project."
+            : "لم أستطع تحويل الطلب إلى خطة محلية كاملة ومتحققة. لم يُنفذ أي إجراء أو أداة. يمكنك تجهيز نموذج محلي معتمد على loopback لاقتراح أوامر محدودة، أو صياغة المهمة كعملية مدعومة مثل عرض ملفات مساحة العمل أو قراءتها/إنشائها أو البحث أو استخدام Edge المخصص أو عنصر UI Automation محدد أو اتصال API مُعدّ أو تشغيل برنامج مسموح أو بناء/اختبار مشروع.";
 
     private sealed record NativePlanStep(
         string Description,

@@ -51,12 +51,15 @@ public partial class MainWindow
         TaskProgressBar.Minimum = 0;
         TaskProgressBar.Maximum = 1;
         TaskProgressBar.Value = 0;
+        var localPlannerConfigured = LocalChatModelService.IsConfigured(
+            AppRuntime.Settings.LocalChatModelBaseUrl,
+            AppRuntime.Settings.LocalChatModelId);
         TaskProgressStatus.Text = IsArabic
-            ? "النواة المحلية تحلل الطلب وتبني خطة محدودة."
-            : "The native core is interpreting the request and building a bounded plan.";
+            ? "نواة ليال ستتحقق من كل خطوة قبل التنفيذ. قد يقترح النموذج المحلي المُعد خطة نصية للطلبات الحرة فقط."
+            : "Layal's native core will validate every step before execution. The configured local model may propose text commands for free-form requests only.";
         SetAccessibleStatusText(TaskResult, IsArabic
-            ? "بدأت المهمة باستخدام نواة ليال المحلية المستقلة؛ لن يتم استدعاء أي نموذج ذكاء اصطناعي."
-            : "Task started with Layal's independent native core; no AI model will be called.");
+            ? "بدأت المهمة. أي خطة مقترحة من النموذج المحلي تمر أولًا بالمحلل وقائمة الأدوات المسموح بها، ثم تتطلب موافقة منفصلة على كل فعل."
+            : "Task started. Any plan suggested by the local model must pass the native parser and allow-list, then each action requires separate approval.");
 
         SetAccessibleStatusText(TaskCopyStatus, string.Empty);
         var cancellation = new CancellationTokenSource();
@@ -69,12 +72,41 @@ public partial class MainWindow
         var finalMood = "error";
         try
         {
+            Func<string, CancellationToken, Task<IReadOnlyList<string>>>? proposeLocalPlan = null;
+            if (localPlannerConfigured)
+            {
+                proposeLocalPlan = async (request, token) =>
+                {
+                    if (request.Length > 4_000)
+                        throw new InvalidOperationException(IsArabic
+                            ? "الطلب الحر يتجاوز حد التخطيط المحلي البالغ 4000 حرف."
+                            : "The free-form request exceeds the 4,000-character local planning limit.");
+
+                    var systemPrompt = IsArabic
+                        ? "أنت مخطط نصي محدود داخل ليال. مهمتك تحويل هدف المستخدم إلى أوامر نصية قصيرة يفهمها محلل ليال الحتمي فقط. أخرج JSON صالحًا فقط بالشكل {\"commands\":[\"...\"]}، من 1 إلى 6 أوامر. لا تستخدم Markdown أو شرحًا أو مفاتيح أخرى. لا تخترع مسارات أو أسماء ملفات أو نوافذ أو محددات أو خوادم أو قيمًا أو مستلمين. لا تنتج أوامر shell أو كودًا أو استدعاءات أدوات أو JSON لوسائط الأدوات. لا تحاول تنفيذ أي شيء. اقتصر على قراءة الوقت ومعلومات النظام ومساحة العمل، عرض/قراءة/إنشاء ملف نصي بمسار ومحتوى صريحين من المستخدم، البحث، فتح رابط، قراءة صفحة Edge، عرض النوافذ أو فحص نافذة مسماة. لا تقترح إطلاق برامج أو بناء/اختبار المشاريع أو النقر أو ملء حقول UI أو رفع/تنزيل ملفات أو استدعاء MCP أو REST أو أي فعل آخر عالي الأثر؛ هذه تتطلب أوامر صريحة يكتبها المستخدم. إذا كان الهدف لا يمكن تمثيله بالكامل بأوامر مدعومة أو يحتاج تخمين تفصيل، أعد أمرًا واحدًا غير مدعوم كي يرفضه المحلل. الموافقات والتحقق سيظلان إلزاميين."
+                        : "You are Layal's bounded text planner. Convert the user's goal into short text commands understood by Layal's deterministic native parser only. Output valid JSON only in the exact shape {\"commands\":[\"...\"]}, with 1 to 6 commands. No Markdown, explanation, or extra keys. Never invent paths, filenames, windows, selectors, servers, values, or recipients. Never output shell commands, code, tool calls, or raw tool-argument JSON. Do not execute anything. Limit proposals to reading the clock/system/workspace, listing/reading/creating a text file with an explicit user-supplied path and content, web search, opening a URL, reading the Layal Edge page, listing windows, or inspecting an explicitly named window. Never propose launching programs, building/testing projects, UI clicks or field changes, browser upload/download, MCP, REST, or any other high-impact action; these require explicit user-written commands. If the goal cannot be represented completely by supported commands or requires guessing a detail, return one unsupported command so the native parser rejects it. Per-action approval and verification remain mandatory.";
+
+                    var messages = new[]
+                    {
+                        new ChatMessage { Role = "system", Content = systemPrompt },
+                        new ChatMessage { Role = "user", Content = request }
+                    };
+                    var response = await _localChatModelService.GetReplyAsync(
+                        AppRuntime.Settings.LocalChatModelBaseUrl,
+                        AppRuntime.Settings.LocalChatModelId,
+                        messages,
+                        token);
+                    return NativePlanProposalParser.ParseCommands(response);
+                };
+            }
+
             var record = await AppRuntime.NativeAgentOrchestrator.RunTaskAsync(
                 goal,
                 ConfirmToolActionAsync,
                 AddTaskEvent,
                 cancellation.Token,
-                AppRuntime.Settings.Language);
+                AppRuntime.Settings.Language,
+                proposeLocalPlan);
 
             SetAccessibleStatusText(TaskResult, UiLocalization.FormatTaskResult(record, IsArabic));
             finalMood = record.Status switch
