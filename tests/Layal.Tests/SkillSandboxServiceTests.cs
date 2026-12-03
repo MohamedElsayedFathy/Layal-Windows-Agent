@@ -58,7 +58,7 @@ public sealed class SkillSandboxServiceTests
         var exception = Assert.ThrowsExactly<FileNotFoundException>(() =>
             WindowsSandboxCommandRunner.ResolveExecutablePath(temp.Path, _ => false));
 
-        StringAssert.Contains(exception.FileName ?? string.Empty, "wsb.exe");
+        StringAssert.Contains(exception.FileName ?? string.Empty, "WindowsSandbox");
         StringAssert.Contains(exception.Message, "no generic alias or PATH fallback");
     }
 
