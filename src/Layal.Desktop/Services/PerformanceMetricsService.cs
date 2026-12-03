@@ -52,7 +52,9 @@ public static class PerformanceMetricsService
 
     public static double CalculateCpuPercent(TimeSpan cpuTimeDelta, TimeSpan elapsed, int logicalProcessorCount)
     {
-        if (cpuTimeDelta <= TimeSpan.Zero || elapsed <= TimeSpan.Zero || logicalProcessorCount <= 0)
+        if (cpuTimeDelta < TimeSpan.Zero || elapsed <= TimeSpan.Zero || logicalProcessorCount <= 0)
+            return double.NaN;
+        if (cpuTimeDelta == TimeSpan.Zero)
             return 0;
 
         var percentage = cpuTimeDelta.TotalMilliseconds /

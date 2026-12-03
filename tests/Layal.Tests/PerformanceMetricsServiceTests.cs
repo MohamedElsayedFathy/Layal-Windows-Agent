@@ -35,18 +35,19 @@ public sealed class PerformanceMetricsServiceTests
     }
 
     [TestMethod]
-    public void InvalidCpuSamplesReturnZero()
+    public void ZeroCpuTimeIsValidButInvalidCpuSamplesRemainUntrusted()
     {
         Assert.AreEqual(0d, PerformanceMetricsService.CalculateCpuPercent(
             TimeSpan.Zero, TimeSpan.FromSeconds(1), 4));
-        Assert.AreEqual(0d, PerformanceMetricsService.CalculateCpuPercent(
-            TimeSpan.FromSeconds(1), TimeSpan.Zero, 4));
-        Assert.AreEqual(0d, PerformanceMetricsService.CalculateCpuPercent(
-            TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1), 0));
-        Assert.AreEqual(0d, PerformanceMetricsService.CalculateCpuPercent(
-            TimeSpan.FromMilliseconds(-1), TimeSpan.FromSeconds(1), 4));
-        Assert.AreEqual(0d, PerformanceMetricsService.CalculateCpuPercent(
-            TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1), -1));
+
+        Assert.IsTrue(double.IsNaN(PerformanceMetricsService.CalculateCpuPercent(
+            TimeSpan.FromSeconds(1), TimeSpan.Zero, 4)));
+        Assert.IsTrue(double.IsNaN(PerformanceMetricsService.CalculateCpuPercent(
+            TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1), 0)));
+        Assert.IsTrue(double.IsNaN(PerformanceMetricsService.CalculateCpuPercent(
+            TimeSpan.FromMilliseconds(-1), TimeSpan.FromSeconds(1), 4)));
+        Assert.IsTrue(double.IsNaN(PerformanceMetricsService.CalculateCpuPercent(
+            TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1), -1)));
     }
 
     [TestMethod]
