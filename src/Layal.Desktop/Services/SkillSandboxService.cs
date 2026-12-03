@@ -343,7 +343,7 @@ public sealed class SkillSandboxService
             }
             catch (FileNotFoundException)
             {
-                return Unavailable("Windows Sandbox CLI (wsb) is not installed or not available on PATH. The skill was not executed.");
+                return Unavailable("The trusted WindowsSandbox package alias is not installed or available for this user. The skill was not executed; no PATH or generic alias fallback was attempted.");
             }
             catch (TimeoutException)
             {
