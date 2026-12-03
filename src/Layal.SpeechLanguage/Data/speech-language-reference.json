@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "referenceVersion": "2.2.0",
-  "coverageNote": "Curated practical reference for Egyptian Arabic, Modern Standard Arabic, and English across everyday conversation, digital privacy, accessibility, and task automation. This is an expandable reviewed subset, not an exhaustive dictionary or proof of speech-recognition accuracy.",
+  "referenceVersion": "2.3.0",
+  "coverageNote": "Expanded curated practical reference 2.3.0 for Egyptian Arabic, Modern Standard Arabic, and English. It improves balance across everyday family, food, restaurants, shopping, customer service, appointments, learning, communication, wellbeing, and emotion topics. This remains a reviewed, non-exhaustive subset rather than a complete dictionary or grammar of any language.",
   "entries": [
     {
       "id": "msa-greeting",
@@ -7314,6 +7314,1292 @@
       ],
       "isDialectMarker": false,
       "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-extended-family",
+      "term": "العائلة الممتدة",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "الأقارب من خارج الأسرة الصغيرة، مثل الأعمام والأخوال وأبنائهم.",
+      "meaningEnglish": "Relatives beyond the immediate family, such as aunts, uncles, and cousins.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "العائلة الممتدة",
+        "الأقارب"
+      ],
+      "examples": [
+        "نجتمع مع العائلة الممتدة في الأعياد."
+      ],
+      "topics": [
+        "family",
+        "communication"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-sibling",
+      "term": "أخ أو أخت",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "أحد أبناء الوالدين بالنسبة إلى الابن الآخر.",
+      "meaningEnglish": "A brother or sister.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "أخ",
+        "أخت",
+        "إخوة",
+        "أخوات"
+      ],
+      "examples": [
+        "لدي أخت وأخ أصغر مني."
+      ],
+      "topics": [
+        "family"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-breakfast",
+      "term": "وجبة الإفطار",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "الوجبة التي يتناولها الشخص في بداية اليوم.",
+      "meaningEnglish": "The meal eaten at the beginning of the day.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "الإفطار",
+        "وجبة الإفطار"
+      ],
+      "examples": [
+        "أفضل وجبة إفطار خفيفة قبل العمل."
+      ],
+      "topics": [
+        "food",
+        "wellbeing"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-ingredients",
+      "term": "مكونات",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "المواد التي تُستخدم لإعداد طبق أو منتج.",
+      "meaningEnglish": "The items used to prepare a dish or product.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "مكون",
+        "مكونات"
+      ],
+      "examples": [
+        "هل جميع مكونات الوصفة متوفرة؟"
+      ],
+      "topics": [
+        "food",
+        "shopping"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-recipe",
+      "term": "وصفة",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "طريقة موضحة لإعداد طعام أو شراب.",
+      "meaningEnglish": "Instructions for preparing a particular food or drink.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "وصفة",
+        "وصفات"
+      ],
+      "examples": [
+        "وجدت وصفة سهلة لإعداد الحساء."
+      ],
+      "topics": [
+        "food",
+        "learning"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-spicy",
+      "term": "حار",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "ذو مذاق يحتوي على قدر ملحوظ من التوابل الحارة.",
+      "meaningEnglish": "Having a noticeably hot or pungent flavor.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "adjective",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "حار",
+        "حارة"
+      ],
+      "examples": [
+        "أفضل الطعام قليل التوابل، وليس حارًا جدًا."
+      ],
+      "topics": [
+        "food",
+        "preferences"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-menu",
+      "term": "قائمة الطعام",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "قائمة الأطعمة والمشروبات المتاحة في مطعم.",
+      "meaningEnglish": "A list of food and drinks available at a restaurant.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "قائمة الطعام",
+        "قائمة الأطباق"
+      ],
+      "examples": [
+        "هل يمكنني الاطلاع على قائمة الطعام؟"
+      ],
+      "topics": [
+        "restaurants",
+        "food"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-receipt",
+      "term": "إيصال",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "مستند يثبت إتمام عملية شراء أو دفع.",
+      "meaningEnglish": "A document showing that a purchase or payment was made.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "إيصال",
+        "إيصالات"
+      ],
+      "examples": [
+        "يرجى الاحتفاظ بالإيصال بعد الدفع."
+      ],
+      "topics": [
+        "shopping",
+        "customer-service"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-refund",
+      "term": "استرداد المبلغ",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "إعادة المال إلى المشتري بعد قبول الإرجاع أو الإلغاء.",
+      "meaningEnglish": "The return of money to a buyer after an accepted return or cancellation.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "formal",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "استرداد المبلغ",
+        "استرداد المال"
+      ],
+      "examples": [
+        "أرغب في معرفة شروط استرداد المبلغ."
+      ],
+      "topics": [
+        "shopping",
+        "customer-service"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-exchange",
+      "term": "استبدال",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "تبديل منتج بمنتج آخر وفق سياسة المتجر.",
+      "meaningEnglish": "Replacing an item with another under a store's policy.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "formal",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "استبدال",
+        "استبدال المنتج"
+      ],
+      "examples": [
+        "هل تسمح سياسة المتجر باستبدال المنتج؟"
+      ],
+      "topics": [
+        "shopping",
+        "customer-service"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-appointment-confirmation",
+      "term": "تأكيد الموعد",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "التحقق من أن الموعد مسجل في التاريخ والوقت المتفق عليهما.",
+      "meaningEnglish": "Checking that an appointment is recorded for the agreed date and time.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "formal",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "تأكيد الموعد",
+        "تأكيد الحجز"
+      ],
+      "examples": [
+        "أرسلت رسالة لتأكيد الموعد قبل يوم من الزيارة."
+      ],
+      "topics": [
+        "appointments",
+        "communication"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-reschedule",
+      "term": "إعادة جدولة",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "تغيير موعد أو خطة إلى وقت آخر.",
+      "meaningEnglish": "Changing an appointment or plan to another time.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "formal",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "إعادة جدولة",
+        "أعيد جدولة"
+      ],
+      "examples": [
+        "أحتاج إلى إعادة جدولة الموعد."
+      ],
+      "topics": [
+        "appointments",
+        "communication"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-clarify",
+      "term": "يرجى التوضيح",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "تعبير مهذب لطلب شرح أكثر تحديدًا.",
+      "meaningEnglish": "A polite expression used to request a clearer explanation.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "formal",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "يرجى التوضيح",
+        "هل يمكنك التوضيح؟"
+      ],
+      "examples": [
+        "يرجى التوضيح إن كان الموعد صباحًا أم مساءً."
+      ],
+      "topics": [
+        "communication",
+        "customer-service"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-overwhelmed",
+      "term": "مثقل بالمهام",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "يشعر بأن عدد المهام أو الضغوط أكبر مما يستطيع التعامل معه بسهولة.",
+      "meaningEnglish": "Feeling that there is more work or pressure than one can comfortably handle.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "adjective phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "مثقل بالمهام",
+        "مثقلة بالمهام"
+      ],
+      "examples": [
+        "أشعر أنني مثقل بالمهام هذا الأسبوع."
+      ],
+      "topics": [
+        "emotions",
+        "work-study"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-family-gathering",
+      "term": "لمة العيلة",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "اجتماع أفراد الأسرة والأقارب لقضاء وقت معًا.",
+      "meaningEnglish": "A family gathering where relatives spend time together.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "لمة العيلة"
+      ],
+      "examples": [
+        "بنحب نعمل لمة العيلة يوم الجمعة."
+      ],
+      "topics": [
+        "family",
+        "culture"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-breakfast",
+      "term": "الفطار",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "الوجبة اللي بناكلها في أول اليوم.",
+      "meaningEnglish": "The meal eaten at the start of the day.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "الفطار",
+        "فطار"
+      ],
+      "examples": [
+        "إنت بتحب تفطر إيه قبل الشغل؟"
+      ],
+      "topics": [
+        "food",
+        "wellbeing"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-order-food",
+      "term": "عايز أطلب",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "صيغة مصرية لبدء طلب أكل أو خدمة.",
+      "meaningEnglish": "An Egyptian Arabic phrase used to begin ordering food or a service.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "عايز أطلب",
+        "عايزة أطلب"
+      ],
+      "examples": [
+        "عايز أطلب وجبة من غير شطة."
+      ],
+      "topics": [
+        "restaurants",
+        "food",
+        "communication"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-no-chili",
+      "term": "من غير شطة",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب إن الطعام يكون دون فلفل حار.",
+      "meaningEnglish": "A request for food without chili.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "من غير شطة"
+      ],
+      "examples": [
+        "ممكن الساندوتش من غير شطة؟"
+      ],
+      "topics": [
+        "restaurants",
+        "food"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-the-bill",
+      "term": "الحساب لو سمحت",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب مهذب من المطعم لإحضار قيمة الطلب للدفع.",
+      "meaningEnglish": "A polite request at a restaurant to bring the bill.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "الحساب لو سمحت",
+        "ممكن الحساب"
+      ],
+      "examples": [
+        "الحساب لو سمحت، ويفضل كل واحد يدفع لوحده."
+      ],
+      "topics": [
+        "restaurants",
+        "shopping"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-order-late",
+      "term": "الطلب اتأخر",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "إخبار المطعم أو خدمة العملاء أن الطلب لم يصل في وقته.",
+      "meaningEnglish": "Telling a restaurant or customer service that an order is late.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "الطلب اتأخر",
+        "الأوردر اتأخر"
+      ],
+      "examples": [
+        "الطلب اتأخر، ممكن تعرفلي وصل لفين؟"
+      ],
+      "topics": [
+        "restaurants",
+        "customer-service"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-return-product",
+      "term": "ممكن أرجع المنتج",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "سؤال مهذب عن إمكانية إعادة منتج تم شراؤه.",
+      "meaningEnglish": "A polite question about whether a purchased item can be returned.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "ممكن أرجع المنتج",
+        "ينفع أرجع الحاجة"
+      ],
+      "examples": [
+        "ممكن أرجع المنتج لو المقاس مش مناسب؟"
+      ],
+      "topics": [
+        "shopping",
+        "customer-service"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-exchange-product",
+      "term": "ممكن أبدله",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب تغيير منتج بآخر أو بمقاس مختلف.",
+      "meaningEnglish": "A request to exchange an item for another one or a different size.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "ممكن أبدله",
+        "ممكن أغيره"
+      ],
+      "examples": [
+        "المقاس ضيق، ممكن أبدله بمقاس أكبر؟"
+      ],
+      "topics": [
+        "shopping",
+        "customer-service"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-size-question",
+      "term": "ده مقاس كام؟",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "سؤال عامي عن مقاس منتج أو قطعة ملابس.",
+      "meaningEnglish": "A colloquial question asking what size an item is.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "ده مقاس كام"
+      ],
+      "examples": [
+        "ده مقاس كام، وهل فيه أكبر منه؟"
+      ],
+      "topics": [
+        "shopping"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-book-appointment",
+      "term": "عايز أحجز ميعاد",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب تحديد وقت مسبق لخدمة أو مقابلة.",
+      "meaningEnglish": "A request to schedule a time in advance for a service or meeting.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "عايز أحجز ميعاد",
+        "عايزة أحجز ميعاد"
+      ],
+      "examples": [
+        "عايز أحجز ميعاد يوم الخميس بعد الضهر."
+      ],
+      "topics": [
+        "appointments",
+        "time"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-postpone",
+      "term": "ينفع نأجل؟",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "سؤال مهذب عن إمكانية نقل الموعد لوقت لاحق.",
+      "meaningEnglish": "A polite question asking whether an appointment can be postponed.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "ينفع نأجل",
+        "ممكن نأجل"
+      ],
+      "examples": [
+        "ينفع نأجل المقابلة لبكرة؟"
+      ],
+      "topics": [
+        "appointments",
+        "communication"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-clarify",
+      "term": "ممكن توضحلي؟",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب مصري مهذب لتفسير نقطة غير واضحة.",
+      "meaningEnglish": "An Egyptian Arabic polite request to clarify something.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "ممكن توضحلي",
+        "ممكن توضحيلي"
+      ],
+      "examples": [
+        "ممكن توضحلي الفرق بين الاستبدال والاسترجاع؟"
+      ],
+      "topics": [
+        "communication",
+        "customer-service"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-what-mean",
+      "term": "تقصد إيه؟",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "سؤال مصري عن المقصود من كلمة أو فكرة.",
+      "meaningEnglish": "An Egyptian Arabic question asking what someone means.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "تقصد إيه",
+        "قصدك إيه"
+      ],
+      "examples": [
+        "تقصد إيه بإن التسليم هيكون على مرحلتين؟"
+      ],
+      "topics": [
+        "communication"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-take-break",
+      "term": "محتاج أفصل شوية",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "تعبير عامي عن الحاجة إلى التوقف قليلًا والراحة الذهنية.",
+      "meaningEnglish": "A colloquial expression meaning one needs a short mental break.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "محتاج أفصل شوية",
+        "محتاجة أفصل شوية"
+      ],
+      "examples": [
+        "بعد اليوم الطويل ده محتاج أفصل شوية."
+      ],
+      "topics": [
+        "wellbeing",
+        "emotions"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-relieved",
+      "term": "قلبي ارتاح",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "تعبير عامي عن الشعور بالاطمئنان بعد القلق.",
+      "meaningEnglish": "A colloquial expression for feeling relieved after worry.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "قلبي ارتاح",
+        "ارتحت لما عرفت"
+      ],
+      "examples": [
+        "قلبي ارتاح لما اتأكدت إن الحجز اتسجل."
+      ],
+      "topics": [
+        "emotions",
+        "wellbeing"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "eg-anxious",
+      "term": "متوتر شوية",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "وصف عامي لشعور بالقلق أو التوتر بدرجة بسيطة.",
+      "meaningEnglish": "A colloquial way to say one feels a little anxious or tense.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "متوتر شوية",
+        "متوترة شوية"
+      ],
+      "examples": [
+        "أنا متوتر شوية قبل المقابلة."
+      ],
+      "topics": [
+        "emotions",
+        "appointments"
+      ],
+      "isDialectMarker": true,
+      "dialectEvidenceWeight": 2
+    },
+    {
+      "id": "en-extended-family",
+      "term": "extended family",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Relatives beyond the immediate family, such as aunts, uncles, and cousins.",
+      "meaningEnglish": "الأقارب من خارج الأسرة الصغيرة، مثل الأعمام والأخوال وأبنائهم.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "extended family",
+        "relatives"
+      ],
+      "examples": [
+        "We usually meet our extended family during holidays."
+      ],
+      "topics": [
+        "family"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-sibling",
+      "term": "sibling",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A brother or sister.",
+      "meaningEnglish": "أخ أو أخت.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "sibling",
+        "siblings"
+      ],
+      "examples": [
+        "My sibling and I share the same hobby."
+      ],
+      "topics": [
+        "family"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-breakfast",
+      "term": "breakfast",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "The first meal of the day.",
+      "meaningEnglish": "وجبة الإفطار.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "breakfast"
+      ],
+      "examples": [
+        "I usually have breakfast before work."
+      ],
+      "topics": [
+        "food",
+        "wellbeing"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-ingredients",
+      "term": "ingredients",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "The foods or substances used to prepare a dish.",
+      "meaningEnglish": "المكونات المستخدمة لإعداد طبق.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "ingredient",
+        "ingredients"
+      ],
+      "examples": [
+        "Check the ingredients before you start cooking."
+      ],
+      "topics": [
+        "food",
+        "shopping"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-recipe",
+      "term": "recipe",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Instructions explaining how to prepare a dish.",
+      "meaningEnglish": "وصفة توضح طريقة إعداد طبق.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "recipe",
+        "recipes"
+      ],
+      "examples": [
+        "This recipe is easy to follow."
+      ],
+      "topics": [
+        "food",
+        "learning"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-spicy",
+      "term": "spicy",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Having a strong hot flavor from spices or chili.",
+      "meaningEnglish": "ذو مذاق حار بسبب التوابل أو الفلفل.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "adjective",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "spicy",
+        "mild"
+      ],
+      "examples": [
+        "Could you make the dish less spicy?"
+      ],
+      "topics": [
+        "food",
+        "restaurants"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-menu",
+      "term": "menu",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A list of food and drinks available at a restaurant.",
+      "meaningEnglish": "قائمة الطعام والشراب المتاحة في المطعم.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "menu",
+        "menus"
+      ],
+      "examples": [
+        "Could we see the menu, please?"
+      ],
+      "topics": [
+        "restaurants",
+        "food"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-receipt",
+      "term": "receipt",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A document showing that a purchase or payment was made.",
+      "meaningEnglish": "مستند يثبت إتمام عملية شراء أو دفع.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "receipt",
+        "receipts"
+      ],
+      "examples": [
+        "Keep the receipt in case you need to return the item."
+      ],
+      "topics": [
+        "shopping",
+        "customer-service"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-refund",
+      "term": "refund",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Money returned to a customer after an accepted return or cancellation.",
+      "meaningEnglish": "إعادة المال إلى العميل بعد قبول الإرجاع أو الإلغاء.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun/verb",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "refund",
+        "refunds",
+        "to refund"
+      ],
+      "examples": [
+        "How long does a refund usually take?"
+      ],
+      "topics": [
+        "shopping",
+        "customer-service"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-exchange",
+      "term": "exchange",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "Replacing a purchased item with another item or size.",
+      "meaningEnglish": "استبدال منتج تم شراؤه بمنتج آخر أو بمقاس مختلف.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun/verb",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "exchange",
+        "exchange an item"
+      ],
+      "examples": [
+        "Can I exchange this for a larger size?"
+      ],
+      "topics": [
+        "shopping",
+        "customer-service"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-size",
+      "term": "size",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A measurement describing how large or small an item is.",
+      "meaningEnglish": "مقاس يصف حجم المنتج.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "size",
+        "sizes"
+      ],
+      "examples": [
+        "Do you have this shirt in a larger size?"
+      ],
+      "topics": [
+        "shopping",
+        "preferences"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-appointment",
+      "term": "appointment",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A scheduled time to meet someone or receive a service.",
+      "meaningEnglish": "وقت محدد للقاء شخص أو الحصول على خدمة.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "appointment",
+        "appointments"
+      ],
+      "examples": [
+        "I have an appointment on Thursday afternoon."
+      ],
+      "topics": [
+        "appointments",
+        "time"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-reschedule",
+      "term": "reschedule",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "To change an appointment or plan to a different time.",
+      "meaningEnglish": "تغيير الموعد أو الخطة إلى وقت آخر.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "verb",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "reschedule",
+        "rescheduled",
+        "rescheduling"
+      ],
+      "examples": [
+        "Could we reschedule the meeting for Friday?"
+      ],
+      "topics": [
+        "appointments",
+        "communication"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-clarify",
+      "term": "clarify",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "To make an idea or statement easier to understand.",
+      "meaningEnglish": "جعل فكرة أو عبارة أكثر وضوحًا.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "verb",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "clarify",
+        "clarification"
+      ],
+      "examples": [
+        "Could you clarify the last point, please?"
+      ],
+      "topics": [
+        "communication",
+        "customer-service"
+      ],
+      "isDialectMarker": false
+    },
+    {
+      "id": "en-take-break",
+      "term": "take a break",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "To stop an activity for a short period of rest.",
+      "meaningEnglish": "التوقف عن نشاط لفترة قصيرة من الراحة.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "verb phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "take a break",
+        "have a short break"
+      ],
+      "examples": [
+        "I need to take a short break before the next task."
+      ],
+      "topics": [
+        "wellbeing",
+        "work-study"
+      ],
+      "isDialectMarker": false
     }
   ],
   "topics": [
@@ -8000,6 +9286,209 @@
       ],
       "promptsEnglish": [
         "What should be checked before marking a task as complete?"
+      ]
+    },
+    {
+      "id": "learning",
+      "nameArabic": "التعلم واكتساب المهارات",
+      "nameEnglish": "Learning and skill development",
+      "descriptionArabic": "التعلم المستمر وشرح الأفكار وطلب الأمثلة وتذكر المعلومات.",
+      "descriptionEnglish": "Continuous learning, explaining ideas, requesting examples, and remembering information.",
+      "keywords": [
+        "تعلم",
+        "مهارة",
+        "مثال",
+        "شرح",
+        "learning",
+        "skill",
+        "example"
+      ],
+      "promptsArabicFusha": [
+        "ما الطريقة التي تساعدك على فهم موضوع جديد؟"
+      ],
+      "promptsEgyptian": [
+        "إيه اللي بيساعدك تفهم موضوع جديد بسرعة؟"
+      ],
+      "promptsEnglish": [
+        "What helps you understand a new subject?"
+      ]
+    },
+    {
+      "id": "time",
+      "nameArabic": "الوقت وتنظيم المواعيد",
+      "nameEnglish": "Time and scheduling",
+      "descriptionArabic": "التعبير عن الوقت والفترات الزمنية وترتيب الأولويات والمواعيد.",
+      "descriptionEnglish": "Talking about time, durations, priorities, and schedules.",
+      "keywords": [
+        "وقت",
+        "موعد",
+        "مدة",
+        "جدول",
+        "time",
+        "duration",
+        "schedule"
+      ],
+      "promptsArabicFusha": [
+        "كيف تنظم وقتك عندما تتعدد المهام؟"
+      ],
+      "promptsEgyptian": [
+        "بتنظم وقتك إزاي لما يكون عندك كذا حاجة تعملها؟"
+      ],
+      "promptsEnglish": [
+        "How do you organize your time when you have several tasks?"
+      ]
+    },
+    {
+      "id": "conversation",
+      "nameArabic": "الحوار وتبادل الأدوار",
+      "nameEnglish": "Conversation and turn-taking",
+      "descriptionArabic": "بدء الحوار ومتابعته وطرح الأسئلة والاستماع وإنهاء الحديث.",
+      "descriptionEnglish": "Starting and maintaining conversations, asking questions, listening, and closing.",
+      "keywords": [
+        "حوار",
+        "محادثة",
+        "دور",
+        "استماع",
+        "conversation",
+        "turn-taking",
+        "listening"
+      ],
+      "promptsArabicFusha": [
+        "ما الذي يجعل الحوار واضحًا ومريحًا للطرفين؟"
+      ],
+      "promptsEgyptian": [
+        "إيه اللي بيخلي الكلام بين اتنين سهل ومريح؟"
+      ],
+      "promptsEnglish": [
+        "What makes a conversation clear and comfortable for both people?"
+      ]
+    },
+    {
+      "id": "friendship",
+      "nameArabic": "الصداقة والعلاقات الاجتماعية",
+      "nameEnglish": "Friendship and social relationships",
+      "descriptionArabic": "التعارف والصداقة والدعوات والتواصل الاجتماعي اليومي.",
+      "descriptionEnglish": "Friendship, invitations, introductions, and everyday social communication.",
+      "keywords": [
+        "صداقة",
+        "صديق",
+        "دعوة",
+        "friendship",
+        "friend",
+        "invitation"
+      ],
+      "promptsArabicFusha": [
+        "ما الصفة التي تقدرها في الصديق؟"
+      ],
+      "promptsEgyptian": [
+        "إيه أكتر صفة بتقدرها في صاحبك؟"
+      ],
+      "promptsEnglish": [
+        "What quality do you value most in a friend?"
+      ]
+    },
+    {
+      "id": "restaurants",
+      "nameArabic": "المطاعم والطلبات",
+      "nameEnglish": "Restaurants and ordering",
+      "descriptionArabic": "اختيار الطعام والطلب وتعديل المكونات وطلب الحساب بطريقة مهذبة.",
+      "descriptionEnglish": "Choosing food, ordering, changing ingredients, and asking for the bill politely.",
+      "keywords": [
+        "مطعم",
+        "قائمة الطعام",
+        "طلب",
+        "حساب",
+        "restaurant",
+        "menu",
+        "order",
+        "bill"
+      ],
+      "promptsArabicFusha": [
+        "ما المعلومات التي تتحقق منها قبل اختيار طبق من قائمة الطعام؟"
+      ],
+      "promptsEgyptian": [
+        "لما بتطلب من مطعم، إيه أهم حاجة بتسأل عنها؟"
+      ],
+      "promptsEnglish": [
+        "What do you usually ask before choosing a dish from a menu?"
+      ]
+    },
+    {
+      "id": "customer-service",
+      "nameArabic": "خدمة العملاء والشراء",
+      "nameEnglish": "Customer service and shopping support",
+      "descriptionArabic": "السؤال عن المقاسات والفواتير والاستبدال والاسترجاع وحل مشكلات الطلبات.",
+      "descriptionEnglish": "Asking about sizes, receipts, exchanges, refunds, and resolving order problems.",
+      "keywords": [
+        "خدمة العملاء",
+        "استبدال",
+        "استرجاع",
+        "فاتورة",
+        "customer service",
+        "exchange",
+        "refund",
+        "receipt"
+      ],
+      "promptsArabicFusha": [
+        "كيف تشرح مشكلة في منتج وتطلب حلًا واضحًا؟"
+      ],
+      "promptsEgyptian": [
+        "لو المنتج طلع فيه مشكلة، هتشرحها لخدمة العملاء إزاي؟"
+      ],
+      "promptsEnglish": [
+        "How would you explain a product problem and ask customer service to resolve it?"
+      ]
+    },
+    {
+      "id": "appointments",
+      "nameArabic": "المواعيد والحجوزات",
+      "nameEnglish": "Appointments and bookings",
+      "descriptionArabic": "حجز المواعيد وتأكيدها وتغييرها والاعتذار عن التأخير.",
+      "descriptionEnglish": "Booking, confirming, changing appointments, and apologizing for delays.",
+      "keywords": [
+        "موعد",
+        "حجز",
+        "تأكيد",
+        "تأجيل",
+        "appointment",
+        "booking",
+        "confirm",
+        "reschedule"
+      ],
+      "promptsArabicFusha": [
+        "ما التفاصيل التي يجب تأكيدها قبل اعتماد الموعد؟"
+      ],
+      "promptsEgyptian": [
+        "قبل ما تثبت ميعاد، إيه التفاصيل اللي لازم تتأكد منها؟"
+      ],
+      "promptsEnglish": [
+        "What details should you confirm before finalizing an appointment?"
+      ]
+    },
+    {
+      "id": "emotions",
+      "nameArabic": "المشاعر والحالة اليومية",
+      "nameEnglish": "Emotions and everyday feelings",
+      "descriptionArabic": "وصف المشاعر اليومية والراحة والتوتر والحماس وطلب الدعم بلغة واضحة.",
+      "descriptionEnglish": "Describing everyday feelings, relief, stress, enthusiasm, and asking for support clearly.",
+      "keywords": [
+        "مشاعر",
+        "مرتاح",
+        "متوتر",
+        "سعيد",
+        "emotions",
+        "relieved",
+        "anxious",
+        "happy"
+      ],
+      "promptsArabicFusha": [
+        "كيف تصف شعورك عندما تنتهي مهمة كانت تسبب لك القلق؟"
+      ],
+      "promptsEgyptian": [
+        "بتحس بإيه لما تخلص حاجة كانت مقلقاك؟"
+      ],
+      "promptsEnglish": [
+        "How do you describe your feelings after finishing something that worried you?"
       ]
     }
   ],
@@ -9459,6 +10948,185 @@
         "طلب مهذب",
         "approval"
       ]
+    },
+    {
+      "id": "msa-cause-result-linkers",
+      "language": "ar",
+      "dialect": "msa",
+      "category": "discourse",
+      "titleArabic": "روابط السبب والنتيجة",
+      "titleEnglish": "Cause-and-result linkers",
+      "explanationArabic": "تربط أدوات مثل لأنّ ولذلك بين السبب والنتيجة. يُذكر السبب بعد لأنّ، وتُستخدم لذلك لتمهيد النتيجة.",
+      "explanationEnglish": "Linkers such as because and therefore connect a reason with its result.",
+      "pattern": "النتيجة + لأنّ + السبب / السبب. ولذلك + النتيجة.",
+      "examples": [
+        "تأخرت لأن الطريق كان مزدحمًا.",
+        "كان الموعد غير مناسب، ولذلك طلبت تغييره."
+      ],
+      "commonErrors": [
+        "استخدام رابطين متعارضين في الجملة نفسها دون حاجة."
+      ],
+      "keywords": [
+        "لأن",
+        "لذلك",
+        "السبب",
+        "النتيجة",
+        "because",
+        "therefore"
+      ]
+    },
+    {
+      "id": "msa-frequency-adverbs",
+      "language": "ar",
+      "dialect": "msa",
+      "category": "syntax",
+      "titleArabic": "ظروف التكرار",
+      "titleEnglish": "Adverbs of frequency",
+      "explanationArabic": "توضح كلمات مثل دائمًا وغالبًا وأحيانًا عدد مرات حدوث الفعل. يتغير موضعها حسب بنية الجملة.",
+      "explanationEnglish": "Words such as always, often, and sometimes describe how frequently an action occurs.",
+      "pattern": "فاعل + ظرف التكرار + فعل، أو فعل + ظرف في مواضع مناسبة.",
+      "examples": [
+        "أراجع مواعيدي بانتظام.",
+        "أحيانًا أتناول الإفطار خارج المنزل."
+      ],
+      "commonErrors": [
+        "وضع الظرف في موضع يربك ترتيب الجملة."
+      ],
+      "keywords": [
+        "دائمًا",
+        "غالبًا",
+        "أحيانًا",
+        "بانتظام",
+        "frequency"
+      ]
+    },
+    {
+      "id": "eg-possession-bita3",
+      "language": "ar",
+      "dialect": "egyptian",
+      "category": "colloquial-grammar",
+      "titleArabic": "التعبير عن الملكية بـ بتاع",
+      "titleEnglish": "Egyptian possession with bita3",
+      "explanationArabic": "تستخدم المصرية بتاع/بتاعة/بتوع بعد الاسم لبيان الملكية أو الصلة، مع مراعاة المطابقة الشائعة في الكلام.",
+      "explanationEnglish": "Egyptian Arabic uses bita3, beta3et, and beta3 to express possession or association.",
+      "pattern": "الاسم + بتاع / بتاعة / بتوع + المالك أو المجموعة.",
+      "examples": [
+        "ده الكتاب بتاعي.",
+        "دي شنطة أختي.",
+        "دي المفاتيح بتوع العربية."
+      ],
+      "commonErrors": [
+        "اختيار صيغة لا تناسب الاسم في الكلام الدارج."
+      ],
+      "keywords": [
+        "بتاع",
+        "بتاعة",
+        "بتوعي",
+        "ملكية",
+        "possession"
+      ]
+    },
+    {
+      "id": "eg-future-negation",
+      "language": "ar",
+      "dialect": "egyptian",
+      "category": "colloquial-grammar",
+      "titleArabic": "نفي المستقبل في المصرية",
+      "titleEnglish": "Egyptian future negation",
+      "explanationArabic": "يمكن نفي المستقبل بصيغ مثل مش هروح أو مش هقدر، وتسبق مش أداة المستقبل ه أو الفعل المساعد بحسب التركيب.",
+      "explanationEnglish": "Egyptian future meaning can be negated with forms such as mesh harooH or mesh ha2dar.",
+      "pattern": "مش + هَـ + الفعل / مش + هقدر + المصدر.",
+      "examples": [
+        "مش هقدر أحضر النهارده.",
+        "مش هنسى أأكد الحجز."
+      ],
+      "commonErrors": [
+        "إضافة ش بعد كل تركيب مستقبل؛ صيغة النفي المستقبلية الشائعة هنا تستخدم مش قبل ه."
+      ],
+      "keywords": [
+        "مش ه",
+        "مش هقدر",
+        "مستقبل",
+        "نفي",
+        "future negation"
+      ]
+    },
+    {
+      "id": "en-present-perfect-experience",
+      "language": "en",
+      "dialect": "general",
+      "category": "tense",
+      "titleArabic": "المضارع التام للتجربة",
+      "titleEnglish": "Present perfect for experience",
+      "explanationArabic": "يُستخدم المضارع التام للحديث عن تجربة سابقة دون تحديد وقت ماضٍ منتهٍ، ويتكون من have/has مع التصريف الثالث.",
+      "explanationEnglish": "The present perfect describes experience without specifying a finished past time; it uses have/has plus the past participle.",
+      "pattern": "Subject + have/has + past participle.",
+      "examples": [
+        "I have tried this recipe before.",
+        "She has never booked an appointment online."
+      ],
+      "commonErrors": [
+        "استخدامه مع وقت ماضٍ منتهٍ محدد مثل yesterday في الاستخدام القياسي."
+      ],
+      "keywords": [
+        "have",
+        "has",
+        "past participle",
+        "experience",
+        "ever",
+        "never"
+      ]
+    },
+    {
+      "id": "en-some-any-quantifiers",
+      "language": "en",
+      "dialect": "general",
+      "category": "grammar",
+      "titleArabic": "استخدام some وany",
+      "titleEnglish": "Some and any",
+      "explanationArabic": "تُستخدم some غالبًا في الجمل المثبتة والعروض والطلبات، بينما تظهر any كثيرًا في الأسئلة والنفي، مع وجود استثناءات سياقية.",
+      "explanationEnglish": "Some is common in affirmative statements and offers; any is common in questions and negatives, with context-dependent exceptions.",
+      "pattern": "some + plural/uncountable noun; any + plural/uncountable noun.",
+      "examples": [
+        "We need some ingredients.",
+        "Do you have any smaller sizes?",
+        "I don't have any receipts."
+      ],
+      "commonErrors": [
+        "اعتبار القاعدة مطلقة؛ بعض الأسئلة تستخدم some عند تقديم عرض أو طلب."
+      ],
+      "keywords": [
+        "some",
+        "any",
+        "countable",
+        "uncountable",
+        "quantifiers"
+      ]
+    },
+    {
+      "id": "en-past-continuous",
+      "language": "en",
+      "dialect": "general",
+      "category": "tense",
+      "titleArabic": "الماضي المستمر",
+      "titleEnglish": "Past continuous",
+      "explanationArabic": "يصف فعلًا كان مستمرًا في وقت محدد في الماضي أو كان جاريًا عند وقوع فعل آخر. يتكون من was/were مع الفعل المنتهي بـ ing.",
+      "explanationEnglish": "The past continuous describes an action in progress at a past time or interrupted by another event.",
+      "pattern": "Subject + was/were + verb-ing.",
+      "examples": [
+        "I was waiting when the shop called.",
+        "They were having dinner at eight."
+      ],
+      "commonErrors": [
+        "استخدام was مع جمع الفاعل في الجملة القياسية."
+      ],
+      "keywords": [
+        "was",
+        "were",
+        "verb-ing",
+        "while",
+        "when"
+      ]
     }
   ],
   "dialoguePatterns": [
@@ -10711,6 +12379,269 @@
         "Likewise. Talk to you soon."
       ],
       "notesArabic": ""
+    },
+    {
+      "id": "restaurant-order-msa",
+      "intent": "Request",
+      "language": "ar",
+      "dialect": "msa",
+      "situationArabic": "طلب الطعام وتحديد تفضيلات المكونات.",
+      "situationEnglish": "Ordering food and specifying ingredient preferences.",
+      "triggers": [
+        "أرغب في طلب",
+        "من فضلك",
+        "قائمة الطعام"
+      ],
+      "utterances": [
+        "أرغب في طلب هذا الطبق، ولكن دون فلفل حار.",
+        "هل يمكن إضافة السلطة إلى الطلب؟"
+      ],
+      "replies": [
+        "بالتأكيد، سأضيف ملاحظتك إلى الطلب.",
+        "سأتحقق من إمكانية تعديل الطبق."
+      ],
+      "notesArabic": "قالب تدريبي للحوار؛ لا ينفذ أي طلب أو عملية دفع."
+    },
+    {
+      "id": "restaurant-order-eg",
+      "intent": "Request",
+      "language": "ar",
+      "dialect": "egyptian",
+      "situationArabic": "طلب وجبة وتعديل مكوناتها باللهجة المصرية.",
+      "situationEnglish": "Ordering a meal and changing ingredients in Egyptian Arabic.",
+      "triggers": [
+        "عايز أطلب",
+        "من غير شطة",
+        "الحساب لو سمحت"
+      ],
+      "utterances": [
+        "عايز أطلب الطبق ده من غير شطة.",
+        "ممكن تزودوا سلطة مع الطلب؟"
+      ],
+      "replies": [
+        "حاضر، هنسجل التعديل.",
+        "تمام، هراجع مع المطبخ الأول."
+      ],
+      "notesArabic": "قالب تدريبي؛ لا يتصل بمطعم ولا يؤكد وجود طلب حقيقي."
+    },
+    {
+      "id": "restaurant-order-en",
+      "intent": "Request",
+      "language": "en",
+      "dialect": "general",
+      "situationArabic": "طلب الطعام وتوضيح التعديلات بالإنجليزية.",
+      "situationEnglish": "Ordering food and describing changes in English.",
+      "triggers": [
+        "I'd like to order",
+        "without chili",
+        "the bill, please"
+      ],
+      "utterances": [
+        "I'd like to order this dish without chili.",
+        "Could I have a side salad, please?"
+      ],
+      "replies": [
+        "Of course. I'll note that request.",
+        "Let me check whether that change is possible."
+      ],
+      "notesArabic": "Practice dialogue only; it does not place an order or process payment."
+    },
+    {
+      "id": "customer-return-msa",
+      "intent": "Request",
+      "language": "ar",
+      "dialect": "msa",
+      "situationArabic": "طلب استبدال منتج أو استرداد المبلغ.",
+      "situationEnglish": "Requesting an item exchange or a refund.",
+      "triggers": [
+        "أرغب في الاستبدال",
+        "استرداد المبلغ",
+        "إيصال الشراء"
+      ],
+      "utterances": [
+        "أرغب في استبدال المنتج بمقاس أكبر.",
+        "ما شروط استرداد المبلغ؟"
+      ],
+      "replies": [
+        "يرجى إحضار المنتج وإيصال الشراء لمراجعة السياسة.",
+        "سأوضح لك خطوات طلب الاسترداد."
+      ],
+      "notesArabic": "قالب لغوي للتدريب، وليس وعدًا بسياسة متجر محدد."
+    },
+    {
+      "id": "customer-return-eg",
+      "intent": "Request",
+      "language": "ar",
+      "dialect": "egyptian",
+      "situationArabic": "السؤال عن إرجاع أو استبدال منتج.",
+      "situationEnglish": "Asking about returning or exchanging an item in Egyptian Arabic.",
+      "triggers": [
+        "ممكن أرجعه",
+        "ممكن أبدله",
+        "معاك إيصال"
+      ],
+      "utterances": [
+        "ممكن أبدل المنتج بمقاس أكبر؟",
+        "إيه المطلوب عشان أرجع الحاجة؟"
+      ],
+      "replies": [
+        "هنراجع الإيصال وحالة المنتج الأول.",
+        "هشرحلك خطوات الاستبدال."
+      ],
+      "notesArabic": "تدريب لغوي، ولا يقرر أهلية الإرجاع أو ينفذ استردادًا."
+    },
+    {
+      "id": "customer-return-en",
+      "intent": "Request",
+      "language": "en",
+      "dialect": "general",
+      "situationArabic": "السؤال عن شروط إرجاع أو استبدال منتج.",
+      "situationEnglish": "Asking about the terms for returning or exchanging a product.",
+      "triggers": [
+        "return this item",
+        "exchange it",
+        "refund policy"
+      ],
+      "utterances": [
+        "Could I exchange this item for a larger size?",
+        "What is your refund policy?"
+      ],
+      "replies": [
+        "I can explain the store's stated return policy.",
+        "Please keep the receipt for reference."
+      ],
+      "notesArabic": "Practice dialogue only; policy details must be checked with the actual seller."
+    },
+    {
+      "id": "appointment-confirm-msa",
+      "intent": "Confirmation",
+      "language": "ar",
+      "dialect": "msa",
+      "situationArabic": "تأكيد تفاصيل موعد أو حجز.",
+      "situationEnglish": "Confirming appointment or booking details.",
+      "triggers": [
+        "أؤكد الموعد",
+        "هل الموعد",
+        "التاريخ والوقت"
+      ],
+      "utterances": [
+        "أود تأكيد الموعد يوم الخميس الساعة الرابعة.",
+        "هل هذا هو العنوان الصحيح؟"
+      ],
+      "replies": [
+        "نعم، الموعد مسجل يوم الخميس الساعة الرابعة.",
+        "سأعيد ذكر التفاصيل للتأكد منها."
+      ],
+      "notesArabic": "لا يسجل هذا القالب موعدًا فعليًا."
+    },
+    {
+      "id": "appointment-confirm-eg",
+      "intent": "Confirmation",
+      "language": "ar",
+      "dialect": "egyptian",
+      "situationArabic": "تأكيد ميعاد وتفاصيل الحجز.",
+      "situationEnglish": "Confirming an appointment and booking details in Egyptian Arabic.",
+      "triggers": [
+        "أأكد الميعاد",
+        "الخميس الساعة",
+        "العنوان"
+      ],
+      "utterances": [
+        "عايز أأكد الميعاد يوم الخميس الساعة أربعة.",
+        "هو العنوان ده صحيح؟"
+      ],
+      "replies": [
+        "أيوه، الميعاد الخميس الساعة أربعة.",
+        "هقولك التفاصيل تاني عشان نتأكد."
+      ],
+      "notesArabic": "قالب تدريبي؛ لا يحجز أو يعدل موعدًا حقيقيًا."
+    },
+    {
+      "id": "appointment-confirm-en",
+      "intent": "Confirmation",
+      "language": "en",
+      "dialect": "general",
+      "situationArabic": "تأكيد موعد وتاريخه ومكانه بالإنجليزية.",
+      "situationEnglish": "Confirming an appointment's date, time, and location in English.",
+      "triggers": [
+        "confirm the appointment",
+        "date and time",
+        "correct address"
+      ],
+      "utterances": [
+        "I'd like to confirm my appointment for Thursday at four.",
+        "Could you confirm the address?"
+      ],
+      "replies": [
+        "Yes, it is booked for Thursday at four.",
+        "Let me repeat the details to make sure they are correct."
+      ],
+      "notesArabic": "Practice dialogue only; it does not create a real appointment."
+    },
+    {
+      "id": "emotion-checkin-msa",
+      "intent": "Question",
+      "language": "ar",
+      "dialect": "msa",
+      "situationArabic": "السؤال بلطف عن شعور شخص أو حاجته إلى دعم.",
+      "situationEnglish": "Gently asking how someone feels or whether they need support.",
+      "triggers": [
+        "كيف تشعر",
+        "هل تحتاج إلى",
+        "هل ترغب في التحدث"
+      ],
+      "utterances": [
+        "كيف تشعر بعد يوم العمل الطويل؟",
+        "هل تحتاج إلى استراحة أو مساعدة؟"
+      ],
+      "replies": [
+        "أحتاج إلى استراحة قصيرة، شكرًا.",
+        "أشعر بتحسن الآن."
+      ],
+      "notesArabic": "تدريب على لغة المشاعر والدعم، وليس تقييمًا نفسيًا."
+    },
+    {
+      "id": "emotion-checkin-eg",
+      "intent": "Question",
+      "language": "ar",
+      "dialect": "egyptian",
+      "situationArabic": "الاطمئنان على شخص وسؤاله إذا كان محتاج راحة.",
+      "situationEnglish": "Checking in and asking whether someone needs a break in Egyptian Arabic.",
+      "triggers": [
+        "حاسس بإيه",
+        "محتاج ترتاح"
+      ],
+      "utterances": [
+        "عامل إيه بعد اليوم الطويل؟",
+        "محتاج ترتاح شوية أو أساعدك في حاجة؟"
+      ],
+      "replies": [
+        "محتاج أفصل شوية، شكرًا.",
+        "أنا أحسن دلوقتي."
+      ],
+      "notesArabic": "قالب للحوار اليومي، وليس تشخيصًا للحالة."
+    },
+    {
+      "id": "emotion-checkin-en",
+      "intent": "Question",
+      "language": "en",
+      "dialect": "general",
+      "situationArabic": "السؤال عن الحالة والشعور وتقديم الدعم.",
+      "situationEnglish": "Asking about someone's wellbeing and offering support.",
+      "triggers": [
+        "how are you feeling",
+        "need a break",
+        "can I help"
+      ],
+      "utterances": [
+        "How are you feeling after the long day?",
+        "Would a short break or some help be useful?"
+      ],
+      "replies": [
+        "A short break would help, thank you.",
+        "I'm feeling better now."
+      ],
+      "notesArabic": "Conversation practice only, not a mental-health assessment."
     }
   ],
   "verbParadigms": [
@@ -11259,6 +13190,90 @@
       "imperative": "approve",
       "verbalNoun": "approval",
       "notesArabic": "Approval should be scoped to the stated action."
+    },
+    {
+      "id": "msa-order",
+      "lemma": "طلب",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "طلب شيئًا من شخص أو جهة.",
+      "meaningEnglish": "to request or order something",
+      "past": "طلب / طلبت / طلبوا",
+      "present": "أطلب / تطلب / يطلب / نطلب",
+      "future": "سأطلب / سنطلب",
+      "imperative": "اطلب / اطلبي / اطلبوا",
+      "verbalNoun": "طلب",
+      "notesArabic": "يتغير المعنى بين الطلب العام وطلب الطعام بحسب السياق."
+    },
+    {
+      "id": "msa-exchange",
+      "lemma": "استبدل",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "غيّر شيئًا ببديل آخر.",
+      "meaningEnglish": "to exchange or replace",
+      "past": "استبدل / استبدلت / استبدلوا",
+      "present": "أستبدل / تستبدل / يستبدل",
+      "future": "سأستبدل / سنستبدل",
+      "imperative": "استبدل / استبدلي / استبدلوا",
+      "verbalNoun": "استبدال",
+      "notesArabic": "يستخدم في سياق المنتجات أو الأشياء أو الخيارات."
+    },
+    {
+      "id": "eg-book",
+      "lemma": "يحجز",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "يثبت ميعادًا أو مكانًا مسبقًا.",
+      "meaningEnglish": "to book or reserve",
+      "past": "حجزت / حجز / حجزوا",
+      "present": "أحجز / تحجز / يحجز / نحجز",
+      "future": "هحجز / هنحجز",
+      "imperative": "احجز / احجزي / احجزوا",
+      "verbalNoun": "حجز",
+      "notesArabic": "صيغ مصرية شائعة وقد تختلف باختلاف المتكلم."
+    },
+    {
+      "id": "eg-order",
+      "lemma": "يطلب",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "يطلب شيئًا أو يطلب طعامًا من مطعم.",
+      "meaningEnglish": "to request or order",
+      "past": "طلبت / طلب / طلبوا",
+      "present": "أطلب / تطلب / يطلب / نطلب",
+      "future": "هطلب / هنطلب",
+      "imperative": "اطلب / اطلبي / اطلبوا",
+      "verbalNoun": "طلب",
+      "notesArabic": "النطق واستخدام الفعل يتغيران حسب السياق."
+    },
+    {
+      "id": "en-book",
+      "lemma": "book",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "يحجز موعدًا أو مكانًا مسبقًا.",
+      "meaningEnglish": "to arrange a reservation or appointment in advance",
+      "past": "booked",
+      "present": "book / books",
+      "future": "will book",
+      "imperative": "book",
+      "verbalNoun": "booking",
+      "notesArabic": "Common verb in travel, service, and appointment contexts."
+    },
+    {
+      "id": "en-exchange",
+      "lemma": "exchange",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "يستبدل منتجًا أو شيئًا بآخر.",
+      "meaningEnglish": "to replace one item with another",
+      "past": "exchanged",
+      "present": "exchange / exchanges",
+      "future": "will exchange",
+      "imperative": "exchange",
+      "verbalNoun": "exchange",
+      "notesArabic": "Often used in shopping and customer-service conversations."
     }
   ]
 }
