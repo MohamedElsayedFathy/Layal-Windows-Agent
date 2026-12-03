@@ -112,7 +112,7 @@ public sealed class NativeAgentOrchestrator
                 cancellationToken.ThrowIfCancellationRequested();
                 Log("The request is not a known native phrase. Asking the configured loopback-only local model for command text; no tool calls or raw tool arguments are accepted.");
                 var proposedTexts = await proposeLocalPlan(goal.Trim(), cancellationToken).ConfigureAwait(false);
-                commands = ValidateProposedCommands(proposedTexts);
+                commands = ValidateProposedCommands(proposedTexts, goal);
                 plan = BuildCompleteVerifiedPlan(commands);
                 if (plan.Count == 0)
                     throw new InvalidOperationException(
@@ -255,7 +255,7 @@ public sealed class NativeAgentOrchestrator
         }
     }
 
-    private List<NativeCommand> ValidateProposedCommands(IReadOnlyList<string>? proposedTexts)
+    private List<NativeCommand> ValidateProposedCommands(IReadOnlyList<string>? proposedTexts, string originalGoal)
     {
         if (proposedTexts is null ||
             proposedTexts.Count is < 1 or > NativePlanProposalParser.MaximumCommands)
@@ -277,6 +277,8 @@ public sealed class NativeAgentOrchestrator
                 plan.Count == 0)
                 throw new InvalidOperationException(
                     "The local planner proposed an unsupported, high-impact, or ambiguous command. The complete plan was rejected before execution.");
+
+            EnsureProposedArgumentsAreGrounded(command, originalGoal);
             commands.Add(command);
         }
 
@@ -284,6 +286,35 @@ public sealed class NativeAgentOrchestrator
             throw new InvalidOperationException($"The local planner exceeded the {MaximumPlanSteps}-step native execution limit.");
 
         return commands;
+    }
+
+    private static void EnsureProposedArgumentsAreGrounded(
+        NativeCommand command,
+        string originalGoal)
+    {
+        // A model may translate phrasing, but it must not invent an operand that can
+        // change the target or payload of an operation.
+        var requiredValues = command.Intent switch
+        {
+            NativeIntent.ListWorkspaceFiles => new[] { command.Directory },
+            NativeIntent.ReadTextFile => new[] { command.Path },
+            NativeIntent.CreateTextFile => new[] { command.Path, command.Content },
+            NativeIntent.SearchWeb => new[] { command.Query },
+            NativeIntent.OpenUrl or NativeIntent.NavigateBrowser => new[] { command.Url },
+            NativeIntent.InspectWindowControls => new[] { command.WindowTitle },
+            NativeIntent.SaveMemory => new[] { command.Title, command.Content },
+            _ => Array.Empty<string?>()
+        };
+
+        foreach (var value in requiredValues)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                continue;
+
+            if (!originalGoal.Contains(value, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException(
+                    "The local planner introduced an argument that was not explicitly present in the user's request. The complete plan was rejected before execution; ask the user for the missing value instead of guessing.");
+        }
     }
 
     private static bool IsAllowedInModelProposedPlan(NativeIntent intent) => intent is
