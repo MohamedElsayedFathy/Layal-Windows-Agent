@@ -176,6 +176,9 @@ public sealed class SelfEvaluationReviewWindow : Window
 
     private Border BuildProposalCard(SelfEvaluationProposal proposal)
     {
+        if (!proposal.RequiresHumanApproval)
+            throw new InvalidOperationException("Self-evaluation proposals must require human approval.");
+
         var priority = proposal.Priority == "High"
             ? (_isArabic ? "أولوية مرتفعة" : "High priority")
             : (_isArabic ? "تحتاج مراجعة" : "Review");
@@ -204,7 +207,7 @@ public sealed class SelfEvaluationReviewWindow : Window
             Foreground = ResourceBrush("Layal.Text", Brushes.Black),
             Margin = new Thickness(2)
         };
-        AutomationProperties.SetName(content, isArabic
+        AutomationProperties.SetName(content, _isArabic
             ? $"مقترح تحسين: {proposal.Intent}"
             : $"Improvement proposal: {proposal.Intent}");
         card.Child = content;
