@@ -42,9 +42,18 @@ def validate_workflow(path: str, content: str) -> list[str]:
             errors.append(f"{name}: workflow-level contents: read permission is required.")
     for match in re.finditer(r"(?m)^\s*([a-z-]+):\s*(write|write-all)\s*$", content):
         permission, _ = match.groups()
-        if not (name == "codeql.yml" and permission == "security-events"):
+        allowed_status_context_workflows = {
+            "windows-build.yml",
+            "security-supply-chain.yml",
+        }
+        permitted = (
+            name == "codeql.yml" and permission == "security-events"
+        ) or (
+            permission == "statuses" and name in allowed_status_context_workflows
+        )
+        if not permitted:
             errors.append(
-                f"{name}: unexpected write permission '{permission}'; keep CI tokens read-only."
+                f"{name}: unexpected write permission '{permission}'; only the approved CI workflows may publish required commit statuses."
             )
 
     if not re.search(r"(?m)^concurrency:\s*$", content):
@@ -89,12 +98,25 @@ def validate_workflow(path: str, content: str) -> list[str]:
     secret_names = set(re.findall(r"\$\{\{\s*secrets\.([A-Z0-9_]+)\s*\}\}", content))
     if name == "security-supply-chain.yml":
         if secret_names != {"GITHUB_TOKEN"}:
-            errors.append(f"{name}: only the read-only GITHUB_TOKEN may be referenced.")
+            errors.append(f"{name}: only GITHUB_TOKEN may be referenced; no signing or third-party secrets are allowed.")
         if 'GITLEAKS_ENABLE_COMMENTS: "false"' not in content:
             errors.append(f"{name}: Gitleaks PR comments must remain disabled.")
         if not re.search(r"(?m)^\s+pull-requests:\s*read\s*$", content):
             errors.append(f"{name}: Gitleaks may only read pull-request metadata.")
+        required_contexts = (
+            "Scan Git commit range for exposed secrets",
+            "Audit NuGet advisories and license inventory",
+        )
+        if not re.search(r"(?m)^  statuses:\s*write\s*$", content):
+            errors.append(f"{name}: status:write is required to publish the protected legacy contexts.")
+        for context in required_contexts:
+            if context not in content:
+                errors.append(f"{name}: missing legacy commit-status publisher for '{context}'.")
     elif name == "windows-build.yml":
+        if not re.search(r"(?m)^  statuses:\s*write\s*$", content):
+            errors.append(f"{name}: statuses:write is required to publish the protected 'build' context.")
+        if not re.search(r"(?m)^\s+context:\s*'build'\s*$", content):
+            errors.append(f"{name}: missing legacy commit-status publisher for 'build'.")
         expected = {
             "LAYAL_SIGNING_CERTIFICATE_BASE64",
             "LAYAL_SIGNING_CERTIFICATE_PASSWORD",
