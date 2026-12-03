@@ -16,6 +16,7 @@ public static class AppRuntime
     public static UserSettings Settings { get; set; } = new();
     public static DpapiSecretStore SecretStore { get; set; } = null!;
     public static SkillPackageService SkillPackageService { get; set; } = null!;
+    public static SkillSandboxService SkillSandboxService { get; set; } = null!;
     public static MemoryService MemoryService { get; set; } = null!;
     public static TaskHistoryService TaskHistoryService { get; set; } = null!;
     /// <summary>Transient callback for a user-clicked reminder linked to a task; never persisted.</summary>
