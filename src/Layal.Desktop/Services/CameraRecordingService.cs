@@ -182,7 +182,7 @@ public sealed class CameraRecordingService : IDisposable
     private static long GetStoredRecordingBytes(string directory)
     {
         long total = 0;
-        foreach (var path in Directory.EnumerateFiles(directory, "layal-camera-*.avi", SearchOption.TopDirectoryOnly))
+        foreach (var path in Directory.EnumerateFiles(directory, "*.avi", SearchOption.TopDirectoryOnly))
         {
             var attributes = File.GetAttributes(path);
             if ((attributes & FileAttributes.ReparsePoint) != 0)
