@@ -387,8 +387,10 @@ public partial class VisionCameraWindow : System.Windows.Window
         }
         catch (Exception ex)
         {
+            if (_cameraRecording.IsRecording)
+                StopCameraRecording();
             if (!_isClosing && ReferenceEquals(source, _capture))
-                CameraStatusText.Text = (_isArabic ? "تعذر قراءة إطار الكاميرا: " : "Could not read a camera frame: ") + SafeCameraError(ex);
+                CameraStatusText.Text = (_isArabic ? "تعذر قراءة/تسجيل إطار الكاميرا: " : "Could not read/record a camera frame: ") + SafeCameraError(ex);
         }
         finally
         {
@@ -930,9 +932,8 @@ public partial class VisionCameraWindow : System.Windows.Window
     private void StartRecordingButton_Click(object sender, RoutedEventArgs e)
     {
         if (_cameraRecording.IsRecording) return;
-        if (!CameraRecordingPolicy.CanStart(
-                _captureReady, _latestJpeg is { Length: > 0 }, userConsented: true,
-                AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting, _isClosing))
+        if (!_captureReady || _latestJpeg is not { Length: > 0 } || _switchingSource || _isClosing ||
+            !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
         {
             CameraStatusText.Text = _isArabic
                 ? "لا يمكن بدء التسجيل قبل تشغيل الكاميرا وظهور إطار، ومع إيقاف درع الخصوصية."
@@ -941,7 +942,17 @@ public partial class VisionCameraWindow : System.Windows.Window
             return;
         }
 
-        var folder = CameraRecordingService.GetRecordingDirectory();
+        string folder;
+        try
+        {
+            folder = CameraRecordingService.GetRecordingDirectory();
+        }
+        catch (Exception ex)
+        {
+            CameraStatusText.Text = (_isArabic ? "تعذر تحديد مجلد التسجيل المحلي: " : "Could not resolve the local recording folder: ") + SafeCameraError(ex);
+            return;
+        }
+
         var consent = LayalDialogService.Show(this,
             _isArabic
                 ? $"سيبدأ تسجيل فيديو صامت من الكاميرا الحالية. لن يتم تسجيل الصوت أو الميكروفون ولن يُرفع الملف إلى أي مكان. يُحفظ الملف محليًا في:\n{folder}\nالحد الأقصى خمس دقائق أو 100 ميجابايت. الملف غير مشفر وقد يحتوي مشاهد خاصة. هل توافق على بدء التسجيل؟"
@@ -986,11 +997,19 @@ public partial class VisionCameraWindow : System.Windows.Window
             return;
         }
 
-        var path = _cameraRecording.Stop();
-        if (!_isClosing)
-            CameraStatusText.Text = _isArabic
-                ? "تم حفظ تسجيل الفيديو محليًا: " + (path ?? string.Empty)
-                : "Local video recording saved: " + (path ?? string.Empty);
+        try
+        {
+            var path = _cameraRecording.Stop();
+            if (!_isClosing)
+                CameraStatusText.Text = _isArabic
+                    ? "تم حفظ تسجيل الفيديو محليًا: " + (path ?? string.Empty)
+                    : "Local video recording saved: " + (path ?? string.Empty);
+        }
+        catch (Exception ex)
+        {
+            if (!_isClosing)
+                CameraStatusText.Text = (_isArabic ? "تعذر إغلاق ملف التسجيل بأمان: " : "Could not finalize the recording file safely: ") + SafeCameraError(ex);
+        }
         UpdateCameraRecordingControls();
     }
 
