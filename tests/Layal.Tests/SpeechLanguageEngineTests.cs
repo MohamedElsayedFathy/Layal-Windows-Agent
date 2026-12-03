@@ -152,12 +152,12 @@ public sealed class SpeechLanguageEngineTests
     public void ReferenceCoverageIncludesLexiconGrammarDialogueAndVerbs()
     {
         var coverage = _engine.Reference.GetCoverage();
-        Assert.AreEqual("2.5.0", coverage.ReferenceVersion)
-        Assert.IsTrue(coverage.LexicalEntries >= 430)
-        Assert.IsTrue(coverage.ConversationTopics >= 50)
-        Assert.IsTrue(coverage.GrammarRules >= 95)
-        Assert.IsTrue(coverage.DialoguePatterns >= 145)
-        Assert.IsTrue(coverage.VerbParadigms >= 60)
+        Assert.AreEqual("2.5.0", coverage.ReferenceVersion);
+        Assert.IsTrue(coverage.LexicalEntries >= 430);
+        Assert.IsTrue(coverage.ConversationTopics >= 50);
+        Assert.IsTrue(coverage.GrammarRules >= 95);
+        Assert.IsTrue(coverage.DialoguePatterns >= 145);
+        Assert.IsTrue(coverage.VerbParadigms >= 60);
     }
 
     [TestMethod]
