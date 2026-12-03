@@ -11,11 +11,11 @@ namespace Layal;
 public static class AppRuntime
 {
     public static string DataRoot { get; set; } = string.Empty;
-    public static DiagnosticsService? DiagnosticsService { get; set; }
     public static SettingsStore SettingsStore { get; set; } = null!;
     public static UserSettings Settings { get; set; } = new();
     public static DpapiSecretStore SecretStore { get; set; } = null!;
     public static SkillPackageService SkillPackageService { get; set; } = null!;
+    public static SkillSandboxService SkillSandboxService { get; set; } = null!;
     public static MemoryService MemoryService { get; set; } = null!;
     public static TaskHistoryService TaskHistoryService { get; set; } = null!;
     /// <summary>Transient callback for a user-clicked reminder linked to a task; never persisted.</summary>
@@ -28,7 +28,6 @@ public static class AppRuntime
     public static ChatSessionService ChatSessionService { get; set; } = null!;
     public static AgentToolExecutor AgentToolExecutor { get; set; } = null!;
     public static ApiConnectionService ApiConnectionService { get; set; } = null!;
-    public static McpConnectionService McpConnectionService { get; set; } = null!;
     public static BrowserAutomationService BrowserAutomationService { get; set; } = null!;
     public static NativeLearningService NativeLearningService { get; set; } = null!;
     public static NativeLanguageParser NativeLanguageParser { get; set; } = null!;
