@@ -272,9 +272,11 @@ public sealed class NativeAgentOrchestrator
 
             var command = _parser.Parse(text);
             var plan = CreatePlan(command);
-            if (command.Intent == NativeIntent.Unknown || plan.Count == 0)
+            if (command.Intent == NativeIntent.Unknown ||
+                !IsAllowedInModelProposedPlan(command.Intent) ||
+                plan.Count == 0)
                 throw new InvalidOperationException(
-                    "The local planner proposed an unsupported or ambiguous command. The complete plan was rejected before execution.");
+                    "The local planner proposed an unsupported, high-impact, or ambiguous command. The complete plan was rejected before execution.");
             commands.Add(command);
         }
 
@@ -283,6 +285,21 @@ public sealed class NativeAgentOrchestrator
 
         return commands;
     }
+
+    private static bool IsAllowedInModelProposedPlan(NativeIntent intent) => intent is
+        NativeIntent.CurrentTime or
+        NativeIntent.SystemInfo or
+        NativeIntent.WorkspaceInfo or
+        NativeIntent.ListWorkspaceFiles or
+        NativeIntent.ReadTextFile or
+        NativeIntent.CreateTextFile or
+        NativeIntent.SearchWeb or
+        NativeIntent.OpenUrl or
+        NativeIntent.NavigateBrowser or
+        NativeIntent.ReadBrowserPage or
+        NativeIntent.ListOpenWindows or
+        NativeIntent.InspectWindowControls or
+        NativeIntent.SaveMemory;
 
     private static List<NativePlanStep> BuildCompleteVerifiedPlan(IReadOnlyList<NativeCommand> commands)
     {
