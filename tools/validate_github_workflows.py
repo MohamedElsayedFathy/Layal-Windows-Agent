@@ -115,16 +115,16 @@ def validate_workflow(path: str, content: str) -> list[str]:
     elif name == "windows-build.yml":
         if not re.search(r"(?m)^  statuses:\s*write\s*$", content):
             errors.append(f"{name}: statuses:write is required to publish the protected 'build' context.")
-        if not re.search(r"(?m)^\s+context:\s*'build'\s*$", content):
+        if not re.search(r"(?m)^\s+context\s*=\s*'build'\s*$", content):
             errors.append(f"{name}: missing legacy commit-status publisher for 'build'.")
         expected = {
             "LAYAL_SIGNING_CERTIFICATE_BASE64",
             "LAYAL_SIGNING_CERTIFICATE_PASSWORD",
             "LAYAL_SIGNING_CERTIFICATE_THUMBPRINT",
         }
-        if secret_names != expected:
+        if secret_names != expected | {"GITHUB_TOKEN"}:
             errors.append(
-                f"{name}: signing secrets must be the only referenced non-default secrets."
+                f"{name}: only the default GITHUB_TOKEN and the three signing secrets may be referenced."
             )
         step_start = next(
             (i for i, item in enumerate(lines)
