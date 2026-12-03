@@ -31,7 +31,8 @@ public sealed class SkillSandboxServiceTests
                 checkedPath = path;
                 return true;
             },
-            () => packageFamilyName);
+            () => packageFamilyName,
+            _ => FileAttributes.ReparsePoint);
 
         Assert.AreEqual(expected, checkedPath);
         Assert.AreEqual(expected, resolved);
@@ -47,7 +48,20 @@ public sealed class SkillSandboxServiceTests
                 temp.Path, _ => true, () => "OtherApp_8wekyb3d8bbwe"));
         Assert.ThrowsExactly<InvalidOperationException>(() =>
             WindowsSandboxCommandRunner.ResolveExecutablePath(
-                temp.Path, _ => true, () => "WindowsSandbox_../../../../"));
+                temp.Path, _ => true, () => "WindowsSandbox_../../../../", _ => FileAttributes.ReparsePoint));
+    }
+
+    [TestMethod]
+    public void SandboxCliResolutionRejectsANormalExecutableInsteadOfAnAppExecutionAlias()
+    {
+        using var temp = new TestTempDirectory();
+
+        Assert.ThrowsExactly<InvalidOperationException>(() =>
+            WindowsSandboxCommandRunner.ResolveExecutablePath(
+                temp.Path,
+                _ => true,
+                () => "WindowsSandbox_8wekyb3d8bbwe",
+                _ => FileAttributes.Normal));
     }
 
     [TestMethod]
