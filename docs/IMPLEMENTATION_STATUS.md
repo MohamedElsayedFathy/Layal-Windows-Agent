@@ -1,7 +1,7 @@
 # Layal implementation status register
 ## Current source audit — 3 December 2026
 
-**Authoritative main baseline:** 6f0e6db7305c849412e099194e2ea0cfcbb8e80f (includes merged PRs #310, #312, #313 and #316; the source audit also records earlier merged features).
+**Authoritative main baseline:** db8842d69376280b529bbe4be41d14d0928e9277 (includes merged PRs #310, #312, #313, #316 and #325).
 **Current status:** internal development / public release NO-GO.
 **Current audit:** IMPLEMENTATION_AUDIT_2026-12-03_AR.md.
 
@@ -13,7 +13,7 @@
 - PR #297: DPAPI-protected SQLite migration for memory/task-history stores.
 - PR #298: local-only image analysis through an explicitly configured loopback multimodal chat model; this is not a standalone computer-vision engine.
 - PR #299: loopback-only MCP Streamable HTTP client, tool discovery and per-call approvals.
-- PR #300: bounded local redacted diagnostics and explicit JSON report export. Diagnostic log storage is local plaintext, not DPAPI-encrypted.
+- PR #300: bounded local redacted diagnostics and explicit JSON report export. Main remains plaintext; Draft PR #327 proposes DPAPI-protected per-user log persistence and legacy-log migration.
 - PR #308: deterministic model capability routing policy with fresh evidence checks, local-only constraints and explicit fallback behavior; no live capability discovery/profile UI or full task wiring.
 - PR #306: opt-in bounded lexical knowledge retrieval for ordinary local text chat only; private/incognito/voice/cloud paths are excluded, and no embeddings/vector RAG is introduced.
 - PR #307: evidence-bounded deterministic self-evaluation proposals requiring human review; no automatic policy changes or model-weight training.
@@ -23,16 +23,20 @@
 - PR #310: current implementation audit, requirement traceability and roadmap update; its original baseline was subsequently superseded by #312 and #313.
 - PR #312: opt-in Windows Sandbox skill runtime merged; live isolation acceptance remains required.
 - PR #313: workspace backup/restore UI merged; real Windows user-profile round-trip remains required.
+- PR #325: Windows microphone and VoiceTut acceptance guide merged; physical hardware acceptance remains open.
 
 ### Independent implementation PRs currently open
 
 | PR | Scope | Status boundary |
 |---|---|---|
-| [#314](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/314) | Bounded local plan proposals | Draft; latest head `38f236639d8f3b7dea73196a5097905518346d1c`. Build, secret scan and NuGet/license contexts pass. Live loopback-model acceptance and broader planner scope remain open. |
-| [#315](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/315) | Manual interruption of spoken replies | Draft; latest head `c9c90ff4d7691ca02dd88c4376615d65f9099ab1`. Build, secret scan and NuGet/license contexts pass. Real microphone/speaker acceptance remains open; no full-duplex is claimed. |
-| [#319](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/319) | Multilingual linguistic reference 2.4.0 | Draft; latest head `4f68286fd1fd8f31b11797dc339cd5fc6695a4c0`. Build, secret scan and NuGet/license contexts pass. This candidate is not in main until merged and is not an audio-accuracy benchmark. |
+| [#314](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/314) | Bounded local plan proposals | Draft; build/security/NuGet passed; loopback-model acceptance and general planning remain open. |
+| [#315](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/315) | Manual interruption of spoken replies | Draft; build/security/NuGet passed; real microphone/speaker acceptance remains open. |
+| [#319](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/319) | Multilingual linguistic reference 2.4.0 | Draft; reference tests passed; not an audio-quality benchmark. |
+| [#324](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/324) | Roadmap/status/traceability reconciliation | Draft; build/security/PowerShell acceptance passed before #325 merged; baseline refresh required. |
+| [#326](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/326) | Continuous consented half-duplex voice sessions | Draft, stacked on #315; no full-duplex/VAD/echo cancellation. |
+| [#327](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/327) | DPAPI-protected diagnostics log | Draft; current-user DPAPI per event and legacy log migration; CI to confirm. |
 
-PRs #310, #312, #313 and #316 are merged, not open. Their remaining work is acceptance evidence, not another implementation PR unless a new defect is found.
+PRs #310, #312, #313, #316 and #325 are merged. Device acceptance, legal approval and independent feature gaps remain open.
 
 ### Remaining product gates
 
