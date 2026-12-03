@@ -7,7 +7,7 @@
 ## بوابة التشغيل
 
 1. يتحقق Layal من سلامة الحزمة ومصدرها وبصمتها ويجهّز نسخة مرحلية مؤقتة.
-2. يتحقق من وجود حزمة Windows Sandbox المسجلة للمستخدم باسم WindowsSandbox، وناشر Microsoft المتوقع، ونوع توقيع Store/System. يستخرج PackageFamilyName عبر استعلام قراءة للـAppX metadata باستخدام Windows PowerShell المدمج من مساره المطلق؛ لا يشغل الاستعلام أي مهارة أو سكربت مستورد على المضيف. ثم يستخدم alias الثابت داخل `%LOCALAPPDATA%\\Microsoft\\WindowsApps\\<PackageFamilyName>\\wsb.exe`، وليس alias العام `WindowsApps\\wsb.exe` القابل للتبديل من إعدادات App Execution Aliases، ولا يبحث في PATH.
+2. يتحقق من وجود حزمة Windows Sandbox المسجلة للمستخدم باسم WindowsSandbox، وناشر Microsoft المتوقع، ونوع توقيع Store/System. يستخرج PackageFamilyName عبر استعلام قراءة للـAppX metadata باستخدام Windows PowerShell المدمج من مساره المطلق؛ لا يشغل الاستعلام أي مهارة أو سكربت مستورد على المضيف. ثم يستخدم alias الثابت داخل `%LOCALAPPDATA%\\Microsoft\\WindowsApps\\<PackageFamilyName>\\wsb.exe`، ويتحقق أن الملف Windows App Execution Alias من نوع reparse point وليس ملفًا عاديًا مزروعًا في المسار. لا يستخدم alias العام `WindowsApps\\wsb.exe` القابل للتبديل من إعدادات App Execution Aliases، ولا يبحث في PATH.
 3. يعرض اسم المهارة ومسار نقطة الدخول وحدود العزل للمستخدم.
 4. لا ينشئ جلسة Sandbox ولا يستدعي `exec` قبل موافقة صريحة جديدة على العملية. ينشئ Layal GUID خاصًا بالاستدعاء ويستخدمه في `wsb start --id`، ثم يربط `exec` و`stop` بهذا المعرف فقط حتى لا يؤثر على جلسة أخرى.
 5. ينشئ جلسة مؤقتة ويشغّل نقطة الدخول داخلها عبر `wsb exec`.
