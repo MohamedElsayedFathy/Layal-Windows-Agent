@@ -1179,6 +1179,58 @@ else:
     if language_status in {"متحقق", "Verified"}:
         ERRORS.append("LAYAL-006 must not be marked verified before Windows language acceptance is recorded")
 
+
+# Adaptive camera cadence must use bounded current-process telemetry and fail closed.
+adaptive_budget_path = ROOT / "src/Layal.Desktop/Services/AdaptivePerformanceBudget.cs"
+adaptive_budget_test_path = ROOT / "tests/Layal.Tests/AdaptivePerformanceBudgetTests.cs"
+vision_window_path = ROOT / "src/Layal.Desktop/Views/VisionCameraWindow.xaml.cs"
+performance_metrics_path = ROOT / "src/Layal.Desktop/Services/PerformanceMetricsService.cs"
+adaptive_budget_text = adaptive_budget_path.read_text(encoding="utf-8") if adaptive_budget_path.is_file() else ""
+adaptive_budget_test_text = adaptive_budget_test_path.read_text(encoding="utf-8") if adaptive_budget_test_path.is_file() else ""
+vision_window_text = vision_window_path.read_text(encoding="utf-8") if vision_window_path.is_file() else ""
+performance_metrics_text = performance_metrics_path.read_text(encoding="utf-8") if performance_metrics_path.is_file() else ""
+for required in (
+    "PerformanceLoadLevel.Normal",
+    "PerformanceLoadLevel.Elevated",
+    "PerformanceLoadLevel.Constrained",
+    "SamplesToThrottle = 2",
+    "SamplesToRecover = 3",
+    "CameraPreviewInterval",
+    "CameraObservationInterval",
+    "FailClosed()",
+):
+    if required not in adaptive_budget_text:
+        ERRORS.append(f"Adaptive performance policy invariant is missing: {required}")
+for required in (
+    "Process.GetCurrentProcess()",
+    "CalculateCpuPercent(",
+    "PrivateMemorySize64",
+    "samplingWindow > TimeSpan.FromSeconds(5)",
+):
+    if required not in performance_metrics_text:
+        ERRORS.append(f"Current-process performance measurement boundary is missing: {required}")
+for required in (
+    "StartPreviewTimers()",
+    "PerformanceSampleTimer_Tick",
+    "MeasureCurrentProcessAsync(",
+    "PerformanceBudgetController",
+    "ApplyPerformanceBudget(",
+    "FailClosed()",
+    "_performanceSampleTimer.Stop()",
+    "_performanceSampleTimer.Tick -= PerformanceSampleTimer_Tick",
+):
+    if required not in vision_window_text:
+        ERRORS.append(f"Camera adaptive performance wiring is missing: {required}")
+for required in (
+    "LoadClassificationUsesOnlyTheSuppliedLayalProcessMeasurement",
+    "TwoConsecutiveOverloadSamplesThrottleCameraWork",
+    "ThreeHealthySamplesAreRequiredBeforeRestoringNormalCadence",
+    "InvalidMeasurementsImmediatelyThrottleCameraAndRequireHealthyRecoverySamples",
+    "TelemetryFailureImmediatelySelectsConstrainedBudget",
+):
+    if required not in adaptive_budget_test_text:
+        ERRORS.append(f"Adaptive performance regression test is missing: {required}")
+
 cs_files = sorted(list((ROOT / "src").rglob("*.cs")) + list((ROOT / "tests").rglob("*.cs")))
 for cs_path in cs_files:
     check_csharp_delimiters(cs_path)
