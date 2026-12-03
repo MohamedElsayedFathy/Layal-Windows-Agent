@@ -137,7 +137,7 @@ public sealed class NativeLearningService
 
     public IReadOnlyList<NativeExperience> GetRecentExperiences(int maximum = 50)
     {
-        var count = Math.Clamp(maximum, 1, 100);
+        var count = Math.Clamp(maximum, 1, MaximumExperiences);
         lock (_sync)
             return LoadState().Experiences
                 .OrderByDescending(item => item.RecordedAt)

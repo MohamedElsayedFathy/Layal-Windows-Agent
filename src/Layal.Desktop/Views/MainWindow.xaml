@@ -646,6 +646,10 @@
                                     <Button x:Name="CancelAgentTaskButton" Content="إيقاف المهمة" Click="CancelAgentTaskButton_Click"
                                             IsEnabled="False" MinHeight="40" Margin="3"
                                             Background="{DynamicResource Layal.DangerSurface}" BorderBrush="{DynamicResource Layal.DangerBorder}"/>
+                                    <Button x:Name="ReviewSelfEvaluationButton" Content="مراجعة التحسين" Click="ReviewSelfEvaluationButton_Click"
+                                            MinHeight="40" Margin="3"
+                                            AutomationProperties.Name="مراجعة مقترحات تحسين ليال"
+                                            AutomationProperties.HelpText="يعرض مقترحات محلية محدودة من إحصاءات نجاح الأدوات دون قراءة نص المحادثة أو تنفيذ أي تغيير تلقائي."/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -1245,6 +1249,13 @@
                         <TextBox x:Name="LocalChatModelIdInput" FlowDirection="LeftToRight" MinHeight="40"
                                  AutomationProperties.LabeledBy="{Binding ElementName=LocalChatModelIdLabel}"
                                  ToolTip="مثال: qwen2.5:7b"/>
+                        <CheckBox x:Name="LocalMemoryRetrievalCheckBox"
+                                  Content="استرجاع ملاحظات الذاكرة ذات الصلة في الشات المحلي (اختياري)"
+                                  IsChecked="False" Margin="4,8,4,4"
+                                  Checked="LocalMemoryRetrieval_Changed"
+                                  Unchecked="LocalMemoryRetrieval_Changed"
+                                  AutomationProperties.Name="استرجاع الذاكرة المحلية في الشات"
+                                  AutomationProperties.HelpText="اختياري ومتوقف افتراضيًا. لا يستخدم في المحادثة الخاصة أو الصوت أو مسار مزود سحابي."/>
                         <WrapPanel Margin="4,6,4,0">
                             <Button x:Name="SaveLocalChatModelButton" Content="حفظ النموذج المحلي" Click="SaveLocalChatModelButton_Click"/>
                             <Button x:Name="TestLocalChatModelButton" Content="اختبار الخادم المحلي" Click="TestLocalChatModelButton_Click"/>

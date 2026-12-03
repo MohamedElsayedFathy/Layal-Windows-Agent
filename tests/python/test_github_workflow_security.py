@@ -70,6 +70,39 @@ concurrency:
         errors = validate_workflow("codeql.yml", tampered)
         self.assertTrue(any("missing required CodeQL configuration" in item for item in errors))
 
+    def test_required_legacy_status_contexts_are_published_by_exact_workflows(self) -> None:
+        build = (ROOT / ".github" / "workflows" / "windows-build.yml").read_text(encoding="utf-8")
+        security = (ROOT / ".github" / "workflows" / "security-supply-chain.yml").read_text(encoding="utf-8")
+
+        self.assertIn("  statuses: write", build)
+        self.assertIn("context = 'build'", build)
+        self.assertIn("  statuses: write", security)
+        self.assertIn("Scan Git commit range for exposed secrets", security)
+        self.assertIn("Audit NuGet advisories and license inventory", security)
+
+    def test_status_write_permission_is_rejected_outside_approved_workflows(self) -> None:
+        workflow = """name: Sample
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  statuses: write
+"""
+        errors = validate_workflow("sample.yml", workflow)
+        self.assertTrue(any("unexpected write permission 'statuses'" in item for item in errors))
+
+    def test_only_status_write_is_allowed_in_required_status_workflows(self) -> None:
+        workflow_path = ROOT / ".github" / "workflows" / "windows-build.yml"
+        original = workflow_path.read_text(encoding="utf-8")
+        tampered = original.replace(
+            "  statuses: write",
+            "  contents: write",
+            1,
+        )
+        errors = validate_workflow("windows-build.yml", tampered)
+        self.assertTrue(any("unexpected write permission 'contents'" in item for item in errors))
+
     def test_signing_secrets_must_remain_in_approved_tag_step(self) -> None:
         workflow_path = ROOT / ".github" / "workflows" / "windows-build.yml"
         original = workflow_path.read_text(encoding="utf-8")

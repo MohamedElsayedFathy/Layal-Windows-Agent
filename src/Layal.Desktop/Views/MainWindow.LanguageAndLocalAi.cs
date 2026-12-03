@@ -512,6 +512,14 @@ public partial class MainWindow
         TaskOpenNotepadButton.Content = ar ? "فتح المفكرة (اختبار)" : "Launch Notepad (test)";
         RunAgentTaskButton.Content = ar ? "تنفيذ المهمة" : "Run task";
         CancelAgentTaskButton.Content = ar ? "إيقاف المهمة" : "Stop task";
+        ReviewSelfEvaluationButton.Content = ar ? "مراجعة التحسين" : "Review insights";
+        AutomationProperties.SetName(ReviewSelfEvaluationButton, ar
+            ? "مراجعة مقترحات تحسين ليال"
+            : "Review Layal improvement proposals");
+        AutomationProperties.SetHelpText(ReviewSelfEvaluationButton, ar
+            ? "يعرض ملخصًا محليًا لإحصاءات نجاح الأدوات؛ لا يقرأ نص المحادثة ولا يغيّر القواعد أو الصلاحيات."
+            : "Shows a local summary of tool outcome metadata; it does not read conversation text or change rules or permissions.");
+
         TaskInput.ToolTip = ar ? "اكتب المهمة بالعربية أو الإنجليزية" : "Describe the task in Arabic or English";
         System.Windows.Automation.AutomationProperties.SetName(TaskInput, ar ? "وصف المهمة" : "Task description");
         System.Windows.Automation.AutomationProperties.SetHelpText(TaskInput, ar ? "صف ما تريد من ليال تنفيذه." : "Describe what you want Layal to do.");
@@ -647,6 +655,13 @@ public partial class MainWindow
         CancelLocalChatModelSetupButton.Content = ar ? "إلغاء تجهيز المحادثة" : "Cancel chat setup";
         SaveLocalChatModelButton.Content = ar ? "حفظ النموذج المحلي" : "Save local model";
         TestLocalChatModelButton.Content = ar ? "اختبار الخادم المحلي" : "Test local server";
+        LocalMemoryRetrievalCheckBox.Content = ar
+            ? "استرجاع ملاحظات الذاكرة ذات الصلة في الشات المحلي (اختياري)"
+            : "Retrieve relevant saved memory notes in local chat (optional)";
+        AutomationProperties.SetName(LocalMemoryRetrievalCheckBox, LocalMemoryRetrievalCheckBox.Content?.ToString() ?? string.Empty);
+        AutomationProperties.SetHelpText(LocalMemoryRetrievalCheckBox, ar
+            ? "اختياري ومتوقف افتراضيًا. لا يستخدم في المحادثة الخاصة أو الصوت أو مسار مزود سحابي."
+            : "Optional and off by default. Not used in private chat, voice turns, or cloud-provider paths.");
         AutomationProperties.SetName(LocalChatModelBaseUrlInput, LocalChatModelBaseUrlLabel.Text);
         AutomationProperties.SetName(LocalChatModelIdInput, LocalChatModelIdLabel.Text);
         AutomationProperties.SetName(SetupLocalChatModelButton, SetupLocalChatModelButton.Content?.ToString() ?? string.Empty);
