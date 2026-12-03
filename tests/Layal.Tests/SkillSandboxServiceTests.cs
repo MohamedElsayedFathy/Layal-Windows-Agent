@@ -16,11 +16,12 @@ namespace Layal.Tests;
 public sealed class SkillSandboxServiceTests
 {
     [TestMethod]
-    public void SandboxCliResolutionUsesOnlyThePerUserWindowsAppsAlias()
+    public void SandboxCliResolutionUsesThePackageSpecificAliasNotTheUserSelectableAlias()
     {
         using var temp = new TestTempDirectory();
+        const string packageFamilyName = "WindowsSandbox_8wekyb3d8bbwe";
         var expected = Path.GetFullPath(Path.Combine(
-            temp.Path, "Microsoft", "WindowsApps", "wsb.exe"));
+            temp.Path, "Microsoft", "WindowsApps", packageFamilyName, "wsb.exe"));
         var checkedPath = string.Empty;
 
         var resolved = WindowsSandboxCommandRunner.ResolveExecutablePath(
@@ -29,10 +30,24 @@ public sealed class SkillSandboxServiceTests
             {
                 checkedPath = path;
                 return true;
-            });
+            },
+            () => packageFamilyName);
 
         Assert.AreEqual(expected, checkedPath);
         Assert.AreEqual(expected, resolved);
+        Assert.IsFalse(resolved.EndsWith(@"WindowsApps\\wsb.exe", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [TestMethod]
+    public void SandboxCliResolutionRejectsAnUntrustedOrMalformedPackageFamilyName()
+    {
+        using var temp = new TestTempDirectory();
+        Assert.ThrowsExactly<InvalidOperationException>(() =>
+            WindowsSandboxCommandRunner.ResolveExecutablePath(
+                temp.Path, _ => true, () => "OtherApp_8wekyb3d8bbwe"));
+        Assert.ThrowsExactly<InvalidOperationException>(() =>
+            WindowsSandboxCommandRunner.ResolveExecutablePath(
+                temp.Path, _ => true, () => "WindowsSandbox_../../../../"));
     }
 
     [TestMethod]
@@ -44,7 +59,7 @@ public sealed class SkillSandboxServiceTests
             WindowsSandboxCommandRunner.ResolveExecutablePath(temp.Path, _ => false));
 
         StringAssert.Contains(exception.FileName ?? string.Empty, "wsb.exe");
-        StringAssert.Contains(exception.Message, "no PATH fallback");
+        StringAssert.Contains(exception.Message, "no generic alias or PATH fallback");
     }
 
     [TestMethod]
