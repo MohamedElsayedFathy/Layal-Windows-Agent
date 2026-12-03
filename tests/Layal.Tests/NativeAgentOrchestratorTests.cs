@@ -475,7 +475,7 @@ public sealed class NativeAgentOrchestratorTests
         var approvals = new System.Collections.Generic.List<string>();
 
         var task = await orchestrator.RunTaskAsync(
-            "Please create a short local note",
+            "Create a file named proposed.txt containing exactly the text 'Local proposal'",
             (title, _, _) => { approvals.Add(title); return Task.FromResult(true); },
             _ => { },
             CancellationToken.None,
