@@ -630,7 +630,7 @@ public partial class MainWindow
         MemoryResult.Foreground = ThemeBrush("Layal.Success", System.Windows.Media.Brushes.ForestGreen);
     }
 
-    private async void ExportWorkspaceBackupButton_Click(object sender, RoutedEventArgs e)
+    private void ExportWorkspaceBackupButton_Click(object sender, RoutedEventArgs e)
     {
         if (IsPrivateMemoryAccessBlocked()) return;
 
