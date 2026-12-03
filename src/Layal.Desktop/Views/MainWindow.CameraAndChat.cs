@@ -563,9 +563,12 @@ public partial class MainWindow
                     !AppRuntime.IsPrivateChatActive &&
                     AppRuntime.Settings.UseMemoryContextInLocalChat)
                 {
+                    var retrievalQuery = text.Length <= KnowledgeRetrievalService.MaximumQueryCharacters
+                        ? text
+                        : text[..KnowledgeRetrievalService.MaximumQueryCharacters];
                     var memory = KnowledgeRetrievalService.Retrieve(
                         AppRuntime.MemoryService.GetAll(),
-                        text,
+                        retrievalQuery,
                         maximumResults: 5,
                         maximumContextCharacters: 6_000);
                     if (!string.IsNullOrWhiteSpace(memory.Context))
