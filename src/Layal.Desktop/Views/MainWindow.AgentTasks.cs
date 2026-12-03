@@ -145,6 +145,37 @@ public partial class MainWindow
         }
     }
 
+    private void ReviewSelfEvaluationButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!PrivateChatModePolicy.CanStartAgentTask(_incognitoMode))
+        {
+            SetAccessibleStatusText(TaskCopyStatus, IsArabic
+                ? "مراجعة الأداء غير متاحة أثناء المحادثة الخاصة."
+                : "Performance review is unavailable during private chat.");
+            return;
+        }
+
+        try
+        {
+            var experiences = AppRuntime.NativeLearningService.GetRecentExperiences(
+                SelfEvaluationService.MaximumInputExperiences);
+            var report = SelfEvaluationService.Evaluate(experiences);
+            var reviewWindow = new SelfEvaluationReviewWindow(report, IsArabic)
+            {
+                Owner = this
+            };
+            reviewWindow.ShowDialog();
+        }
+        catch (Exception exception)
+        {
+            SetAccessibleStatusText(TaskCopyStatus, UiLocalization.FormatTechnicalError(
+                "تعذر إنشاء تقرير المراجعة",
+                "Could not generate the review report",
+                exception,
+                IsArabic));
+        }
+    }
+
     private void CancelAgentTaskButton_Click(object sender, RoutedEventArgs e) => _agentTaskCancellation?.Cancel();
 
     private Task<bool> ConfirmToolActionAsync(string title, string details, CancellationToken cancellationToken)
