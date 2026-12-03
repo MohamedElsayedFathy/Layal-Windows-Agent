@@ -967,7 +967,7 @@ public partial class MainWindow
             ? Visibility.Visible
             : Visibility.Collapsed;
         VoiceConversationMicDot.Fill = ThemeBrush(
-            _localVoiceRecordingActive || active ? "Layal.Danger" : System.Windows.Media.Brushes.DarkGoldenrod,
+            _localVoiceRecordingActive || active ? "Layal.Danger" : "Layal.Warning",
             _localVoiceRecordingActive || active ? System.Windows.Media.Brushes.Firebrick : System.Windows.Media.Brushes.DarkGoldenrod);
         VoiceConversationMicStatus.Text = _localVoiceRecordingActive
             ? (IsArabic ? "الميكروفون نشط محليًا" : "Microphone active locally")
