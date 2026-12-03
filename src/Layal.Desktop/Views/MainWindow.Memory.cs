@@ -630,6 +630,131 @@ public partial class MainWindow
         MemoryResult.Foreground = ThemeBrush("Layal.Success", System.Windows.Media.Brushes.ForestGreen);
     }
 
+    private async void ExportWorkspaceBackupButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (IsPrivateMemoryAccessBlocked()) return;
+
+        var dialog = new SaveFileDialog
+        {
+            Title = IsArabic ? "نسخ احتياطي لمساحة العمل" : "Back up Layal workspace",
+            Filter = IsArabic ? "نسخ Layal الاحتياطية (*.json)|*.json" : "Layal backups (*.json)|*.json",
+            FileName = "layal-workspace-backup.json",
+            AddExtension = true,
+            DefaultExt = ".json",
+            OverwritePrompt = true
+        };
+        if (dialog.ShowDialog(this) != true) return;
+
+        var contentChoice = LayalDialogService.Show(this,
+            IsArabic
+                ? "هل تريد تضمين محتوى الملفات النصية والبيانات المسموح بها من مساحة العمل؟ الخيار الافتراضي «لا» يحفظ بيانات المهام والذاكرة وبيانات الملفات فقط. التضمين محدود بحدود الحجم والأنواع الآمنة، ولا يشمل البرامج أو السكربتات."
+                : "Include eligible text/data file contents from LayalWorkspace? Choosing No (the default) exports tasks, memory, and file metadata only. Embedded content is limited by size and file-type rules; scripts and executables are never embedded.",
+            IsArabic ? "محتوى نسخة مساحة العمل" : "Workspace backup contents",
+            MessageBoxButton.YesNoCancel, MessageBoxImage.Warning, MessageBoxResult.No);
+        if (contentChoice == MessageBoxResult.Cancel) return;
+        var includeFileContents = contentChoice == MessageBoxResult.Yes;
+
+        var privacyConfirmed = LayalDialogService.Show(this,
+            IsArabic
+                ? "سيحتوي الملف الناتج على المهام وملاحظات الذاكرة، وقد يحتوي على محتوى ملفات مساحة العمل. ملف JSON غير مشفر. احفظه محليًا في مكان موثوق ولا تشاركه قبل مراجعته. هل تريد إنشاء النسخة؟"
+                : "The backup contains task history and memory notes, and may contain selected workspace file contents. The JSON file is unencrypted. Store it in a trusted local location and review it before sharing. Create the backup?",
+            IsArabic ? "تنبيه خصوصية النسخة الاحتياطية" : "Backup privacy warning",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+        if (privacyConfirmed != MessageBoxResult.Yes) return;
+
+        try
+        {
+            var json = AppRuntime.WorkspaceSnapshotService.ExportJson(includeFileContents);
+            WorkspaceSnapshotService.WriteJsonAtomically(dialog.FileName, json);
+            SetAccessibleStatusText(MemoryResult, IsArabic
+                ? $"تم إنشاء نسخة مساحة العمل: {new FileInfo(dialog.FileName).Length:N0} بايت. ملف JSON غير مشفر."
+                : $"Workspace backup created: {new FileInfo(dialog.FileName).Length:N0} bytes. The JSON file is unencrypted.");
+            MemoryResult.Foreground = ThemeBrush("Layal.Warning", System.Windows.Media.Brushes.DarkGoldenrod);
+        }
+        catch (Exception ex)
+        {
+            SetAccessibleStatusText(MemoryResult, UiLocalization.FormatTechnicalError(
+                "تعذر إنشاء نسخة مساحة العمل", "Could not create workspace backup", ex, IsArabic));
+            MemoryResult.Foreground = ThemeBrush("Layal.Danger", System.Windows.Media.Brushes.Firebrick);
+        }
+    }
+
+    private async void ImportWorkspaceBackupButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (IsPrivateMemoryAccessBlocked()) return;
+
+        var dialog = new OpenFileDialog
+        {
+            Title = IsArabic ? "استعادة نسخة مساحة العمل" : "Restore Layal workspace backup",
+            Filter = IsArabic ? "نسخ Layal الاحتياطية (*.json)|*.json" : "Layal backups (*.json)|*.json",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != true) return;
+
+        byte[]? bytes = null;
+        try
+        {
+            await using (var input = new FileStream(dialog.FileName, FileMode.Open, FileAccess.Read, FileShare.Read,
+                             81920, FileOptions.Asynchronous | FileOptions.SequentialScan))
+            {
+                if (input.Length is < 1 or > WorkspaceSnapshotService.MaximumJsonBytes)
+                    throw new InvalidOperationException(IsArabic
+                        ? "يجب أن يكون ملف النسخة بين 1 بايت و10 MiB."
+                        : "The backup must be between 1 byte and 10 MiB.");
+                bytes = new byte[checked((int)input.Length)];
+                await input.ReadExactlyAsync(bytes.AsMemory());
+                if (input.Length != bytes.Length)
+                    throw new IOException(IsArabic
+                        ? "تغير حجم ملف النسخة الاحتياطية أثناء القراءة."
+                        : "The backup file changed size while being read.");
+            }
+
+            var json = new UTF8Encoding(false, true).GetString(bytes);
+            var preview = AppRuntime.WorkspaceSnapshotService.PreviewImportJson(json);
+            var previewMessage = IsArabic
+                ? $"ملف النسخة: {Path.GetFileName(dialog.FileName)}\nتاريخ التصدير: {preview.ExportedAt.ToLocalTime():g}\nالمهام: {preview.TaskCount}\nملاحظات الذاكرة: {preview.MemoryCount}\nعناصر الملفات: {preview.FileManifestCount}\nملفات تحتوي محتوى مضمنًا: {preview.FilesWithContent}\n\nسيتم دمج السجلات الجديدة فقط. المعرّفات الموجودة لن تُستبدل. الملفات لا تُستعاد في هذه الخطوة، ولا يتم فتح أي ملف أو تشغيله. تابع إلى خيارات الاستعادة؟"
+                : $"Backup: {Path.GetFileName(dialog.FileName)}\nExported: {preview.ExportedAt.ToLocalTime():g}\nTasks: {preview.TaskCount}\nMemory notes: {preview.MemoryCount}\nFile manifest entries: {preview.FileManifestCount}\nFiles with embedded content: {preview.FilesWithContent}\n\nOnly new records will be merged; existing IDs are not overwritten. Files are not restored at this step, and no restored file is opened or executed. Continue to restore options?";
+            var confirmed = LayalDialogService.Show(this, previewMessage,
+                IsArabic ? "معاينة النسخة الاحتياطية" : "Review workspace backup",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+            if (confirmed != MessageBoxResult.Yes) return;
+
+            var restoreFiles = false;
+            if (preview.FilesWithContent > 0)
+            {
+                var restoreChoice = LayalDialogService.Show(this,
+                    IsArabic
+                        ? "تحتوي النسخة على ملفات بمحتوى مضمن. هل تريد استعادة الملفات المسموح بها التي لا يوجد ملف بنفس مسارها؟ لن تتم الكتابة فوق أي ملف حالي. الملفات المستعادة بيانات غير موثوقة ولن تُفتح أو تُنفذ."
+                        : "This backup embeds file contents. Restore eligible files only where the destination path does not already exist? Existing files will never be overwritten. Restored files remain untrusted data and are never opened or executed.",
+                    IsArabic ? "استعادة محتوى الملفات" : "Restore embedded files",
+                    MessageBoxButton.YesNoCancel, MessageBoxImage.Warning, MessageBoxResult.No);
+                if (restoreChoice == MessageBoxResult.Cancel) return;
+                restoreFiles = restoreChoice == MessageBoxResult.Yes;
+            }
+
+            var result = AppRuntime.WorkspaceSnapshotService.ImportJson(json, restoreWorkspaceFiles: restoreFiles);
+            RefreshRecentTasks();
+            MemoryShowArchivedCheckBox.IsChecked = true;
+            RefreshMemoryNotes();
+            SetAccessibleStatusText(MemoryResult, IsArabic
+                ? $"اكتملت الاستعادة: {result.TasksImported} مهمة جديدة، و{result.MemoriesImported} ملاحظة جديدة، و{result.FilesRestored} ملفًا مستعادًا، و{result.FilesSkipped} ملفًا متجاوزًا. لم تُستبدل السجلات الموجودة."
+                : $"Restore complete: {result.TasksImported} new tasks, {result.MemoriesImported} new notes, {result.FilesRestored} files restored, {result.FilesSkipped} files skipped. Existing records were not overwritten.");
+            MemoryResult.Foreground = ThemeBrush("Layal.Success", System.Windows.Media.Brushes.ForestGreen);
+        }
+        catch (Exception ex)
+        {
+            SetAccessibleStatusText(MemoryResult, UiLocalization.FormatTechnicalError(
+                "تعذرت استعادة نسخة مساحة العمل", "Could not restore workspace backup", ex, IsArabic));
+            MemoryResult.Foreground = ThemeBrush("Layal.Danger", System.Windows.Media.Brushes.Firebrick);
+        }
+        finally
+        {
+            if (bytes is not null)
+                Array.Clear(bytes, 0, bytes.Length);
+        }
+    }
+
     private async void ImportMemoryButton_Click(object sender, RoutedEventArgs e)
     {
         if (IsPrivateMemoryAccessBlocked()) return;
