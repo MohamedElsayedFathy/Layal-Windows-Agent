@@ -71,6 +71,26 @@ public sealed class ModelCapabilityRouterTests
     }
 
     [TestMethod]
+    public void UnrestrictedRoutingPrefersFreshestEvidenceInsteadOfImplicitLocalPreference()
+    {
+        var olderLocal = Profile("older-local", ModelCapability.TextChat) with
+        {
+            VerifiedAtUtc = Now - TimeSpan.FromDays(10)
+        };
+        var newerRemote = Profile("newer-remote", ModelCapability.TextChat, isLocal: false) with
+        {
+            VerifiedAtUtc = Now - TimeSpan.FromDays(1)
+        };
+
+        var decision = ModelCapabilityRouter.Select(
+            new[] { olderLocal, newerRemote },
+            new ModelRouteRequest(ModelTask.TextChat, AllowFallback: true),
+            Now);
+
+        Assert.AreEqual("newer-remote", decision.SelectedProfile?.ProfileId);
+    }
+
+    [TestMethod]
     public void LocalOnlyTaskRejectsRemoteProfilesEvenWhenTheirCapabilitiesMatch()
     {
         var remote = Profile("remote", ModelCapability.TextChat | ModelCapability.ImageInput, isLocal: false);
