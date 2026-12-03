@@ -10,6 +10,26 @@ namespace Layal.Tests;
 public sealed class SelfEvaluationServiceTests
 {
     [TestMethod]
+    public void LargerRecentExperienceWindowCanFeedTheFullSelfEvaluationBound()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("DPAPI-backed learning state is Windows-only.");
+
+        using var temp = new TestTempDirectory();
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        for (var i = 0; i < 125; i++)
+            learning.RecordExperience("intent-" + (i % 5), "Completed", verified: true);
+
+        var fullWindow = learning.GetRecentExperiences(SelfEvaluationService.MaximumInputExperiences);
+        var overLimit = learning.GetRecentExperiences(SelfEvaluationService.MaximumInputExperiences + 100);
+
+        Assert.AreEqual(125, fullWindow.Count,
+            "The learning service must expose more than its former 100-sample ceiling.");
+        Assert.AreEqual(125, overLimit.Count,
+            "Requested history must remain bounded by the service maximum.");
+    }
+
+    [TestMethod]
     public void EmptyOrSmallHistoryProducesNoImprovementProposal()
     {
         var report = SelfEvaluationService.Evaluate(new[]
