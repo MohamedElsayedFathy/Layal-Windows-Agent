@@ -948,6 +948,16 @@
                             <Button x:Name="NewMemoryButton" Content="ملاحظة جديدة" Click="NewMemoryButton_Click"/>
                             <Button x:Name="ImportMemoryButton" Content="استيراد JSON" Click="ImportMemoryButton_Click"/>
                             <Button x:Name="ExportMemoryButton" Content="تصدير JSON" Click="ExportMemoryButton_Click"/>
+                            <Button x:Name="ImportWorkspaceBackupButton" Content="استعادة نسخة مساحة العمل"
+                                    Click="ImportWorkspaceBackupButton_Click"
+                                    ToolTip="معاينة ثم دمج المهام والذاكرة؛ استعادة الملفات المضمنة اختيارية ولا تستبدل ملفات موجودة."
+                                    AutomationProperties.Name="استيراد نسخة احتياطية لمساحة العمل"
+                                    AutomationProperties.HelpText="يعرض ملخصًا قبل الدمج. لا يستبدل سجلات موجودة، واستعادة ملفات المحتوى تتطلب موافقة منفصلة."/>
+                            <Button x:Name="ExportWorkspaceBackupButton" Content="نسخ احتياطي لمساحة العمل"
+                                    Click="ExportWorkspaceBackupButton_Click"
+                                    ToolTip="تصدير المهام والذاكرة وبيانات الملفات بصيغة JSON غير مشفرة."
+                                    AutomationProperties.Name="تصدير نسخة احتياطية لمساحة العمل"
+                                    AutomationProperties.HelpText="التصدير JSON غير مشفر؛ تضمين محتوى الملفات خيار منفصل ومحدود."/>
                             <Button x:Name="LoreWebButton" Content="خريطة الذاكرة 3D" Click="LoreWebButton_Click" MinWidth="135"
                                     ToolTip="عرض الملاحظات وروابطها التقريبية محليًا؛ لا تُرسل إلى AI."
                                     AutomationProperties.Name="فتح خريطة الذاكرة ثلاثية الأبعاد"
