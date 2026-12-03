@@ -1011,6 +1011,93 @@ public sealed class SkillPackageService
         }
     }
 
+    /// <summary>
+    /// Copies one previously imported skill into a new, disposable, read-only Sandbox input folder.
+    /// No package script is executed by this method or by the host process.
+    /// </summary>
+    public StagedSkillPackage StageForSandbox(SkillRecord record)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        ValidateSkillRecordProvenance(record);
+        if (!IsSha256Hash(record.PackageSha256))
+            throw new InvalidOperationException("The skill package has no valid recorded SHA-256; refusing to stage it.");
+
+        var packagePath = ResolveManagedPackagePath(record);
+        EnsureNoReparsePointsInExistingPath(packagePath);
+        using var packageStream = new FileStream(
+            packagePath, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 64 * 1024,
+            options: FileOptions.SequentialScan);
+        var actualHash = Convert.ToHexString(SHA256.HashData(packageStream));
+        if (!string.Equals(actualHash, record.PackageSha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The stored skill package SHA-256 does not match its imported provenance.");
+        packageStream.Position = 0;
+
+        using var archive = new ZipArchive(packageStream, ZipArchiveMode.Read, leaveOpen: false);
+        ValidateSkillArchive(archive);
+        var scripts = archive.Entries
+            .Where(entry =>
+                !entry.FullName.EndsWith("/", StringComparison.Ordinal) &&
+                string.Equals(Path.GetExtension(entry.FullName), ".ps1", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        if (scripts.Length != 1)
+            throw new InvalidOperationException(
+                "Sandbox execution currently requires exactly one PowerShell (.ps1) entry point in the skill package. " +
+                "No script was executed.");
+
+        var temporaryRoot = Path.GetFullPath(Path.GetTempPath());
+        EnsureNoReparsePointsInExistingPath(temporaryRoot);
+        var stagingDirectory = Path.Combine(temporaryRoot, "Layal-SkillSandbox-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(stagingDirectory);
+        EnsureNoReparsePointsInExistingPath(stagingDirectory);
+
+        try
+        {
+            long totalWritten = 0;
+            foreach (var entry in archive.Entries)
+            {
+                if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
+                    continue;
+
+                var segments = entry.FullName.Split('/');
+                var destinationPath = segments.Aggregate(stagingDirectory, (current, segment) => Path.Combine(current, segment));
+                var destinationDirectory = Path.GetDirectoryName(destinationPath)
+                    ?? throw new IOException("A validated skill entry has no destination directory.");
+                Directory.CreateDirectory(destinationDirectory);
+                EnsureNoReparsePointsInExistingPath(destinationDirectory);
+                if (!destinationPath.StartsWith(
+                        stagingDirectory + Path.DirectorySeparatorChar,
+                        OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                    throw new InvalidOperationException("A skill entry escaped the temporary staging directory.");
+
+                using var input = entry.Open();
+                using var output = new FileStream(
+                    destinationPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                    bufferSize: 64 * 1024, options: FileOptions.WriteThrough);
+                var remaining = MaximumPackageExpandedBytes - totalWritten;
+                var copied = CopyBounded(input, output, Math.Min(MaximumPackageEntryBytes, remaining));
+                if (copied != entry.Length)
+                    throw new InvalidOperationException("A staged skill entry length does not match its validated ZIP metadata.");
+                totalWritten += copied;
+                output.Flush(flushToDisk: true);
+                EnsureNoReparsePointsInExistingPath(destinationPath);
+            }
+
+            var scriptEntryPoint = scripts[0].FullName.Replace('/', Path.DirectorySeparatorChar);
+            return new StagedSkillPackage(stagingDirectory, scriptEntryPoint);
+        }
+        catch
+        {
+            try
+            {
+                EnsureNoReparsePointsInExistingPath(stagingDirectory);
+                Directory.Delete(stagingDirectory, recursive: true);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            throw;
+        }
+    }
+
     private void SaveIndex(List<SkillRecord> records)
     {
         EnsureNoReparsePointsInExistingPath(_root);
