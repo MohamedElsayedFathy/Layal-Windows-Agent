@@ -152,7 +152,7 @@ public sealed class SpeechLanguageEngineTests
     public void ReferenceCoverageIncludesLexiconGrammarDialogueAndVerbs()
     {
         var coverage = _engine.Reference.GetCoverage();
-        Assert.AreEqual("2.3.0", coverage.ReferenceVersion);
+        Assert.AreEqual("2.4.0", coverage.ReferenceVersion);
         Assert.IsTrue(coverage.LexicalEntries >= 315);
         Assert.IsTrue(coverage.ConversationTopics >= 35);
         Assert.IsTrue(coverage.GrammarRules >= 76);
@@ -447,8 +447,45 @@ public sealed class SpeechLanguageEngineTests
         Assert.AreEqual(reference.VerbParadigms.Count,
             reference.VerbParadigms.Select(verb => verb.Id).Distinct(StringComparer.Ordinal).Count());
         var coverage = reference.GetCoverage();
-        Assert.AreEqual(76, coverage.GrammarRules);
-        Assert.AreEqual(78, coverage.DialoguePatterns);
-        Assert.AreEqual(45, coverage.VerbParadigms);
+        Assert.AreEqual(85, coverage.GrammarRules);
+        Assert.AreEqual(87, coverage.DialoguePatterns);
+        Assert.AreEqual(51, coverage.VerbParadigms);
     }
 }
+
+
+    [TestMethod]
+    public void Reference24AddsWorkTechnologySafetyAndPracticalTopicsAcrossLanguages()
+    {
+        var reference = _engine.Reference;
+        Assert.AreEqual("2.4.0", reference.ReferenceVersion);
+        Assert.AreEqual(347, reference.Entries.Count);
+        Assert.AreEqual(41, reference.Topics.Count);
+        Assert.AreEqual(85, reference.GrammarRules.Count);
+        Assert.AreEqual(87, reference.DialoguePatterns.Count);
+        Assert.AreEqual(51, reference.VerbParadigms.Count);
+
+        Assert.IsNotNull(reference.GetTopic("office-meetings"));
+        Assert.IsNotNull(reference.GetTopic("software-development"));
+        Assert.IsNotNull(reference.GetTopic("cyber-safety"));
+        Assert.IsNotNull(reference.GetTopic("financial-planning"));
+        Assert.IsNotNull(reference.GetTopic("home-maintenance"));
+        Assert.IsNotNull(reference.GetTopic("creative-work"));
+
+        Assert.IsTrue(reference.Find("ميعاد التسليم", SpeechLanguageKind.EgyptianArabic).Any(entry => entry.Id == "eg-deadline"));
+        Assert.IsTrue(reference.Find("الموعد النهائي", SpeechLanguageKind.ArabicStandard).Any(entry => entry.Id == "msa-deadline"));
+        Assert.IsTrue(reference.Find("software bug", SpeechLanguageKind.English).Any(entry => entry.Id == "en-software-bug"));
+        Assert.IsTrue(reference.Find("personal data", SpeechLanguageKind.English).Any(entry => entry.Id == "en-personal-data"));
+    }
+
+    [TestMethod]
+    public void Reference24AddsMultilingualMeetingTroubleshootingAndConsentDialogue()
+    {
+        var reference = _engine.Reference;
+        Assert.IsTrue(reference.FindDialoguePatterns("وصلنا لفين في الشغل", DialogueIntent.GeneralConversation, SpeechLanguageKind.EgyptianArabic).Any(pattern => pattern.Id == "meeting-update-eg"));
+        Assert.IsTrue(reference.FindDialoguePatterns("توجد مشكلة تقنية", DialogueIntent.Request, SpeechLanguageKind.ArabicStandard).Any(pattern => pattern.Id == "troubleshoot-msa"));
+        Assert.IsTrue(reference.FindDialoguePatterns("May I save this copy locally?", DialogueIntent.Permission, SpeechLanguageKind.English).Any(pattern => pattern.Id == "privacy-consent-en"));
+        Assert.IsTrue(reference.FindGrammar("معلش أقاطعك لحظة", SpeechLanguageKind.EgyptianArabic).Any(rule => rule.Id == "eg-polite-interruption"));
+        Assert.IsTrue(reference.FindGrammar("Could you tell me when the meeting starts", SpeechLanguageKind.English).Any(rule => rule.Id == "en-indirect-questions"));
+        Assert.IsTrue(reference.FindVerbParadigms("تابع", SpeechLanguageKind.EgyptianArabic).Any(verb => verb.Id == "eg-follow-up-verb"));
+    }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "referenceVersion": "2.3.0",
-  "coverageNote": "Expanded curated practical reference 2.3.0 for Egyptian Arabic, Modern Standard Arabic, and English. It improves balance across everyday family, food, restaurants, shopping, customer service, appointments, learning, communication, wellbeing, and emotion topics. This remains a reviewed, non-exhaustive subset rather than a complete dictionary or grammar of any language.",
+  "referenceVersion": "2.4.0",
+  "coverageNote": "Expanded curated practical reference 2.4.0 for Egyptian Arabic, Modern Standard Arabic, and English. Adds work meetings, software development, cyber safety, budgeting, home maintenance, and creative-work topics with multilingual vocabulary, grammar, dialogue, and verb examples. This remains a reviewed, non-exhaustive subset; audio quality still requires consented recordings and human evaluation.",
   "entries": [
     {
       "id": "msa-greeting",
@@ -8600,6 +8600,751 @@
         "work-study"
       ],
       "isDialectMarker": false
+    },
+    {
+      "id": "eg-follow-up",
+      "term": "هتابع معاك",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "سأستمر في متابعة الأمر معك وأخبرك بأي تطور.",
+      "meaningEnglish": "I will keep following up with you and share any update.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "verb phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "هتابع معاك",
+        "نتابع الموضوع"
+      ],
+      "examples": [
+        "هتابع معاك أول ما يكون فيه رد."
+      ],
+      "topics": [
+        "communication",
+        "work-study",
+        "office-meetings"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-agenda",
+      "term": "جدول الاجتماع",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "قائمة الموضوعات التي ستناقش في الاجتماع.",
+      "meaningEnglish": "A list of items to discuss during a meeting.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "أجندة الاجتماع"
+      ],
+      "examples": [
+        "ممكن تبعت جدول الاجتماع قبلها؟"
+      ],
+      "topics": [
+        "office-meetings",
+        "work-study"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-deadline",
+      "term": "ميعاد التسليم",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "آخر وقت مطلوب فيه تسليم العمل أو المهمة.",
+      "meaningEnglish": "The time by which work or a task must be delivered.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "ميعاد التسليم يوم الخميس."
+      ],
+      "topics": [
+        "office-meetings",
+        "work-study",
+        "time"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-software-bug",
+      "term": "غلطة في البرنامج",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "خلل في البرنامج يؤدي إلى نتيجة غير متوقعة.",
+      "meaningEnglish": "A software defect that causes an unexpected result.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [
+        "مشكلة في البرنامج",
+        "bug"
+      ],
+      "examples": [
+        "لقينا غلطة في البرنامج وهنصلحها."
+      ],
+      "topics": [
+        "software-development",
+        "technology",
+        "problem-solving"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-backup-copy",
+      "term": "نسخة احتياطية",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "نسخة إضافية من البيانات يمكن الرجوع إليها عند الحاجة.",
+      "meaningEnglish": "An extra copy of data that can be restored when needed.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "اعمل نسخة احتياطية قبل التحديث."
+      ],
+      "topics": [
+        "technology",
+        "digital-life",
+        "software-development"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-status-update",
+      "term": "وصلنا لفين",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "سؤال عن مستوى التقدم الحالي في مهمة أو مشروع.",
+      "meaningEnglish": "A question asking for the current progress on a task or project.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "question phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "وصلنا لفين في تجهيز النسخة الجديدة؟"
+      ],
+      "topics": [
+        "office-meetings",
+        "work-study",
+        "software-development"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-personal-data",
+      "term": "بياناتك الشخصية",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "المعلومات التي قد تحدد شخصًا أو تخصه.",
+      "meaningEnglish": "Information that identifies or relates to a person.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "ما تبعتش بياناتك الشخصية في رسالة عامة."
+      ],
+      "topics": [
+        "cyber-safety",
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-monthly-budget",
+      "term": "ميزانية الشهر",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "المبلغ المخطط لتغطية مصروفات الشهر.",
+      "meaningEnglish": "The amount planned for a month's expenses.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "بحاول أظبط ميزانية الشهر."
+      ],
+      "topics": [
+        "financial-planning",
+        "preferences"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-routine-maintenance",
+      "term": "صيانة دورية",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "فحص أو إصلاح منتظم لتقليل الأعطال.",
+      "meaningEnglish": "Regular inspection or servicing to reduce failures.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "الجهاز محتاج صيانة دورية."
+      ],
+      "topics": [
+        "home-maintenance",
+        "technology"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-follow-up",
+      "term": "متابعة",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "الاستمرار في مراجعة موضوع أو إجراء لمعرفة ما يستجد.",
+      "meaningEnglish": "Continuing to check an issue or action for updates.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "سأرسل متابعة بعد مراجعة الرد."
+      ],
+      "topics": [
+        "communication",
+        "office-meetings"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-agenda",
+      "term": "جدول الأعمال",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "قائمة البنود المقترح مناقشتها في الاجتماع.",
+      "meaningEnglish": "A list of items proposed for discussion at a meeting.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "يتضمن جدول الأعمال ثلاث نقاط رئيسية."
+      ],
+      "topics": [
+        "office-meetings",
+        "work-study"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-deadline",
+      "term": "الموعد النهائي",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "آخر موعد محدد لإنجاز عمل أو تسليمه.",
+      "meaningEnglish": "The final time or date by which work must be completed.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "ينبغي تسليم التقرير قبل الموعد النهائي."
+      ],
+      "topics": [
+        "office-meetings",
+        "work-study",
+        "time"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-software-defect",
+      "term": "خلل برمجي",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "عيب في تنفيذ البرنامج يؤدي إلى سلوك غير صحيح.",
+      "meaningEnglish": "A defect in software implementation that causes incorrect behavior.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "أظهر الاختبار خللًا برمجيًا في شاشة الإعدادات."
+      ],
+      "topics": [
+        "software-development",
+        "technology",
+        "problem-solving"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-backup-archive",
+      "term": "أرشيف احتياطي",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "مجموعة محفوظة من الملفات تُستخدم لاستعادة بيانات أو إصدارات سابقة.",
+      "meaningEnglish": "A stored archive used to recover data or previous versions.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "احتفظ بأرشيف احتياطي قبل تحديث النظام."
+      ],
+      "topics": [
+        "software-development",
+        "digital-life",
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-progress-report",
+      "term": "تقرير التقدم",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "ملخص يوضح ما أُنجز وما تبقى والعوائق الحالية.",
+      "meaningEnglish": "A summary of completed work, remaining work, and current blockers.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "يعرض تقرير التقدم الأعمال المنجزة والمخاطر."
+      ],
+      "topics": [
+        "office-meetings",
+        "work-study"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-personal-data",
+      "term": "البيانات الشخصية",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "المعلومات المرتبطة بشخص محدد أو التي يمكن أن تحدد هويته.",
+      "meaningEnglish": "Information relating to or identifying an individual.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "يجب تقليل جمع البيانات الشخصية إلى الحد الضروري."
+      ],
+      "topics": [
+        "cyber-safety",
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-monthly-budget",
+      "term": "الميزانية الشهرية",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "خطة توزيع الدخل على الاحتياجات والادخار خلال شهر.",
+      "meaningEnglish": "A plan for allocating income to needs and savings over a month.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "تساعد الميزانية الشهرية على ترتيب الأولويات."
+      ],
+      "topics": [
+        "financial-planning"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-routine-maintenance",
+      "term": "الصيانة الدورية",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "أعمال فحص منتظمة للحفاظ على كفاءة الأجهزة أو المرافق.",
+      "meaningEnglish": "Regular checks that maintain equipment or facilities.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "تقلل الصيانة الدورية من احتمالات الأعطال."
+      ],
+      "topics": [
+        "home-maintenance",
+        "technology"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-constructive-feedback",
+      "term": "ملاحظات بناءة",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "تعليقات محددة تساعد على تحسين العمل دون تجريح صاحبه.",
+      "meaningEnglish": "Specific comments intended to improve work respectfully.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "قدّم ملاحظات بناءة مرتبطة بمعايير واضحة."
+      ],
+      "topics": [
+        "creative-work",
+        "communication",
+        "work-study"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-follow-up",
+      "term": "follow-up",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "متابعة موضوع أو إجراء للحصول على تحديث.",
+      "meaningEnglish": "A check made to obtain an update on an issue or action.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "I will send a follow-up after the review."
+      ],
+      "topics": [
+        "communication",
+        "office-meetings"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-agenda",
+      "term": "agenda",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "قائمة الموضوعات التي ستناقش في اجتماع.",
+      "meaningEnglish": "A list of topics to be discussed at a meeting.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Please share the agenda before the meeting."
+      ],
+      "topics": [
+        "office-meetings",
+        "work-study"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-deadline",
+      "term": "deadline",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "آخر وقت أو تاريخ لإنجاز عمل أو تسليمه.",
+      "meaningEnglish": "The final time or date by which something must be completed.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "The deadline is Thursday afternoon."
+      ],
+      "topics": [
+        "office-meetings",
+        "work-study",
+        "time"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-software-bug",
+      "term": "software bug",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "خلل في البرنامج يؤدي إلى سلوك غير متوقع.",
+      "meaningEnglish": "A defect that causes software to behave unexpectedly.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "The test revealed a software bug in the settings page."
+      ],
+      "topics": [
+        "software-development",
+        "technology",
+        "problem-solving"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-backup-archive",
+      "term": "backup archive",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "مجموعة محفوظة من الملفات تستخدم لاستعادة البيانات أو الإصدارات السابقة.",
+      "meaningEnglish": "A stored collection used to recover data or previous versions.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Keep a backup archive before installing the update."
+      ],
+      "topics": [
+        "software-development",
+        "digital-life"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-status-update",
+      "term": "status update",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "معلومة موجزة عن حالة العمل والتقدم الحالي.",
+      "meaningEnglish": "A brief report about current progress and work status.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Could you send a status update by noon?"
+      ],
+      "topics": [
+        "office-meetings",
+        "work-study"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-personal-data",
+      "term": "personal data",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "معلومات تتعلق بشخص محدد أو يمكن أن تحدد هويته.",
+      "meaningEnglish": "Information relating to an identified or identifiable person.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Do not share personal data in a public channel."
+      ],
+      "topics": [
+        "cyber-safety",
+        "digital-privacy"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-monthly-budget",
+      "term": "monthly budget",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "خطة لتوزيع الدخل على المصروفات والادخار خلال الشهر.",
+      "meaningEnglish": "A plan for allocating income to monthly expenses and savings.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "I review my monthly budget at the end of each month."
+      ],
+      "topics": [
+        "financial-planning"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-routine-maintenance",
+      "term": "routine maintenance",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "فحوص وخدمات دورية لتقليل احتمال تعطل الجهاز أو المرفق.",
+      "meaningEnglish": "Regular checks and servicing intended to reduce failures.",
+      "pronunciation": "",
+      "transliteration": "",
+      "partOfSpeech": "noun phrase",
+      "register": "neutral",
+      "usageNotesArabic": "",
+      "usageNotesEnglish": "",
+      "synonyms": [],
+      "antonyms": [],
+      "forms": [],
+      "examples": [
+        "Routine maintenance can prevent avoidable failures."
+      ],
+      "topics": [
+        "home-maintenance",
+        "technology"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
     }
   ],
   "topics": [
@@ -9489,6 +10234,161 @@
       ],
       "promptsEnglish": [
         "How do you describe your feelings after finishing something that worried you?"
+      ]
+    },
+    {
+      "id": "office-meetings",
+      "nameArabic": "اجتماعات العمل",
+      "nameEnglish": "Work meetings",
+      "descriptionArabic": "تنظيم الاجتماع وعرض التقدم والاتفاق على الخطوات التالية.",
+      "descriptionEnglish": "Organizing meetings, reporting progress, and agreeing on next steps.",
+      "keywords": [
+        "اجتماع",
+        "جدول الأعمال",
+        "محضر الاجتماع",
+        "meeting",
+        "agenda",
+        "minutes",
+        "action items"
+      ],
+      "promptsArabicFusha": [
+        "كيف يمكن جعل الاجتماع أقصر وأكثر وضوحًا؟"
+      ],
+      "promptsEgyptian": [
+        "إيه اللي يخلي الاجتماع مفيد ومن غير ما يطوّل؟"
+      ],
+      "promptsEnglish": [
+        "What makes a work meeting focused and useful?"
+      ]
+    },
+    {
+      "id": "software-development",
+      "nameArabic": "تطوير البرمجيات",
+      "nameEnglish": "Software development",
+      "descriptionArabic": "مناقشة تصميم البرامج والأخطاء والاختبارات ومراجعة التغييرات.",
+      "descriptionEnglish": "Discussing software design, defects, tests, and code reviews.",
+      "keywords": [
+        "برمجة",
+        "تطوير",
+        "كود",
+        "اختبار",
+        "bug",
+        "software",
+        "code review",
+        "deployment"
+      ],
+      "promptsArabicFusha": [
+        "كيف نتحقق من أن التغيير البرمجي لا يكسر وظيفة موجودة؟"
+      ],
+      "promptsEgyptian": [
+        "إزاي نتأكد إن التعديل الجديد ما بوّظش حاجة قديمة؟"
+      ],
+      "promptsEnglish": [
+        "How do you reduce regressions when changing software?"
+      ]
+    },
+    {
+      "id": "cyber-safety",
+      "nameArabic": "الأمان الرقمي",
+      "nameEnglish": "Cyber safety",
+      "descriptionArabic": "التحدث عن حماية الحسابات والبيانات والروابط والموافقات الرقمية.",
+      "descriptionEnglish": "Talking about account protection, personal data, links, and digital consent.",
+      "keywords": [
+        "أمان",
+        "خصوصية",
+        "بيانات شخصية",
+        "كلمة مرور",
+        "تصيد",
+        "security",
+        "privacy",
+        "phishing"
+      ],
+      "promptsArabicFusha": [
+        "ما الخطوات التي تساعد على حماية البيانات الشخصية؟"
+      ],
+      "promptsEgyptian": [
+        "إيه العادات اللي بتحمي حساباتك وبياناتك؟"
+      ],
+      "promptsEnglish": [
+        "What habits help protect personal information online?"
+      ]
+    },
+    {
+      "id": "financial-planning",
+      "nameArabic": "التخطيط المالي الشخصي",
+      "nameEnglish": "Personal budgeting",
+      "descriptionArabic": "مناقشة الميزانية الشهرية والادخار والأولويات والمصروفات.",
+      "descriptionEnglish": "Discussing monthly budgets, saving, priorities, and expenses.",
+      "keywords": [
+        "ميزانية",
+        "ادخار",
+        "مصروفات",
+        "دخل",
+        "budget",
+        "saving",
+        "expenses",
+        "priorities"
+      ],
+      "promptsArabicFusha": [
+        "كيف توازن بين المصروفات والادخار؟"
+      ],
+      "promptsEgyptian": [
+        "بتقسم ميزانيتك الشهرية إزاي؟"
+      ],
+      "promptsEnglish": [
+        "How do you balance monthly expenses and savings?"
+      ]
+    },
+    {
+      "id": "home-maintenance",
+      "nameArabic": "صيانة المنزل",
+      "nameEnglish": "Home maintenance",
+      "descriptionArabic": "وصف الأعطال المنزلية وتحديد الأولوية وطلب الصيانة.",
+      "descriptionEnglish": "Describing household problems, setting priorities, and requesting maintenance.",
+      "keywords": [
+        "صيانة",
+        "عطل",
+        "تسريب",
+        "كهرباء",
+        "سباكة",
+        "maintenance",
+        "repair",
+        "leak"
+      ],
+      "promptsArabicFusha": [
+        "كيف تصف عطلًا منزليًا بوضوح قبل طلب الصيانة؟"
+      ],
+      "promptsEgyptian": [
+        "لو فيه عطل في البيت، بتشرح المشكلة إزاي للفني؟"
+      ],
+      "promptsEnglish": [
+        "How would you describe a household repair problem clearly?"
+      ]
+    },
+    {
+      "id": "creative-work",
+      "nameArabic": "المشروعات الإبداعية",
+      "nameEnglish": "Creative projects",
+      "descriptionArabic": "تبادل الأفكار والتخطيط للمحتوى ومراجعة المسودات وتقديم الملاحظات.",
+      "descriptionEnglish": "Sharing ideas, planning content, reviewing drafts, and giving feedback.",
+      "keywords": [
+        "كتابة",
+        "تصميم",
+        "فكرة",
+        "مسودة",
+        "مراجعة",
+        "creative",
+        "draft",
+        "feedback"
+      ],
+      "promptsArabicFusha": [
+        "كيف تقدم ملاحظات بناءة على مسودة إبداعية؟"
+      ],
+      "promptsEgyptian": [
+        "إزاي تقول رأيك في فكرة أو تصميم من غير ما تحبط صاحبها؟"
+      ],
+      "promptsEnglish": [
+        "How do you give constructive feedback on a creative draft?"
       ]
     }
   ],
@@ -11127,6 +12027,220 @@
         "while",
         "when"
       ]
+    },
+    {
+      "id": "msa-indirect-questions",
+      "language": "ar",
+      "dialect": "msa",
+      "category": "syntax",
+      "titleArabic": "الاستفهام غير المباشر",
+      "titleEnglish": "Indirect questions",
+      "explanationArabic": "يُدمج السؤال في جملة أكبر، ويُصاغ عادة بترتيب خبري دون علامة استفهام داخلية مستقلة.",
+      "explanationEnglish": "An embedded question is placed inside a larger statement or request and normally follows declarative word order.",
+      "pattern": "هل يمكنك أن تخبرني + أداة الاستفهام + جملة خبرية؟",
+      "examples": [
+        "هل يمكنك أن تخبرني متى يبدأ الاجتماع؟",
+        "أود معرفة أين يوجد الملف."
+      ],
+      "commonErrors": [
+        "استخدام ترتيب السؤال المباشر داخل الجملة التابعة دون داعٍ."
+      ],
+      "keywords": [
+        "الاستفهام غير المباشر",
+        "سؤال غير مباشر",
+        "هل يمكنك أن تخبرني"
+      ]
+    },
+    {
+      "id": "msa-numbered-steps",
+      "language": "ar",
+      "dialect": "msa",
+      "category": "discourse",
+      "titleArabic": "ترتيب الخطوات",
+      "titleEnglish": "Sequencing steps",
+      "explanationArabic": "تُستخدم روابط الترتيب لتوضيح تسلسل الإجراء، مثل أولًا ثم بعد ذلك وأخيرًا.",
+      "explanationEnglish": "Sequencing connectors make the order of a procedure explicit.",
+      "pattern": "أولًا + خطوة؛ ثم + خطوة؛ أخيرًا + نتيجة.",
+      "examples": [
+        "أولًا احفظ الملف، ثم راجع الاسم، وأخيرًا أرسل النسخة."
+      ],
+      "commonErrors": [
+        "عرض الخطوات دون ترتيب زمني واضح."
+      ],
+      "keywords": [
+        "أولًا",
+        "ثم",
+        "بعد ذلك",
+        "أخيرًا",
+        "ترتيب الخطوات"
+      ]
+    },
+    {
+      "id": "msa-contrast-connectors",
+      "language": "ar",
+      "dialect": "msa",
+      "category": "discourse",
+      "titleArabic": "روابط الاستدراك والمقابلة",
+      "titleEnglish": "Contrast connectors",
+      "explanationArabic": "تربط أدوات مثل لكن ومع ذلك بين فكرتين متعارضتين أو بين توقع ونتيجة مختلفة.",
+      "explanationEnglish": "Contrast connectors such as however and but link contrasting ideas.",
+      "pattern": "فكرة أولى + لكن / مع ذلك + فكرة مقابلة.",
+      "examples": [
+        "الخطة واضحة، لكن التنفيذ يحتاج إلى اختبار إضافي."
+      ],
+      "commonErrors": [
+        "استخدام رابط المقابلة دون وجود تعارض أو استدراك."
+      ],
+      "keywords": [
+        "لكن",
+        "مع ذلك",
+        "رغم ذلك",
+        "استدراك",
+        "مقابلة"
+      ]
+    },
+    {
+      "id": "eg-discourse-sequencing",
+      "language": "ar",
+      "dialect": "egyptian",
+      "category": "colloquial-grammar",
+      "titleArabic": "ترتيب الأحداث في الكلام المصري",
+      "titleEnglish": "Sequencing events in Egyptian Arabic",
+      "explanationArabic": "تُستخدم تعبيرات زي الأول وبعدين وبعد كده وفي الآخر لترتيب الأحداث والخطوات في الحوار اليومي.",
+      "explanationEnglish": "Everyday Egyptian speech uses expressions such as first, then, after that, and finally to sequence events.",
+      "pattern": "الأول + حدث؛ وبعدين + حدث؛ وفي الآخر + نتيجة.",
+      "examples": [
+        "الأول هراجع الملف، وبعدين هبعتلك ملخص، وفي الآخر نتفق على الخطوة الجاية."
+      ],
+      "commonErrors": [
+        "تكرار وبعدين دون توضيح الانتقال بين الخطوات."
+      ],
+      "keywords": [
+        "الأول",
+        "بعدين",
+        "بعد كده",
+        "في الآخر",
+        "ترتيب الأحداث"
+      ]
+    },
+    {
+      "id": "eg-polite-interruption",
+      "language": "ar",
+      "dialect": "egyptian",
+      "category": "pragmatics",
+      "titleArabic": "المقاطعة المهذبة",
+      "titleEnglish": "Polite interruption",
+      "explanationArabic": "تبدأ المقاطعة المهذبة بلفظ اعتذار أو استئذان مثل معلش أو بعد إذنك، ثم يُذكر سبب قصير.",
+      "explanationEnglish": "A polite interruption begins with an apology or permission marker and gives a brief reason.",
+      "pattern": "معلش / بعد إذنك + سبب المقاطعة + سؤال أو توضيح.",
+      "examples": [
+        "معلش أقاطعك لحظة، ممكن أوضح نقطة؟",
+        "بعد إذنك، عندي سؤال صغير."
+      ],
+      "commonErrors": [
+        "مقاطعة المتحدث دون تمهيد أو إتاحة فرصة لاستكمال الحديث."
+      ],
+      "keywords": [
+        "معلش أقاطعك",
+        "بعد إذنك",
+        "المقاطعة",
+        "استئذان"
+      ]
+    },
+    {
+      "id": "eg-future-planning",
+      "language": "ar",
+      "dialect": "egyptian",
+      "category": "colloquial-grammar",
+      "titleArabic": "التخطيط للمستقبل القريب",
+      "titleEnglish": "Near-future planning",
+      "explanationArabic": "تُستخدم هـ أو حـ قبل الفعل المضارع للدلالة على حدث مستقبلي قريب، مع تغير النطق والصيغة بحسب السياق.",
+      "explanationEnglish": "The prefix ha-/ħa- commonly marks future actions in Egyptian Arabic.",
+      "pattern": "هـ + فعل مضارع، مثل هراجع أو هنبدأ.",
+      "examples": [
+        "هراجع التعديلات النهارده.",
+        "هنبدأ الاجتماع الساعة عشرة."
+      ],
+      "commonErrors": [
+        "خلط صيغة المستقبل بصيغة المضارع المعتاد."
+      ],
+      "keywords": [
+        "هراجع",
+        "هنبدأ",
+        "المستقبل المصري",
+        "هـ"
+      ]
+    },
+    {
+      "id": "en-indirect-questions",
+      "language": "en",
+      "dialect": "general",
+      "category": "syntax",
+      "titleArabic": "الأسئلة غير المباشرة",
+      "titleEnglish": "Indirect questions",
+      "explanationArabic": "يأتي السؤال غير المباشر داخل جملة تمهيدية، ويستخدم ترتيب الجملة الخبرية بعد أداة الاستفهام.",
+      "explanationEnglish": "An indirect question is embedded in a larger clause and uses statement word order after the question word.",
+      "pattern": "Could you tell me + question word + subject + verb?",
+      "examples": [
+        "Could you tell me when the meeting starts?",
+        "I would like to know where the file is."
+      ],
+      "commonErrors": [
+        "Using direct-question inversion inside the embedded clause."
+      ],
+      "keywords": [
+        "indirect question",
+        "embedded question",
+        "could you tell me"
+      ]
+    },
+    {
+      "id": "en-meeting-turn-taking",
+      "language": "en",
+      "dialect": "general",
+      "category": "pragmatics",
+      "titleArabic": "تنظيم تبادل الأدوار في الاجتماع",
+      "titleEnglish": "Meeting turn-taking",
+      "explanationArabic": "تساعد عبارات مثل May I add something? وBefore we move on على طلب الدور والانتقال بين البنود باحترام.",
+      "explanationEnglish": "Turn-taking phrases help speakers enter, hold, and hand over the floor in meetings.",
+      "pattern": "May I add something? / Before we move on, ... / Over to you.",
+      "examples": [
+        "May I add one point before we move on?",
+        "That covers my update. Over to you."
+      ],
+      "commonErrors": [
+        "Starting a new point without signaling a transition."
+      ],
+      "keywords": [
+        "turn-taking",
+        "may I add",
+        "over to you",
+        "move on"
+      ]
+    },
+    {
+      "id": "en-contrast-connectors-advanced",
+      "language": "en",
+      "dialect": "general",
+      "category": "discourse",
+      "titleArabic": "روابط المقابلة المتقدمة",
+      "titleEnglish": "Advanced contrast connectors",
+      "explanationArabic": "تستخدم روابط مثل whereas وnevertheless وon the other hand لتوضيح اختلاف الجوانب أو النتائج.",
+      "explanationEnglish": "Connectors such as whereas, nevertheless, and on the other hand express contrast between clauses or perspectives.",
+      "pattern": "Clause A; however / whereas / on the other hand + Clause B.",
+      "examples": [
+        "The feature is useful; however, it needs more testing.",
+        "The first option is faster, whereas the second is easier to maintain."
+      ],
+      "commonErrors": [
+        "Confusing although with however in clause structure."
+      ],
+      "keywords": [
+        "whereas",
+        "nevertheless",
+        "on the other hand",
+        "however"
+      ]
     }
   ],
   "dialoguePatterns": [
@@ -12642,6 +13756,186 @@
         "I'm feeling better now."
       ],
       "notesArabic": "Conversation practice only, not a mental-health assessment."
+    },
+    {
+      "id": "meeting-update-msa",
+      "intent": "GeneralConversation",
+      "language": "ar",
+      "dialect": "msa",
+      "situationArabic": "تقديم تحديث موجز عن تقدم العمل.",
+      "situationEnglish": "Giving a concise progress update.",
+      "triggers": [
+        "أود عرض تقدم العمل",
+        "ما الذي أُنجز حتى الآن"
+      ],
+      "utterances": [
+        "أنجزنا المرحلة الأولى، وما زال اختبار التكامل قيد التنفيذ.",
+        "سأوضح العوائق والخطوات التالية."
+      ],
+      "replies": [
+        "شكرًا، ما الموعد المتوقع للخطوة التالية؟",
+        "يرجى تحديد المسؤول عن كل إجراء."
+      ],
+      "notesArabic": "قالب لغوي فقط؛ لا يحدّث حالة مشروع حقيقية."
+    },
+    {
+      "id": "troubleshoot-msa",
+      "intent": "Request",
+      "language": "ar",
+      "dialect": "msa",
+      "situationArabic": "وصف مشكلة تقنية وطلب تشخيصها.",
+      "situationEnglish": "Describing a technical problem and requesting diagnosis.",
+      "triggers": [
+        "توجد مشكلة تقنية",
+        "أحتاج إلى تشخيص الخلل"
+      ],
+      "utterances": [
+        "تظهر رسالة خطأ عند حفظ الملف. هل يمكنك مساعدتي في تحديد السبب؟"
+      ],
+      "replies": [
+        "لنبدأ بمراجعة سجل الخطأ والخطوات التي أدت إليه."
+      ],
+      "notesArabic": "لا ينفذ أوامر ولا يجمع سجلات تلقائيًا."
+    },
+    {
+      "id": "privacy-consent-msa",
+      "intent": "Permission",
+      "language": "ar",
+      "dialect": "msa",
+      "situationArabic": "طلب موافقة محددة قبل استخدام البيانات.",
+      "situationEnglish": "Requesting specific consent before using data.",
+      "triggers": [
+        "هل توافق على استخدام البيانات",
+        "أطلب موافقتك على حفظ"
+      ],
+      "utterances": [
+        "هل توافق على حفظ هذه النسخة محليًا لهذا الغرض فقط؟"
+      ],
+      "replies": [
+        "أوافق على هذا الغرض المحدد.",
+        "لا أوافق؛ أريد معرفة مدة الاحتفاظ أولًا."
+      ],
+      "notesArabic": "الموافقة هنا صيغة حوارية؛ لا تُعد موافقة تقنية أو قانونية بذاتها."
+    },
+    {
+      "id": "meeting-update-eg",
+      "intent": "GeneralConversation",
+      "language": "ar",
+      "dialect": "egyptian",
+      "situationArabic": "تقديم تحديث سريع عن الشغل والخطوة الجاية.",
+      "situationEnglish": "Giving a quick update about work and the next step.",
+      "triggers": [
+        "وصلنا لفين في الشغل",
+        "أقولك آخر التطورات"
+      ],
+      "utterances": [
+        "خلصنا الجزء الأول، ولسه بنختبر التعديل الجديد.",
+        "المتبقي إننا نراجع النتيجة ونتفق على الخطوة الجاية."
+      ],
+      "replies": [
+        "تمام، إيه المعاد المتوقع؟",
+        "مين هيتابع الجزء المتبقي؟"
+      ],
+      "notesArabic": "قالب تدريبي للمحادثة اليومية."
+    },
+    {
+      "id": "troubleshoot-eg",
+      "intent": "Request",
+      "language": "ar",
+      "dialect": "egyptian",
+      "situationArabic": "شرح عطل وطلب مساعدة في فهم سببه.",
+      "situationEnglish": "Explaining a fault and asking for help diagnosing it.",
+      "triggers": [
+        "فيه مشكلة في البرنامج",
+        "مش عارف أحل العطل"
+      ],
+      "utterances": [
+        "البرنامج بيقفل لما أحفظ الملف. ممكن نعرف السبب؟"
+      ],
+      "replies": [
+        "خلينا نراجع الرسالة اللي ظهرت والخطوات اللي عملتها."
+      ],
+      "notesArabic": "لا يطلب مشاركة كلمات مرور أو بيانات خاصة."
+    },
+    {
+      "id": "privacy-consent-eg",
+      "intent": "Permission",
+      "language": "ar",
+      "dialect": "egyptian",
+      "situationArabic": "استئذان واضح قبل الاحتفاظ ببيانات أو مشاركتها.",
+      "situationEnglish": "Asking clearly before storing or sharing data.",
+      "triggers": [
+        "ينفع أحفظ النسخة",
+        "موافق إننا نستخدم البيانات"
+      ],
+      "utterances": [
+        "ينفع أحفظ النسخة دي على الجهاز عشان نرجع لها بعدين؟"
+      ],
+      "replies": [
+        "موافق للحفظ المحلي بس.",
+        "مش موافق على المشاركة أو الرفع."
+      ],
+      "notesArabic": "يوضح أن الموافقة محددة الغرض وليست عامة."
+    },
+    {
+      "id": "meeting-update-en",
+      "intent": "GeneralConversation",
+      "language": "en",
+      "dialect": "general",
+      "situationArabic": "تقديم تحديث موجز عن تقدم العمل.",
+      "situationEnglish": "Giving a concise progress update.",
+      "triggers": [
+        "Here is the latest update",
+        "Let me summarize the progress"
+      ],
+      "utterances": [
+        "The first milestone is complete, and integration testing is still in progress.",
+        "The remaining work is to review the results and agree on next steps."
+      ],
+      "replies": [
+        "What is the target date for the next milestone?",
+        "Who owns the remaining action items?"
+      ],
+      "notesArabic": "A language template only; it does not update a real project."
+    },
+    {
+      "id": "troubleshoot-en",
+      "intent": "Request",
+      "language": "en",
+      "dialect": "general",
+      "situationArabic": "وصف مشكلة تقنية وطلب مساعدة في تشخيصها.",
+      "situationEnglish": "Describing a technical problem and requesting diagnostic help.",
+      "triggers": [
+        "I am experiencing a technical issue",
+        "Can you help diagnose this problem"
+      ],
+      "utterances": [
+        "The app closes when I save the file. Could you help identify the cause?"
+      ],
+      "replies": [
+        "Let's review the error message and the steps that reproduce it."
+      ],
+      "notesArabic": "Do not include credentials or private data in the example."
+    },
+    {
+      "id": "privacy-consent-en",
+      "intent": "Permission",
+      "language": "en",
+      "dialect": "general",
+      "situationArabic": "طلب موافقة محددة ومحدودة الغرض.",
+      "situationEnglish": "Requesting purpose-limited consent.",
+      "triggers": [
+        "Do you consent to local storage",
+        "May I save this copy"
+      ],
+      "utterances": [
+        "May I save this copy locally for this specific purpose?"
+      ],
+      "replies": [
+        "I agree to local storage for that purpose only.",
+        "I do not agree to upload or share it."
+      ],
+      "notesArabic": "A dialogue example is not technical or legal consent."
     }
   ],
   "verbParadigms": [
@@ -13274,6 +14568,90 @@
       "imperative": "exchange",
       "verbalNoun": "exchange",
       "notesArabic": "Often used in shopping and customer-service conversations."
+    },
+    {
+      "id": "eg-follow-up-verb",
+      "lemma": "يتابع",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "يستمر في مراجعة أمر أو التواصل لمعرفة ما يستجد.",
+      "meaningEnglish": "to follow up (Egyptian Arabic)",
+      "past": "تابعت / تابع",
+      "present": "بتابع / بيتابع / بنتابع",
+      "future": "هتابع / هنتابع",
+      "imperative": "تابع / تابعي / تابعوا",
+      "verbalNoun": "متابعة",
+      "notesArabic": "تتغير الصيغة بحسب المتكلم والسياق."
+    },
+    {
+      "id": "eg-schedule",
+      "lemma": "يرتب",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "ينظم موعدًا أو خطوات عمل.",
+      "meaningEnglish": "to arrange or schedule (Egyptian Arabic)",
+      "past": "رتبت / رتب",
+      "present": "برتب / بيرتب / بنرتب",
+      "future": "هرتب / هنرتب",
+      "imperative": "رتب / رتبي / رتبوا",
+      "verbalNoun": "ترتيب",
+      "notesArabic": "تُستخدم في تنظيم المواعيد والمهام."
+    },
+    {
+      "id": "msa-confirm-validity",
+      "lemma": "أكد",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "أثبت صحة معلومة أو وافق على أمر بوضوح.",
+      "meaningEnglish": "to confirm",
+      "past": "أكد / أكدت",
+      "present": "يؤكد / تؤكد",
+      "future": "سيؤكد",
+      "imperative": "أكد / أكدي / أكدوا",
+      "verbalNoun": "تأكيد",
+      "notesArabic": "قد يأتي بمعنى إثبات المعلومة أو التصريح بالموافقة بحسب السياق."
+    },
+    {
+      "id": "msa-protect",
+      "lemma": "حَمَى",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "صان شخصًا أو بيانات أو موردًا من ضرر.",
+      "meaningEnglish": "to protect",
+      "past": "حَمَى / حَمَت",
+      "present": "يحمي / تحمي",
+      "future": "سيحمي",
+      "imperative": "احمِ / احمي / احموا",
+      "verbalNoun": "حماية",
+      "notesArabic": "فعل معتل الآخر، وتظهر تغيرات في بعض الصيغ."
+    },
+    {
+      "id": "en-follow-up-verb",
+      "lemma": "follow up",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "يتابع موضوعًا أو إجراءً للحصول على تحديث.",
+      "meaningEnglish": "to check again for progress or a response",
+      "past": "followed up",
+      "present": "follow up / follows up",
+      "future": "will follow up",
+      "imperative": "follow up",
+      "verbalNoun": "follow-up",
+      "notesArabic": "يفصل عادة بين follow وup عند استخدامه فعلًا."
+    },
+    {
+      "id": "en-schedule-verb",
+      "lemma": "schedule",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "يحدد وقتًا أو يرتب موعدًا لنشاط.",
+      "meaningEnglish": "to arrange a time for an event or activity",
+      "past": "scheduled",
+      "present": "schedule / schedules",
+      "future": "will schedule",
+      "imperative": "schedule",
+      "verbalNoun": "scheduling",
+      "notesArabic": "يختلف نطق الكلمة بين اللهجات الإنجليزية؛ راجع سياق المتحدث."
     }
   ]
 }
