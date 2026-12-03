@@ -33,7 +33,7 @@ public sealed class WindowsSandboxCommandRunner : ISkillSandboxCommandRunner
         string? localAppDataDirectory = null,
         Func<string, bool>? fileExists = null)
     {
-        var root = string.IsNullOrWhiteSpace(localAppDataDirectory)
+        var root = localAppDataDirectory is null
             ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
             : localAppDataDirectory;
         if (string.IsNullOrWhiteSpace(root))
