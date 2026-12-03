@@ -25,6 +25,37 @@ public sealed class WindowsSandboxCommandRunner : ISkillSandboxCommandRunner
 {
     private const int MaximumCliOutputCharacters = 16 * 1024;
 
+    /// <summary>
+    /// Resolves only the current user's Windows app-execution alias for Windows Sandbox.
+    /// No PATH search or host-shell fallback is permitted.
+    /// </summary>
+    public static string ResolveExecutablePath(
+        string? localAppDataDirectory = null,
+        Func<string, bool>? fileExists = null)
+    {
+        var root = string.IsNullOrWhiteSpace(localAppDataDirectory)
+            ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+            : localAppDataDirectory;
+        if (string.IsNullOrWhiteSpace(root))
+            throw new FileNotFoundException(
+                "The current user's Local AppData directory is unavailable; refusing PATH-based Sandbox CLI resolution.",
+                "wsb.exe");
+
+        var localRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        var windowsAppsDirectory = Path.GetFullPath(Path.Combine(localRoot, "Microsoft", "WindowsApps"));
+        var expectedPrefix = windowsAppsDirectory + Path.DirectorySeparatorChar;
+        var executable = Path.GetFullPath(Path.Combine(windowsAppsDirectory, "wsb.exe"));
+        if (!executable.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The Windows Sandbox app-execution alias resolved outside the expected per-user WindowsApps directory.");
+
+        if (!(fileExists ?? File.Exists)(executable))
+            throw new FileNotFoundException(
+                "The Windows Sandbox app-execution alias is unavailable in the current user's WindowsApps directory. Install or enable the supported Windows Sandbox CLI; no PATH fallback will be attempted.",
+                executable);
+
+        return executable;
+    }
+
     public async Task<SandboxCliResult> ExecuteAsync(
         IReadOnlyList<string> arguments,
         TimeSpan timeout,
@@ -38,7 +69,9 @@ public sealed class WindowsSandboxCommandRunner : ISkillSandboxCommandRunner
 
         var startInfo = new ProcessStartInfo
         {
-            FileName = "wsb",
+            // Resolve the per-user Windows app-execution alias explicitly. An unqualified
+            // "wsb" would search PATH before the Sandbox boundary is established.
+            FileName = ResolveExecutablePath(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)),
             WorkingDirectory = Environment.SystemDirectory,
             UseShellExecute = false,
             CreateNoWindow = true,
