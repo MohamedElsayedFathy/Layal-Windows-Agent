@@ -285,7 +285,7 @@ public sealed class DiagnosticsService
         {
             if (string.IsNullOrWhiteSpace(line))
                 continue;
-            protectedLines.Add(IsCurrentUserProtectedLine(line) ? line : ProtectLegacyLine(line));
+            protectedLines.Add(HasProtectedLogPrefix(line) ? line : ProtectLegacyLine(line));
         }
 
         var temporaryPath = path + ".dpapi-migration.tmp";
@@ -301,31 +301,8 @@ public sealed class DiagnosticsService
         }
     }
 
-    private static bool IsCurrentUserProtectedLine(string line)
-    {
-        if (!line.StartsWith(ProtectedLogFormatPrefix, StringComparison.Ordinal))
-            return false;
-
-        byte[]? ciphertext = null;
-        byte[]? plaintext = null;
-        try
-        {
-            ciphertext = Convert.FromBase64String(line[ProtectedLogFormatPrefix.Length..]);
-            plaintext = DpapiByteProtector.Unprotect(ciphertext, LogEntropy);
-            return plaintext.Length > 0;
-        }
-        catch (Exception exception) when (exception is FormatException or CryptographicException or System.ComponentModel.Win32Exception or ArgumentException)
-        {
-            return false;
-        }
-        finally
-        {
-            if (ciphertext is not null)
-                CryptographicOperations.ZeroMemory(ciphertext);
-            if (plaintext is not null)
-                CryptographicOperations.ZeroMemory(plaintext);
-        }
-    }
+    private static bool HasProtectedLogPrefix(string line) =>
+        line.StartsWith(ProtectedLogFormatPrefix, StringComparison.Ordinal);
 
     private static string ProtectLegacyLine(string line)
     {
