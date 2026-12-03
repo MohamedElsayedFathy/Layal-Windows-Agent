@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  statuses: write
 
 jobs:
   secrets:
@@ -23,6 +24,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      statuses: write
     steps:
       - name: Check out full history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -62,6 +64,57 @@ jobs:
           path: artifacts/security/gitleaks-full-history.sarif
           if-no-files-found: warn
           retention-days: 30
+ 
+      # Publish the exact legacy context required by main branch protection.
+      - name: Publish required legacy secret-scan status
+        if: always()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          JOB_RESULT: ${{ job.status }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          state = "success" if os.environ["JOB_RESULT"] == "success" else (
+              "error" if os.environ["JOB_RESULT"] == "cancelled" else "failure"
+          )
+          payload = {
+              "state": state,
+              "context": "Scan Git commit range for exposed secrets",
+              "description": f"Full-history Gitleaks scan: {state}"[:140],
+              "target_url": (
+                  f'{os.environ["GITHUB_SERVER_URL"]}/'
+                  f'{os.environ["GITHUB_REPOSITORY"]}/actions/runs/{os.environ["GITHUB_RUN_ID"]}'
+              ),
+          }
+          url = (
+              f'https://api.github.com/repos/{os.environ["GITHUB_REPOSITORY"]}'
+              f'/statuses/{os.environ["STATUS_SHA"]}'
+          )
+          request = urllib.request.Request(
+              url,
+              data=json.dumps(payload).encode("utf-8"),
+              headers={
+                  "Authorization": f'Bearer {os.environ["GITHUB_TOKEN"]}',
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          with urllib.request.urlopen(request, timeout=20) as response:
+              result = json.load(response)
+          if result.get("context") != payload["context"] or result.get("state") != state:
+              raise RuntimeError("GitHub did not confirm the required secret-scan commit status.")
+          print(f'Published required commit status "{payload["context"]}" = {state}.')
+          PY
 
   nuget-and-license-audit:
     name: Audit NuGet advisories and license inventory
@@ -100,3 +153,36 @@ jobs:
           path: artifacts/security/**/*
           if-no-files-found: ignore
           retention-days: 30
+ 
+      # Publish the exact legacy context required by main branch protection.
+      - name: Publish required NuGet/license audit status
+        if: always()
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          JOB_RESULT: ${{ job.status }}
+          REPOSITORY: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          $state = if ($env:JOB_RESULT -eq 'success') { 'success' }
+            elseif ($env:JOB_RESULT -eq 'cancelled') { 'error' }
+            else { 'failure' }
+          $payload = @{
+            state = $state
+            context = 'Audit NuGet advisories and license inventory'
+            description = "NuGet advisory and license-manifest audit: $state"
+            target_url = "$($env:SERVER_URL)/$($env:REPOSITORY)/actions/runs/$($env:RUN_ID)"
+          } | ConvertTo-Json -Compress
+          $headers = @{
+            Authorization = "Bearer $env:GITHUB_TOKEN"
+            Accept = 'application/vnd.github+json'
+            'X-GitHub-Api-Version' = '2022-11-28'
+          }
+          $uri = "https://api.github.com/repos/$($env:REPOSITORY)/statuses/$($env:STATUS_SHA)"
+          $result = Invoke-RestMethod -Method Post -Uri $uri -Headers $headers -ContentType 'application/json' -Body $payload
+          if ($result.context -ne 'Audit NuGet advisories and license inventory' -or $result.state -ne $state) {
+            throw 'GitHub did not confirm the required NuGet/license audit commit status.'
+          }
+          Write-Host "Published required commit status '$($result.context)' = $state for $($env:STATUS_SHA)."
