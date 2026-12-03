@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -20,6 +21,7 @@ public sealed class AgentToolExecutor
     private readonly MemoryService _memory;
     private readonly ApiConnectionService? _apiConnections;
     private readonly McpConnectionService? _mcpConnections;
+    private readonly DiagnosticsService? _diagnostics;
     private readonly PermissionBroker _permissionBroker;
     private readonly WorkspacePathPolicy _workspacePathPolicy;
     private readonly WorkspaceFileToolExecutor _workspaceFileTools;
@@ -33,7 +35,8 @@ public sealed class AgentToolExecutor
         ApiConnectionService? apiConnections = null,
         BrowserAutomationService? browser = null,
         TimeSpan? processTimeout = null,
-        McpConnectionService? mcpConnections = null)
+        McpConnectionService? mcpConnections = null,
+        DiagnosticsService? diagnostics = null)
     {
         _processTimeout = processTimeout ?? TimeSpan.FromSeconds(120);
         if (_processTimeout < TimeSpan.FromMilliseconds(1) || _processTimeout > TimeSpan.FromMinutes(10))
@@ -42,6 +45,7 @@ public sealed class AgentToolExecutor
         _memory = memory;
         _apiConnections = apiConnections;
         _mcpConnections = mcpConnections;
+        _diagnostics = diagnostics;
         _permissionBroker = new PermissionBroker();
         _workspacePathPolicy = new WorkspacePathPolicy(_workspaceRoot);
         _workspaceFileTools = new WorkspaceFileToolExecutor(_workspaceRoot, _workspacePathPolicy);
@@ -110,7 +114,10 @@ public sealed class AgentToolExecutor
                 report,
                 token);
 
-        return name switch
+        var startedAt = Stopwatch.GetTimestamp();
+        try
+        {
+            var result = name switch
         {
             "get_current_time" => DateTimeOffset.Now.ToString("F"),
             "get_system_info" => GetSystemInfo(),
@@ -150,6 +157,26 @@ public sealed class AgentToolExecutor
             "save_memory" => await SaveMemoryAsync(GetString(args, "title"), GetString(args, "content"), RequestApprovalAsync, cancellationToken),
             _ => throw new InvalidOperationException($"Tool '{name}' is not registered.")
         };
+            return result;
+        }
+        catch (Exception exception)
+        {
+            _diagnostics?.RecordException("tool_execution_failed", exception, "tools");
+            throw;
+        }
+        finally
+        {
+            var elapsed = Stopwatch.GetElapsedTime(startedAt);
+            _diagnostics?.Record(
+                "tools",
+                "tool_execution_finished",
+                metadata: new Dictionary<string, string>
+                {
+                    ["tool_name"] = name,
+                    ["argument_bytes"] = Encoding.UTF8.GetByteCount(argumentsJson ?? string.Empty).ToString(System.Globalization.CultureInfo.InvariantCulture)
+                },
+                duration: elapsed);
+        }
     }
 
     private static JsonObject Definition(string name, string description, string parametersJson)

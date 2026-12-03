@@ -6,7 +6,10 @@ internal static class CrashLogFormatter
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
 
+        var safeSource = DiagnosticsService.Redact(source);
         var exceptionType = exception?.GetType().FullName ?? "Unknown";
-        return $"[{timestamp:O}] {source}: {exceptionType}{Environment.NewLine}{exception?.StackTrace}{Environment.NewLine}{Environment.NewLine}";
+        var stack = DiagnosticsService.Redact(exception?.StackTrace);
+        var result = $"[{timestamp:O}] {safeSource}: {exceptionType}{Environment.NewLine}{stack}{Environment.NewLine}{Environment.NewLine}";
+        return result;
     }
 }

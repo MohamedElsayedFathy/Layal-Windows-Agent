@@ -49,6 +49,21 @@ public partial class App : Application
         }
         Directory.CreateDirectory(dataRoot);
         _logDirectory = Path.Combine(dataRoot, "logs");
+        AppRuntime.DataRoot = dataRoot;
+        try
+        {
+            var diagnosticsService = new DiagnosticsService(_logDirectory);
+            AppRuntime.DiagnosticsService = diagnosticsService;
+            diagnosticsService.Record("lifecycle", "application_starting", metadata: new Dictionary<string, string>
+            {
+                ["isolated_acceptance"] = dataPaths.IsolatedAcceptance.ToString()
+            });
+        }
+        catch
+        {
+            // Diagnostics are optional and must never prevent the desktop app from starting.
+            AppRuntime.DiagnosticsService = null;
+        }
         RegisterGlobalExceptionLogging();
 
         // Two instances would show two tray icons/mascots and race on the same settings and encrypted stores.
@@ -59,7 +74,6 @@ public partial class App : Application
             return;
         }
 
-        AppRuntime.DataRoot = dataRoot;
         AppRuntime.SettingsStore = new SettingsStore(dataRoot);
         AppRuntime.Settings = AppRuntime.SettingsStore.Load();
         AppRuntime.SecretStore = new DpapiSecretStore(Path.Combine(dataRoot, "secrets", "ai-provider.dpapi"));
@@ -94,7 +108,7 @@ public partial class App : Application
         AppRuntime.ApiConnectionService = new ApiConnectionService(Path.Combine(dataRoot, "api-connections.dpapi"));
         AppRuntime.McpConnectionService = new McpConnectionService(Path.Combine(dataRoot, "mcp-servers.dpapi"));
         AppRuntime.BrowserAutomationService = new BrowserAutomationService(dataRoot);
-        AppRuntime.AgentToolExecutor = new AgentToolExecutor(AppRuntime.WorkspaceRoot, AppRuntime.MemoryService, AppRuntime.ApiConnectionService, AppRuntime.BrowserAutomationService, mcpConnections: AppRuntime.McpConnectionService);
+        AppRuntime.AgentToolExecutor = new AgentToolExecutor(AppRuntime.WorkspaceRoot, AppRuntime.MemoryService, AppRuntime.ApiConnectionService, AppRuntime.BrowserAutomationService, mcpConnections: AppRuntime.McpConnectionService, diagnostics: AppRuntime.DiagnosticsService);
         AppRuntime.NativeLearningService = new NativeLearningService(Path.Combine(dataRoot, "native-learning.dpapi"));
         AppRuntime.NativeLanguageParser = new NativeLanguageParser(AppRuntime.NativeLearningService);
         AppRuntime.NativeConversationEngine = new NativeConversationEngine(AppRuntime.NativeLanguageParser, AppRuntime.NativeLearningService, AppRuntime.MemoryService);
@@ -375,6 +389,12 @@ public partial class App : Application
 
     private void WriteCrashLog(string source, Exception? exception)
     {
+        if (exception is not null)
+        {
+            try { AppRuntime.DiagnosticsService?.RecordException(source, exception); }
+            catch { /* structured diagnostics must never escalate the original failure */ }
+        }
+
         try
         {
             Directory.CreateDirectory(_logDirectory);

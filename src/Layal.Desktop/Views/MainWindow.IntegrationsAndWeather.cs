@@ -393,6 +393,21 @@ public partial class MainWindow
         window.ShowDialog();
     }
 
+    private void ManageDiagnosticsButton_Click(object sender, RoutedEventArgs e)
+    {
+        var diagnostics = AppRuntime.DiagnosticsService;
+        if (diagnostics is null)
+        {
+            SetChatActivityStatus(IsArabic
+                ? "خدمة التشخيص المحلي غير متاحة حاليًا."
+                : "Local diagnostics is unavailable right now.");
+            return;
+        }
+
+        var window = new DiagnosticsWindow(diagnostics, IsArabic) { Owner = this };
+        window.ShowDialog();
+    }
+
     private void ClockTimer_Tick(object? sender, EventArgs e) => UpdateClockDisplay();
 
     private async void WeatherRefreshTimer_Tick(object? sender, EventArgs e)
