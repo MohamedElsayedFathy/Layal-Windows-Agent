@@ -140,7 +140,7 @@ public sealed class NativeAgentOrchestrator
                 throw new InvalidOperationException($"The native planner supports at most {MaximumPlanSteps} plan steps. Nothing was executed.");
 
             if (commands.Count > 1)
-                Log($"Parsed the complete request into {commands.Count} commands; every command matched a native native rule set.");
+                Log($"Parsed the complete request into {commands.Count} commands; every command matched a verified native rule.");
             Log($"Native plan created: {plan.Count} bounded step(s).");
             foreach (var step in plan)
                 Log("Planned: " + step.Description);
