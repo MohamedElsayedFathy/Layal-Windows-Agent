@@ -20,6 +20,7 @@ public partial class VisionCameraWindow : System.Windows.Window
     // OpenCV CAP_PROP_READ_TIMEOUT_MSEC identifier (the pinned wrapper lacks the enum name).
     private const int CaptureReadTimeoutProperty = 54;
     private readonly OnvifCameraDiscoveryService _onvifDiscovery = new();
+    private readonly CameraRecordingService _cameraRecording = new();
     private readonly ObservableCollection<OnvifCameraDevice> _discoveredCameras = new();
     private VideoCapture? _capture;
     private bool _isNetworkCamera;
@@ -105,6 +106,14 @@ public partial class VisionCameraWindow : System.Windows.Window
             ? "يرسل لقطة ثابتة واحدة إلى النموذج المحلي فقط بعد موافقة صريحة؛ لا يوجد fallback سحابي."
             : "Sends one still image to the local model only after explicit approval; no cloud fallback is available.");
         CloseCameraButton.Content = _isArabic ? "إيقاف الكاميرا" : "Stop camera";
+        StartRecordingButton.Content = _isArabic ? "بدء تسجيل الفيديو" : "Start video recording";
+        StopRecordingButton.Content = _isArabic ? "إيقاف التسجيل" : "Stop recording";
+        AutomationProperties.SetName(StartRecordingButton, _isArabic ? "بدء تسجيل فيديو محلي" : "Start local video recording");
+        AutomationProperties.SetHelpText(StartRecordingButton, _isArabic
+            ? "بعد الموافقة يسجل فيديو صامتًا محليًا بحد أقصى خمس دقائق أو 100 ميجابايت."
+            : "After consent, records silent local video for up to five minutes or 100 MiB.");
+        AutomationProperties.SetName(StopRecordingButton, _isArabic ? "إيقاف تسجيل الفيديو المحلي" : "Stop local video recording");
+        UpdateCameraRecordingControls();
         ScanNetworkCamerasButton.Content = _isArabic ? "فحص كاميرات الشبكة المحلية" : "Scan local network cameras";
         UseLocalCameraButton.Content = _isArabic ? "استخدام كاميرا الكمبيوتر" : "Use computer camera";
         ConnectNetworkCameraButton.Content = _isArabic ? "الاتصال بالكاميرا" : "Connect to camera";
@@ -353,6 +362,17 @@ public partial class VisionCameraWindow : System.Windows.Window
 
             ClearLatestFrame();
             _latestJpeg = bytes;
+            if (_cameraRecording.IsRecording &&
+                !_cameraRecording.WriteJpegFrame(
+                    bytes,
+                    AppRuntime.Settings.PrivacyShieldEnabled,
+                    AppRuntime.IsExiting,
+                    _isClosing))
+            {
+                CameraStatusText.Text = _isArabic
+                    ? "تم إيقاف التسجيل تلقائيًا بسبب حد المدة/الحجم أو تغير حالة الخصوصية."
+                    : "Recording stopped automatically due to a duration/size limit or privacy lifecycle change.";
+            }
             using var stream = new MemoryStream(bytes, writable: false);
             var bitmap = new BitmapImage();
             bitmap.BeginInit();
@@ -363,11 +383,14 @@ public partial class VisionCameraWindow : System.Windows.Window
             CameraPreview.Source = bitmap;
             AnalyzeCurrentFrameButton.IsEnabled = _localVisionAvailable;
             ScanSurroundingsButton.IsEnabled = _localVisionAvailable;
+            UpdateCameraRecordingControls();
         }
         catch (Exception ex)
         {
+            if (_cameraRecording.IsRecording)
+                StopCameraRecording();
             if (!_isClosing && ReferenceEquals(source, _capture))
-                CameraStatusText.Text = (_isArabic ? "تعذر قراءة إطار الكاميرا: " : "Could not read a camera frame: ") + SafeCameraError(ex);
+                CameraStatusText.Text = (_isArabic ? "تعذر قراءة/تسجيل إطار الكاميرا: " : "Could not read/record a camera frame: ") + SafeCameraError(ex);
         }
         finally
         {
@@ -518,6 +541,7 @@ public partial class VisionCameraWindow : System.Windows.Window
             return;
         }
 
+        StopCameraRecording();
         _switchingSource = true;
         ConnectNetworkCameraButton.IsEnabled = false;
         ScanNetworkCamerasButton.IsEnabled = false;
@@ -654,6 +678,7 @@ public partial class VisionCameraWindow : System.Windows.Window
     {
         if (_switchingSource || !PrivacyShieldPolicy.CanStartCapture(
                 AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting)) return;
+        StopCameraRecording();
         _switchingSource = true;
         UseLocalCameraButton.IsEnabled = false;
         ConnectNetworkCameraButton.IsEnabled = false;
@@ -733,6 +758,7 @@ public partial class VisionCameraWindow : System.Windows.Window
     /// <summary>Stops the camera immediately and discards its latest in-memory frame.</summary>
     public void StopForPrivacyShield()
     {
+        StopCameraRecording();
         _isClosing = true;
         _captureReady = false;
         _lifetimeCancellation.Cancel();
@@ -903,10 +929,104 @@ public partial class VisionCameraWindow : System.Windows.Window
         ScanSurroundingsRequested?.Invoke(_latestJpeg.ToArray());
     }
 
+    private void StartRecordingButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_cameraRecording.IsRecording) return;
+        if (!_captureReady || _latestJpeg is not { Length: > 0 } || _switchingSource || _isClosing ||
+            !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+        {
+            CameraStatusText.Text = _isArabic
+                ? "لا يمكن بدء التسجيل قبل تشغيل الكاميرا وظهور إطار، ومع إيقاف درع الخصوصية."
+                : "Recording requires an active camera frame and the privacy shield to be off.";
+            UpdateCameraRecordingControls();
+            return;
+        }
+
+        string folder;
+        try
+        {
+            folder = CameraRecordingService.GetRecordingDirectory();
+        }
+        catch (Exception ex)
+        {
+            CameraStatusText.Text = (_isArabic ? "تعذر تحديد مجلد التسجيل المحلي: " : "Could not resolve the local recording folder: ") + SafeCameraError(ex);
+            return;
+        }
+
+        var consent = LayalDialogService.Show(this,
+            _isArabic
+                ? $"سيبدأ تسجيل فيديو صامت من الكاميرا الحالية. لن يتم تسجيل الصوت أو الميكروفون ولن يُرفع الملف إلى أي مكان. يُحفظ الملف محليًا في:\n{folder}\nالحد الأقصى خمس دقائق أو 100 ميجابايت. الملف غير مشفر وقد يحتوي مشاهد خاصة. هل توافق على بدء التسجيل؟"
+                : $"Start silent video recording from the current camera? No microphone or audio is recorded, and the file is never uploaded. Local folder:\n{folder}\nMaximum duration: five minutes or 100 MiB. The file is not encrypted and may contain private scenes. Do you consent?",
+            _isArabic ? "موافقة صريحة على تسجيل الكاميرا" : "Explicit camera recording consent",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+        if (consent != MessageBoxResult.Yes ||
+            !CameraRecordingPolicy.CanStart(
+                _captureReady, _latestJpeg is { Length: > 0 }, consent == MessageBoxResult.Yes,
+                AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting, _isClosing))
+        {
+            CameraStatusText.Text = _isArabic ? "لم يبدأ التسجيل؛ لم يتم منح الموافقة أو تغيرت حالة الخصوصية." : "Recording was not started; consent was not granted or privacy state changed.";
+            UpdateCameraRecordingControls();
+            return;
+        }
+
+        try
+        {
+            var path = _cameraRecording.Start(_latestJpeg!);
+            CameraStatusText.Text = _isArabic
+                ? "بدأ تسجيل فيديو صامت محليًا: " + path
+                : "Silent local video recording started: " + path;
+        }
+        catch (Exception ex)
+        {
+            CameraStatusText.Text = (_isArabic ? "تعذر بدء تسجيل الفيديو: " : "Could not start video recording: ") + SafeCameraError(ex);
+        }
+        UpdateCameraRecordingControls();
+    }
+
+    private void StopRecordingButton_Click(object sender, RoutedEventArgs e)
+    {
+        StopCameraRecording();
+    }
+
+    private void StopCameraRecording()
+    {
+        if (!_cameraRecording.IsRecording)
+        {
+            UpdateCameraRecordingControls();
+            return;
+        }
+
+        try
+        {
+            var path = _cameraRecording.Stop();
+            if (!_isClosing)
+                CameraStatusText.Text = _isArabic
+                    ? "تم حفظ تسجيل الفيديو محليًا: " + (path ?? string.Empty)
+                    : "Local video recording saved: " + (path ?? string.Empty);
+        }
+        catch (Exception ex)
+        {
+            if (!_isClosing)
+                CameraStatusText.Text = (_isArabic ? "تعذر إغلاق ملف التسجيل بأمان: " : "Could not finalize the recording file safely: ") + SafeCameraError(ex);
+        }
+        UpdateCameraRecordingControls();
+    }
+
+    private void UpdateCameraRecordingControls()
+    {
+        if (StartRecordingButton is null || StopRecordingButton is null) return;
+        StartRecordingButton.IsEnabled = !_cameraRecording.IsRecording && _captureReady &&
+            _latestJpeg is { Length: > 0 } && !_switchingSource && !_isClosing &&
+            !AppRuntime.Settings.PrivacyShieldEnabled && !AppRuntime.IsExiting;
+        StopRecordingButton.IsEnabled = _cameraRecording.IsRecording;
+    }
+
     private void CloseCameraButton_Click(object sender, RoutedEventArgs e) => Close();
 
     private async void VisionCameraWindow_Closed(object? sender, EventArgs e)
     {
+        StopCameraRecording();
         _isClosing = true;
         _captureReady = false;
         _lifetimeCancellation.Cancel();
@@ -927,6 +1047,7 @@ public partial class VisionCameraWindow : System.Windows.Window
         try { _capture?.Release(); } catch { }
         _capture?.Dispose();
         _capture = null;
+        _cameraRecording.Dispose();
         CameraPasswordInput.Clear();
         ClearLatestFrame();
         try { _lifetimeCancellation.Dispose(); } catch { }
