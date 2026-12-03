@@ -71,6 +71,13 @@
                         AutomationProperties.HelpText="لا يتوفر تحليل للمشهد أو مسح ثلاثي الأبعاد في النواة الحالية."/>
                 <Button x:Name="AnalyzeCurrentFrameButton" Content="تحليل اللقطة محليًا"
                         MinWidth="150" Margin="4,0"/>
+                <Button x:Name="StartRecordingButton" Content="بدء تسجيل الفيديو" Click="StartRecordingButton_Click"
+                        MinWidth="150" Margin="4,0"
+                        AutomationProperties.Name="بدء تسجيل فيديو محلي"
+                        AutomationProperties.HelpText="يتطلب موافقة صريحة؛ يسجل الفيديو دون صوت ويحفظه محليًا لمدة تصل إلى خمس دقائق أو 100 ميجابايت."/>
+                <Button x:Name="StopRecordingButton" Content="إيقاف التسجيل" Click="StopRecordingButton_Click"
+                        MinWidth="120" Margin="4,0" IsEnabled="False"
+                        AutomationProperties.Name="إيقاف تسجيل الفيديو المحلي"/>
                 <Button x:Name="CloseCameraButton" Content="إيقاف الكاميرا" Click="CloseCameraButton_Click" MinWidth="120" Margin="4,0"/>
             </WrapPanel>
             <TextBlock x:Name="CameraStatusText" Text="جارٍ تهيئة الكاميرا..." TextWrapping="Wrap"
