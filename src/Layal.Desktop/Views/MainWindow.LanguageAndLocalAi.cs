@@ -541,7 +541,7 @@ public partial class MainWindow
         if (string.IsNullOrEmpty(TaskResult.Text)) SetAccessibleStatusText(TaskResult, ar ? "لم تُنفذ أي عملية بعد." : "No operation has been run yet.");
 
         SkillsHeading.Text = ar ? "مدير المهارات" : "Skills manager";
-        SkillsDescription.Text = ar ? "استيراد حزمة ZIP والتحقق من SKILL.md. لا يتم استخراج الحزمة أو تشغيل سكربتاتها." : "Import a ZIP and validate SKILL.md. The package is stored without extraction or script execution.";
+        SkillsDescription.Text = ar ? "استورد حزم المهارات وافحصها. يمكن تشغيل نقطة دخول PowerShell واحدة داخل Windows Sandbox بعد موافقة صريحة؛ لا يتم تشغيل السكربت على جهازك مباشرة." : "Import and inspect skill packages. One PowerShell entry point can run inside Windows Sandbox after explicit approval; scripts never run directly on the host.";
         SkillsEmptyStateText.Text = ar
             ? "لا توجد مهارات مثبتة. استورد ملف ZIP أو مجلدًا من GitHub للبدء."
             : "No skills installed. Import a ZIP or GitHub folder to get started.";
@@ -554,6 +554,9 @@ public partial class MainWindow
         AutomationProperties.SetName(SkillDetailEmptyStateText, ar ? "لا توجد مهارة مختارة" : "No skill selected");
         ImportSkillButton.Content = ar ? "استيراد ZIP" : "Import ZIP";
         RefreshSkillsButton.Content = ar ? "تحديث القائمة" : "Refresh list";
+        RunSkillInSandboxButton.Content = ar ? "تشغيل داخل Sandbox" : "Run in Windows Sandbox";
+        AutomationProperties.SetName(RunSkillInSandboxButton, ar ? "تشغيل المهارة داخل Windows Sandbox" : "Run skill inside Windows Sandbox");
+        AutomationProperties.SetHelpText(RunSkillInSandboxButton, ar ? "يتطلب تحديد مهارة واحدة وموافقة منفصلة. إذا لم يتوفر Sandbox فلن يتم تشغيل السكربت." : "Select exactly one skill and approve each run. If Sandbox is unavailable, the script will not run.");
         RecentTasksGroup.Header = ar ? "المهام السابقة" : "Recent tasks";
         ImportGitHubSkillButton.Content = ar ? "استيراد من GitHub" : "Import from GitHub";
         GitHubSkillUrlInput.ToolTip = ar ? "رابط مستودع أو مجلد يحتوي على SKILL.md" : "Repository or directory URL containing SKILL.md";
