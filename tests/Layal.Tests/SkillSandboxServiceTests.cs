@@ -35,7 +35,7 @@ public sealed class SkillSandboxServiceTests
 
         Assert.AreEqual(expected, checkedPath);
         Assert.AreEqual(expected, resolved);
-        Assert.IsFalse(resolved.EndsWith(@"WindowsApps\\wsb.exe", StringComparison.OrdinalIgnoreCase));
+        Assert.AreEqual(packageFamilyName, Path.GetFileName(Path.GetDirectoryName(resolved)));
     }
 
     [TestMethod]
