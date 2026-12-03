@@ -121,10 +121,11 @@ public static class ModelCapabilityRouter
                 rejected,
                 "No explicit preferred profile was supplied and automatic fallback is disabled.");
 
+        // RequireLocal has already filtered remote profiles above. For unrestricted
+        // tasks, prefer the freshest verified evidence rather than silently favoring local
+        // profiles when the caller did not request a local route.
         var selected = eligible
-            .OrderByDescending(item => request.RequireLocal && item.IsLocal)
-            .ThenByDescending(item => item.IsLocal)
-            .ThenByDescending(item => item.VerifiedAtUtc)
+            .OrderByDescending(item => item.VerifiedAtUtc)
             .ThenBy(item => item.ProviderName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(item => item.ModelId, StringComparer.OrdinalIgnoreCase)
             .FirstOrDefault();
