@@ -95,6 +95,8 @@ public partial class MainWindow : Window
     private string? _localVoiceSetupError;
     private bool _localVoiceSetupAttempted;
     private bool _localVoiceRecordingActive;
+    // Session-level consent permits sequential half-duplex turns until explicitly ended.
+    private bool _continuousVoiceSessionActive;
     private readonly SemaphoreSlim _localAiSetupGate = new(1, 1);
     private CancellationTokenSource? _localAiSetupCancellation;
     private readonly DispatcherTimer _speechRecordingTimer = new() { Interval = TimeSpan.FromSeconds(1) };
