@@ -16,6 +16,45 @@ namespace Layal.Tests;
 public sealed class SkillSandboxServiceTests
 {
     [TestMethod]
+    public void SandboxCliResolutionUsesOnlyThePerUserWindowsAppsAlias()
+    {
+        using var temp = new TestTempDirectory();
+        var expected = Path.GetFullPath(Path.Combine(
+            temp.Path, "Microsoft", "WindowsApps", "wsb.exe"));
+        var checkedPath = string.Empty;
+
+        var resolved = WindowsSandboxCommandRunner.ResolveExecutablePath(
+            temp.Path,
+            path =>
+            {
+                checkedPath = path;
+                return true;
+            });
+
+        Assert.AreEqual(expected, checkedPath);
+        Assert.AreEqual(expected, resolved);
+    }
+
+    [TestMethod]
+    public void SandboxCliResolutionFailsClosedWhenTheAliasIsMissing()
+    {
+        using var temp = new TestTempDirectory();
+
+        var exception = Assert.ThrowsExactly<FileNotFoundException>(() =>
+            WindowsSandboxCommandRunner.ResolveExecutablePath(temp.Path, _ => false));
+
+        StringAssert.Contains(exception.FileName ?? string.Empty, "wsb.exe");
+        StringAssert.Contains(exception.Message, "no PATH fallback");
+    }
+
+    [TestMethod]
+    public void SandboxCliResolutionRejectsAnUnavailableLocalAppDataRoot()
+    {
+        Assert.ThrowsExactly<FileNotFoundException>(() =>
+            WindowsSandboxCommandRunner.ResolveExecutablePath(" ", _ => true));
+    }
+
+    [TestMethod]
     public void SandboxConfigurationDisablesNetworkAndHostDeviceRedirectionAndMapsInputReadOnly()
     {
         using var temp = new TestTempDirectory();
