@@ -61,6 +61,83 @@ public partial class MainWindow
         }
     }
 
+    private bool _isSkillSandboxRunInProgress;
+
+    private void SkillsList_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
+        UpdateSkillSandboxButtonState();
+
+    private void UpdateSkillSandboxButtonState()
+    {
+        if (RunSkillInSandboxButton is null || SkillsList is null)
+            return;
+        RunSkillInSandboxButton.IsEnabled =
+            !_isSkillSandboxRunInProgress && SkillsList.SelectedItems.Count == 1;
+    }
+
+    private async void RunSkillInSandboxButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (SkillsList.SelectedItems.Count != 1 || SkillsList.SelectedItem is not SkillRecord selectedSkill)
+        {
+            SetAccessibleStatusText(SkillsResult,
+                IsArabic ? "حدد مهارة واحدة فقط لتشغيلها داخل Sandbox." : "Select exactly one skill to run inside Sandbox.");
+            SkillsResult.Foreground = ThemeBrush("Layal.Warning", System.Windows.Media.Brushes.DarkGoldenrod);
+            UpdateSkillSandboxButtonState();
+            return;
+        }
+
+        _isSkillSandboxRunInProgress = true;
+        UpdateSkillSandboxButtonState();
+        SetAccessibleStatusText(SkillsResult,
+            IsArabic ? "جارٍ التحقق من الحزمة وتجهيز بيئة Windows Sandbox..." : "Verifying the package and preparing Windows Sandbox...");
+        SkillsResult.Foreground = ThemeBrush("Layal.Cyan", System.Windows.Media.Brushes.SteelBlue);
+        try
+        {
+            var result = await AppRuntime.SkillSandboxService.RunAsync(
+                selectedSkill,
+                (approval, cancellationToken) =>
+                {
+                    var message = IsArabic
+                        ? $"ستُشغّل المهارة: {approval.SkillName}\nنقطة الدخول: {approval.ScriptEntryPoint}\n\n{approval.SandboxSummary}\n\nلا تعرض واجهة Sandbox مخرجات stdout/stderr؛ سيُعرض رمز الخروج فقط. هل توافق على هذه العملية؟"
+                        : $"Skill: {approval.SkillName}\nEntry point: {approval.ScriptEntryPoint}\n\n{approval.SandboxSummary}\n\nThe Sandbox CLI does not expose stdout/stderr; only the exit code is reported. Approve this run?";
+                    // SkillSandboxService uses background I/O; marshal the dialog to the WPF UI thread.
+                    var answer = Dispatcher.Invoke(() => LayalDialogService.Show(
+                        this,
+                        message,
+                        IsArabic ? "موافقة تشغيل مهارة معزولة" : "Approve isolated skill execution",
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Warning));
+                    return Task.FromResult(answer == MessageBoxResult.Yes);
+                });
+
+            SetAccessibleStatusText(SkillsResult, result.Message);
+            SkillsResult.Foreground = result.Executed && result.ExitCode == 0 && result.SandboxStopped
+                ? ThemeBrush("Layal.Success", System.Windows.Media.Brushes.ForestGreen)
+                : result.SandboxStopped
+                    ? ThemeBrush("Layal.Warning", System.Windows.Media.Brushes.DarkGoldenrod)
+                    : ThemeBrush("Layal.Danger", System.Windows.Media.Brushes.Firebrick);
+        }
+        catch (OperationCanceledException)
+        {
+            SetAccessibleStatusText(SkillsResult,
+                IsArabic ? "تم إلغاء تشغيل المهارة؛ لم يتم استخدام تشغيل بديل على الجهاز المضيف." : "Skill execution was cancelled; no host execution fallback was used.");
+            SkillsResult.Foreground = ThemeBrush("Layal.Warning", System.Windows.Media.Brushes.DarkGoldenrod);
+        }
+        catch (Exception ex)
+        {
+            SetAccessibleStatusText(SkillsResult, UiLocalization.FormatTechnicalError(
+                "تعذر تشغيل المهارة داخل Windows Sandbox",
+                "Skill execution in Windows Sandbox failed",
+                ex,
+                IsArabic));
+            SkillsResult.Foreground = ThemeBrush("Layal.Danger", System.Windows.Media.Brushes.Firebrick);
+        }
+        finally
+        {
+            _isSkillSandboxRunInProgress = false;
+            UpdateSkillSandboxButtonState();
+        }
+    }
+
     private void RefreshSkillButton_Click(object sender, RoutedEventArgs e) => RefreshSkills();
     private void RefreshSkillsButton_Click(object sender, RoutedEventArgs e) => RefreshSkills();
 
