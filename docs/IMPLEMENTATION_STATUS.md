@@ -31,18 +31,19 @@
 |---|---|---|
 | [#314](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/314) | Bounded local plan proposals | Draft; build/security/NuGet passed; loopback-model acceptance and general planning remain open. |
 | [#315](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/315) | Manual interruption of spoken replies | Draft; build/security/NuGet passed; real microphone/speaker acceptance remains open. |
-| [#319](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/319) | Multilingual linguistic reference 2.4.0 | Draft; reference tests passed; not an audio-quality benchmark. |
+| [#319](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/319) | Multilingual linguistic reference 2.4.0 | Open / ready for review; CI passed; not an audio-quality benchmark. |
+| [#328](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/328) | Consented local silent camera recording | Draft; build/security/NuGet passed; camera/codec/playback acceptance remains open. |
 | [#324](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/324) | Roadmap/status/traceability reconciliation | Draft; build/security/PowerShell acceptance passed before #325 merged; baseline refresh required. |
 | [#326](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/326) | Continuous consented half-duplex voice sessions | Draft, stacked on #315; no full-duplex/VAD/echo cancellation. |
-| [#327](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/327) | DPAPI-protected diagnostics log | Draft; current-user DPAPI per event and legacy log migration; CI to confirm. |
+| [#327](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/327) | DPAPI-protected diagnostics log | Draft; build/security/NuGet passed; current-user migration acceptance remains open. |
 
 PRs #310, #312, #313, #316 and #325 are merged. Device acceptance, legal approval and independent feature gaps remain open.
 
 ### Remaining product gates
 
-- Speech: Whisper.cpp and VoiceTut are present; linguistic reference 2.3.0 is in main via PR #311. Draft PR #319 proposes reference 2.4.0 but is not yet in main. There are no consented golden WAV recordings with human-approved transcripts, so no measured WER/CER/MOS result exists. Full-duplex voice is not accepted. Draft PR #315 adds manual push-to-interrupt while TTS is active; after speech cancellation a fresh microphone-consent dialog is required. No simultaneous mic capture, VAD, or acoustic echo cancellation is claimed.
+- Speech: Whisper.cpp and VoiceTut are present; linguistic reference 2.3.0 is in main via PR #311. Open PR #319 (ready for review) proposes reference 2.4.0 but is not yet in main. There are no consented golden WAV recordings with human-approved transcripts, so no measured WER/CER/MOS result exists. Draft PR #326 proposes a consented half-duplex session; full-duplex voice is not implemented or accepted. Draft PR #315 adds manual push-to-interrupt while TTS is active; after speech cancellation a fresh microphone-consent dialog is required. No simultaneous mic capture, VAD, or acoustic echo cancellation is claimed.
 - Planning: NativeLanguageParser/NativeAgentOrchestrator remain deterministic and bounded. Draft PR #314 adds optional loopback-only text proposals for a single unknown request, then strictly re-parses and allow-lists every command; high-impact intents remain explicit-user-command paths. It is not a general adaptive planner or open-ended cognition.
-- Vision: images can be analyzed only through an explicitly configured loopback local multimodal model after consent. A separate Layal-owned CV engine, video understanding/tracking and 3D scene reconstruction remain unimplemented.
+- Vision: images can be analyzed only through an explicitly configured loopback local multimodal model after consent. Draft PR #328 adds consented silent local video recording on its branch; a separate Layal-owned CV engine, video understanding/tracking and 3D scene reconstruction remain unimplemented.
 - Skills: ZIP/GitHub import and validation exist; opt-in Windows Sandbox execution was merged through PR #312. Do not promote the runtime until live Windows Sandbox isolation acceptance passes.
 - Storage: DPAPI-protected SQLite stores, WorkspaceSnapshotService and the end-user backup/restore UI are in main after PR #313. A real-profile round-trip on Windows remains to be verified.
 - Performance: the current-process metrics service exists; adaptive camera policy was merged in PR #309; physical CPU/RAM/VRAM/latency measurements remain open.
