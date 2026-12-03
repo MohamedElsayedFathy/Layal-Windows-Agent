@@ -58,7 +58,7 @@ if ($SelfTest) {
     return
 }
 
-if (-not $IsWindows) { throw 'Field performance collection requires an interactive Windows device.' }
+if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'Field performance collection requires an interactive Windows device.' }
 
 if ($ProcessId -eq 0) {
     $candidates = @(Get-Process -Name 'Layal' -ErrorAction SilentlyContinue)
