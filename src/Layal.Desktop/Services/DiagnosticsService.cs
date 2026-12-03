@@ -279,6 +279,9 @@ public sealed class DiagnosticsService
         if (!File.Exists(path))
             return;
 
+        if (new FileInfo(path).Length > MaximumLogBytes)
+            throw new IOException("The existing diagnostics log exceeds the migration size limit.");
+
         var lines = File.ReadAllLines(path);
         var protectedLines = new List<string>(lines.Length);
         foreach (var line in lines)
@@ -287,6 +290,20 @@ public sealed class DiagnosticsService
                 continue;
             protectedLines.Add(HasProtectedLogPrefix(line) ? line : ProtectLegacyLine(line));
         }
+
+        // DPAPI and base64 add storage overhead. Keep the newest complete records within the
+        // same per-file bound used by normal appends; never write a single oversized record.
+        long protectedBytes = protectedLines.Sum(line => (long)Encoding.UTF8.GetByteCount(line) + Environment.NewLine.Length);
+        var firstRetained = 0;
+        while (protectedBytes > MaximumLogBytes && firstRetained < protectedLines.Count)
+        {
+            protectedBytes -= Encoding.UTF8.GetByteCount(protectedLines[firstRetained]) + Environment.NewLine.Length;
+            firstRetained++;
+        }
+        if (protectedBytes > MaximumLogBytes)
+            throw new InvalidDataException("The protected diagnostics log cannot fit within the configured size limit.");
+        if (firstRetained > 0)
+            protectedLines = protectedLines.Skip(firstRetained).ToList();
 
         var temporaryPath = path + ".dpapi-migration.tmp";
         try
