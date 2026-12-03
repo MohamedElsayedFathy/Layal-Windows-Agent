@@ -78,6 +78,7 @@ public partial class App : Application
         AppRuntime.Settings = AppRuntime.SettingsStore.Load();
         AppRuntime.SecretStore = new DpapiSecretStore(Path.Combine(dataRoot, "secrets", "ai-provider.dpapi"));
         AppRuntime.SkillPackageService = new SkillPackageService(Path.Combine(dataRoot, "Skills"));
+        AppRuntime.SkillSandboxService = new SkillSandboxService(AppRuntime.SkillPackageService);
         AppRuntime.MemoryService = new MemoryService(Path.Combine(dataRoot, "memory-notes.dpapi"));
         AppRuntime.TaskHistoryService = new TaskHistoryService(Path.Combine(dataRoot, "agent-tasks.dpapi"));
         AppRuntime.ReminderService = new ReminderService(Path.Combine(dataRoot, "reminders.dpapi"));
