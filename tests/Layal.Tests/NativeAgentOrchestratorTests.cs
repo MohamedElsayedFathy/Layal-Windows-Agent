@@ -39,7 +39,7 @@ public sealed class NativeAgentOrchestratorTests
         Assert.AreEqual("Failed", task.Status);
         Assert.IsFalse(approvalCalled, "An unknown intent must not reach any tool approval or execution.");
         Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
-        StringAssert.Contains(task.Result, "Nothing was executed");
+        StringAssert.Contains(task.Result, "No tool action was executed");
         Assert.IsTrue(events.Any(item => item.Contains("no model fallback", StringComparison.OrdinalIgnoreCase)));
         Assert.IsTrue(learning.GetRecentExperiences().Any(item =>
             item.Intent == NativeIntent.Unknown.ToString() && !item.Verified));
@@ -524,7 +524,7 @@ public sealed class NativeAgentOrchestratorTests
         Assert.AreEqual("Failed", task.Status);
         Assert.AreEqual(0, approvals);
         Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
-        Assert.IsTrue(task.Result.Contains("unsupported or ambiguous command", StringComparison.OrdinalIgnoreCase));
+        Assert.IsTrue(task.Result.Contains("unsupported, high-impact, or ambiguous command", StringComparison.OrdinalIgnoreCase));
         Assert.IsFalse(learning.GetRecentExperiences().Any(item =>
             item.Intent == "ModelAssistedPlan" && item.Verified));
     }
