@@ -116,7 +116,7 @@ public partial class VisionCameraWindow : System.Windows.Window
             : "Opens the local clips folder for manual export or deletion; Layal never auto-deletes recordings.");
         AutomationProperties.SetName(StartRecordingButton, _isArabic ? "بدء تسجيل فيديو محلي" : "Start local video recording");
         AutomationProperties.SetHelpText(StartRecordingButton, _isArabic
-            ? "بعد الموافقة يسجل فيديو صامتًا محليًا بحد أقصى خمس دقائق أو 100 ميجابايت."
+            ? "بعد الموافقة يسجل فيديو صامتًا محليًا بحد أقصى خمس دقائق أو 100 ميجابايت للمقطع و500 ميجابايت إجمالًا."
             : "After consent, records silent local video for up to five minutes or 100 MiB.");
         AutomationProperties.SetName(StopRecordingButton, _isArabic ? "إيقاف تسجيل الفيديو المحلي" : "Stop local video recording");
         UpdateCameraRecordingControls();
@@ -961,7 +961,7 @@ public partial class VisionCameraWindow : System.Windows.Window
 
         var consent = LayalDialogService.Show(this,
             _isArabic
-                ? $"سيبدأ تسجيل فيديو صامت من الكاميرا الحالية. لن يتم تسجيل الصوت أو الميكروفون ولن يُرفع الملف إلى أي مكان. يُحفظ الملف محليًا في:\n{folder}\nالحد الأقصى خمس دقائق أو 100 ميجابايت. الملف غير مشفر وقد يحتوي مشاهد خاصة. هل توافق على بدء التسجيل؟"
+                ? $"سيبدأ تسجيل فيديو صامت من الكاميرا الحالية. لن يتم تسجيل الصوت أو الميكروفون ولن يُرفع الملف إلى أي مكان. يُحفظ الملف محليًا في:\n{folder}\nالحد الأقصى خمس دقائق أو 100 ميجابايت للمقطع، و500 ميجابايت إجمالًا. الملف غير مشفر وقد يحتوي مشاهد خاصة. هل توافق على بدء التسجيل؟"
                 : $"Start silent video recording from the current camera? No microphone or audio is recorded, and the file is never uploaded. Local folder:\n{folder}\nMaximum duration: five minutes or 100 MiB per clip; total storage budget: 500 MiB. The file is not encrypted and may contain private scenes. Do you consent?",
             _isArabic ? "موافقة صريحة على تسجيل الكاميرا" : "Explicit camera recording consent",
             MessageBoxButton.YesNo, MessageBoxImage.Warning);
@@ -1035,6 +1035,8 @@ public partial class VisionCameraWindow : System.Windows.Window
         {
             var folder = CameraRecordingService.GetRecordingDirectory();
             Directory.CreateDirectory(folder);
+            if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0)
+                throw new IOException("The recordings folder cannot be a reparse point.");
             Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true });
         }
         catch (Exception ex)
