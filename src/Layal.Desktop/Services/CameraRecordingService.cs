@@ -62,7 +62,7 @@ public sealed class CameraRecordingService : IDisposable
                 throw new IOException("The local camera-recording directory cannot be a reparse point.");
 
             _existingStorageBytes = GetStoredRecordingBytes(directory);
-            if (CameraRecordingPolicy.HasReachedStorageLimit(_existingStorageBytes, 0))
+            if (CameraRecordingPolicy.HasReachedStorageLimit(_existingStorageBytes, CameraRecordingPolicy.MaximumRecordingBytes))
                 throw new InvalidOperationException("The 500 MiB local recording budget is full. Open the recording folder and explicitly export or delete older clips before recording again.");
 
             var timestamp = DateTimeOffset.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
