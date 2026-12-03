@@ -25,35 +25,158 @@ public sealed class WindowsSandboxCommandRunner : ISkillSandboxCommandRunner
 {
     private const int MaximumCliOutputCharacters = 16 * 1024;
 
+    private const string TrustedSandboxPackageName = "WindowsSandbox";
+    private const string TrustedSandboxPublisher =
+        "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US";
+
     /// <summary>
-    /// Resolves only the current user's Windows app-execution alias for Windows Sandbox.
-    /// No PATH search or host-shell fallback is permitted.
+    /// Resolves the package-specific Windows Sandbox execution alias. The user-selectable
+    /// WindowsApps\\wsb.exe alias is deliberately not trusted because Windows Settings can
+    /// assign that generic alias to a different package.
     /// </summary>
     public static string ResolveExecutablePath(
         string? localAppDataDirectory = null,
-        Func<string, bool>? fileExists = null)
+        Func<string, bool>? fileExists = null,
+        Func<string>? packageFamilyNameResolver = null)
     {
         var root = localAppDataDirectory is null
             ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
             : localAppDataDirectory;
         if (string.IsNullOrWhiteSpace(root))
             throw new FileNotFoundException(
-                "The current user's Local AppData directory is unavailable; refusing PATH-based Sandbox CLI resolution.",
+                "The current user's Local AppData directory is unavailable; refusing generic alias or PATH resolution.",
                 "wsb.exe");
+
+        var packageFamilyName = (packageFamilyNameResolver ?? ResolveInstalledPackageFamilyName)();
+        if (!IsTrustedPackageFamilyName(packageFamilyName))
+            throw new InvalidOperationException(
+                "The registered Windows Sandbox package identity is missing or is not a trusted Microsoft package.");
 
         var localRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
         var windowsAppsDirectory = Path.GetFullPath(Path.Combine(localRoot, "Microsoft", "WindowsApps"));
+        var packageAliasDirectory = Path.GetFullPath(Path.Combine(windowsAppsDirectory, packageFamilyName));
         var expectedPrefix = windowsAppsDirectory + Path.DirectorySeparatorChar;
-        var executable = Path.GetFullPath(Path.Combine(windowsAppsDirectory, "wsb.exe"));
-        if (!executable.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("The Windows Sandbox app-execution alias resolved outside the expected per-user WindowsApps directory.");
+        if (!packageAliasDirectory.StartsWith(expectedPrefix, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The Windows Sandbox package alias resolved outside the current user's WindowsApps directory.");
+
+        var executable = Path.GetFullPath(Path.Combine(packageAliasDirectory, "wsb.exe"));
+        if (!executable.StartsWith(packageAliasDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("The Windows Sandbox CLI path escaped its package-specific alias directory.");
 
         if (!(fileExists ?? File.Exists)(executable))
             throw new FileNotFoundException(
-                "The Windows Sandbox app-execution alias is unavailable in the current user's WindowsApps directory. Install or enable the supported Windows Sandbox CLI; no PATH fallback will be attempted.",
+                "The trusted package-specific Windows Sandbox CLI alias is unavailable. Install or update the supported Windows Sandbox package; no generic alias or PATH fallback will be attempted.",
                 executable);
 
         return executable;
+    }
+
+    /// <summary>
+    /// Reads the installed Windows Sandbox package identity from the current user's AppX
+    /// registration using the inbox Windows PowerShell executable. This command only queries
+    /// package metadata; it never runs the imported skill or any user-provided script on host.
+    /// </summary>
+    private static string ResolveInstalledPackageFamilyName()
+    {
+        var systemDirectory = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        if (string.IsNullOrWhiteSpace(systemDirectory))
+            throw new FileNotFoundException("The Windows system directory is unavailable.");
+
+        var powershell = Path.GetFullPath(Path.Combine(
+            systemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"));
+        if (!File.Exists(powershell))
+            throw new FileNotFoundException(
+                "The inbox Windows PowerShell metadata query is unavailable; refusing generic alias resolution.",
+                powershell);
+
+        const string query =
+            "$ErrorActionPreference='Stop'; " +
+            "$p=@(Get-AppxPackage -Name 'WindowsSandbox' | Where-Object { " +
+            "$_.Name -ceq 'WindowsSandbox' -and " +
+            "$_.Publisher -ceq 'CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US' -and " +
+            "$_.SignatureKind -in @('Store','System') }); " +
+            "if ($p.Count -ne 1) { exit 31 }; " +
+            "$p[0] | Select-Object Name,PackageFamilyName,Publisher,SignatureKind | ConvertTo-Json -Compress";
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = powershell,
+            WorkingDirectory = systemDirectory,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        };
+        startInfo.ArgumentList.Add("-NoLogo");
+        startInfo.ArgumentList.Add("-NoProfile");
+        startInfo.ArgumentList.Add("-NonInteractive");
+        startInfo.ArgumentList.Add("-Command");
+        startInfo.ArgumentList.Add(query);
+
+        using var process = new Process { StartInfo = startInfo };
+        try
+        {
+            if (!process.Start())
+                throw new InvalidOperationException("Windows Sandbox package metadata query did not start.");
+        }
+        catch (System.ComponentModel.Win32Exception exception)
+        {
+            throw new FileNotFoundException(
+                "Could not start the inbox Windows PowerShell package metadata query. No generic wsb alias will be used.",
+                powershell,
+                exception);
+        }
+
+        if (!process.WaitForExit(5000))
+        {
+            try { process.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception) { }
+            throw new TimeoutException("Windows Sandbox package identity lookup exceeded five seconds.");
+        }
+
+        var output = process.StandardOutput.ReadToEnd();
+        _ = process.StandardError.ReadToEnd();
+        if (process.ExitCode != 0 || output.Length is < 2 or > 4096)
+            throw new FileNotFoundException(
+                "A uniquely registered, Microsoft-signed WindowsSandbox package was not found for this user. No generic alias or PATH fallback will be used.",
+                "WindowsSandbox");
+
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(output);
+            var package = document.RootElement;
+            if (package.ValueKind != System.Text.Json.JsonValueKind.Object ||
+                !string.Equals(GetJsonString(package, "Name"), TrustedSandboxPackageName, StringComparison.Ordinal) ||
+                !string.Equals(GetJsonString(package, "Publisher"), TrustedSandboxPublisher, StringComparison.Ordinal) ||
+                GetJsonString(package, "SignatureKind") is not ("Store" or "System"))
+                throw new InvalidOperationException("The installed AppX package identity is not trusted as Windows Sandbox.");
+
+            var familyName = GetJsonString(package, "PackageFamilyName");
+            if (!IsTrustedPackageFamilyName(familyName))
+                throw new InvalidOperationException("Windows Sandbox returned an invalid package family name.");
+            return familyName;
+        }
+        catch (System.Text.Json.JsonException exception)
+        {
+            throw new InvalidOperationException("Windows Sandbox package metadata could not be parsed; refusing alias resolution.", exception);
+        }
+    }
+
+    private static string GetJsonString(System.Text.Json.JsonElement element, string name) =>
+        element.TryGetProperty(name, out var value) && value.ValueKind == System.Text.Json.JsonValueKind.String
+            ? value.GetString() ?? string.Empty
+            : string.Empty;
+
+    private static bool IsTrustedPackageFamilyName(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value) ||
+            !value.StartsWith(TrustedSandboxPackageName + "_", StringComparison.Ordinal) ||
+            value.Length <= TrustedSandboxPackageName.Length + 1)
+            return false;
+
+        var publisherId = value[(TrustedSandboxPackageName.Length + 1)..];
+        return publisherId.Length == 13 && publisherId.All(character =>
+            character is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9');
     }
 
     public async Task<SandboxCliResult> ExecuteAsync(
