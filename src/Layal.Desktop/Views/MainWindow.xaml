@@ -581,8 +581,12 @@
                         <TextBox x:Name="ChatInput" Style="{StaticResource Layal.PillTextBox}" Background="Transparent" BorderThickness="0" Grid.Column="0" FlowDirection="RightToLeft" MinHeight="54" VerticalContentAlignment="Center" KeyDown="ChatInput_KeyDown" ToolTip="اكتب رسالة ثم اضغط Enter" AutomationProperties.AutomationId="ChatInput" AutomationProperties.Name="رسالة المحادثة / Chat message" AutomationProperties.HelpText="اكتب رسالة ثم اضغط Enter لإرسالها / Type a message and press Enter to send. Ctrl+1 ينقلك إلى هذا الحقل."/>
                         <Button x:Name="SpeechToTextButton" Grid.Column="1" Content="تسجيل صوت" Click="SpeechToTextButton_Click" Background="Transparent" BorderThickness="0" FontWeight="Normal" FontSize="13" ToolTip="تسجيل يدوي وتحويل محلي عبر Whisper؛ لا يُرفع الصوت إلى خادم." AutomationProperties.Name="تسجيل صوت لتحويله إلى نص" AutomationProperties.HelpText="اضغط لبدء التسجيل، واضغط ثانية لإيقافه. يعالج Whisper الصوت محليًا، ثم يظهر النص للمراجعة قبل الإرسال إلى نواة ليال."/>
                         <Button x:Name="VoiceConversationButton" Grid.Column="2" Content="بدء المحادثة الصوتية" Click="VoiceConversationButton_Click" Background="Transparent" BorderThickness="0" FontWeight="Normal" FontSize="13"
-                                ToolTip="محادثة صوتية منفصلة: اضغط للتسجيل ثم اضغط مرة ثانية للإرسال. ليال ترد بالصوت ولا تضيف الدور إلى سجل الشات النصي."
-                                AutomationProperties.Name="التحدث إلى ليال محليًا" AutomationProperties.HelpText="يُعالج التسجيل على الجهاز عبر Whisper، ويُرسل إلى محرك المحادثة المحلي المُعد. الرد مسموع فقط وسياق الصوت منفصل عن الشات النصي."/>
+                                ToolTip="جلسة صوتية محلية بعد موافقة صريحة؛ الميكروفون يتوقف أثناء رد ليال ثم يعود للدور التالي."
+                                AutomationProperties.Name="التحدث إلى ليال محليًا" AutomationProperties.HelpText="تُعالج الأدوار صوتيًا على الجهاز، ولا يظل الميكروفون نشطًا أثناء رد ليال."/>
+                        <Button x:Name="EndVoiceConversationButton" Grid.Column="3" Content="إنهاء الجلسة" Click="EndVoiceConversationSessionButton_Click"
+                                Visibility="Collapsed" Background="Transparent" BorderThickness="0" FontWeight="SemiBold" FontSize="12"
+                                ToolTip="إنهاء جلسة الصوت وإيقاف إعادة تشغيل الميكروفون."
+                                AutomationProperties.Name="إنهاء الجلسة الصوتية" AutomationProperties.HelpText="ينهي الاستماع بعد الدور الحالي ويلغي التسجيل أو التحويل الجاري."/>
                         <Button x:Name="SendButton" Style="{StaticResource Layal.AccentButton}" Grid.Column="4" Content="إرسال" Click="SendButton_Click"
                                 MinWidth="48" Width="48" MinHeight="48" Padding="0" ToolTip="{Binding Content, RelativeSource={RelativeSource Self}}">
                             <Button.ContentTemplate>
