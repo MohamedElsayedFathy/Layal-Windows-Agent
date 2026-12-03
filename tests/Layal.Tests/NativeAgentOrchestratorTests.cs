@@ -530,6 +530,36 @@ public sealed class NativeAgentOrchestratorTests
     }
 
     [TestMethod]
+    public async Task LocalPlannerCannotProposeHighImpactNativeIntents()
+    {
+        EnsureWindowsDpapi();
+
+        using var temp = new TestTempDirectory();
+        var workspace = Path.Combine(temp.Path, "workspace");
+        Directory.CreateDirectory(workspace);
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        var orchestrator = new NativeAgentOrchestrator(
+            new NativeLanguageParser(learning),
+            learning,
+            new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
+            new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
+        var approvals = 0;
+
+        var task = await orchestrator.RunTaskAsync(
+            "Please open a useful application for me",
+            (_, _, _) => { approvals++; return Task.FromResult(true); },
+            _ => { },
+            CancellationToken.None,
+            "en",
+            (_, _) => Task.FromResult<IReadOnlyList<string>>(new[] { "open notepad" }));
+
+        Assert.AreEqual("Failed", task.Status);
+        Assert.AreEqual(0, approvals);
+        StringAssert.Contains(task.Result, "high-impact");
+        Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
+    }
+
+    [TestMethod]
     public async Task KnownNativeCommandNeverCallsTheOptionalLocalPlanner()
     {
         EnsureWindowsDpapi();
