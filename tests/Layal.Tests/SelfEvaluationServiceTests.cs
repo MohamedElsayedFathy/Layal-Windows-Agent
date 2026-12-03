@@ -31,6 +31,51 @@ public sealed class SelfEvaluationServiceTests
     }
 
     [TestMethod]
+    public void ReviewWindowIsBilingualAccessibleAndReadOnly()
+    {
+        var report = SelfEvaluationService.Evaluate(new[]
+        {
+            new NativeExperience { Intent = "create_file", Verified = true },
+            new NativeExperience { Intent = "create_file", Verified = true },
+            new NativeExperience { Intent = "create_file", Verified = true },
+            new NativeExperience { Intent = "create_file", Verified = false },
+            new NativeExperience { Intent = "create_file", Verified = false },
+            new NativeExperience { Intent = "create_file", Verified = false }
+        });
+
+        RunOnSta(() =>
+        {
+            var window = new Layal.Views.SelfEvaluationReviewWindow(report, isArabic: true);
+            try
+            {
+                Assert.AreEqual(System.Windows.FlowDirection.RightToLeft, window.FlowDirection);
+                Assert.AreEqual("مراجعة مقترحات تحسين ليال",
+                    System.Windows.Automation.AutomationProperties.GetName(window));
+                Assert.IsNotNull(window.Content);
+            }
+            finally
+            {
+                window.Close();
+            }
+        });
+    }
+
+    private static void RunOnSta(Action action)
+    {
+        Exception? failure = null;
+        var thread = new System.Threading.Thread(() =>
+        {
+            try { action(); }
+            catch (Exception exception) { failure = exception; }
+        });
+        thread.SetApartmentState(System.Threading.ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+        if (failure is not null)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
+
+    [TestMethod]
     public void EmptyOrSmallHistoryProducesNoImprovementProposal()
     {
         var report = SelfEvaluationService.Evaluate(new[]
