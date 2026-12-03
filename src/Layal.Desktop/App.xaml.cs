@@ -106,6 +106,8 @@ public partial class App : Application
         // Normalize empty history placeholders to the persisted UI language when an old history is reopened.
         AppRuntime.ChatSessionService.SetDefaultTitle(AppRuntime.Settings.Language == "ar" ? "محادثة جديدة" : "New conversation");
         AppRuntime.WorkspaceRoot = dataPaths.WorkspaceRoot;
+        AppRuntime.WorkspaceSnapshotService = new WorkspaceSnapshotService(
+            AppRuntime.TaskHistoryService, AppRuntime.MemoryService, AppRuntime.WorkspaceRoot);
         AppRuntime.ApiConnectionService = new ApiConnectionService(Path.Combine(dataRoot, "api-connections.dpapi"));
         AppRuntime.McpConnectionService = new McpConnectionService(Path.Combine(dataRoot, "mcp-servers.dpapi"));
         AppRuntime.BrowserAutomationService = new BrowserAutomationService(dataRoot);
