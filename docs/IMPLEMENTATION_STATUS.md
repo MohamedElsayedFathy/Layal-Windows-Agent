@@ -1,7 +1,7 @@
 # Layal implementation status register
 ## Current source audit — 3 December 2026
 
-**Authoritative main baseline:** 6a03bdfb8b43b8adf0b4b08dca4169d06901c002 (after PR #300).
+**Authoritative main baseline:** 2a2254445dffc4ac23f1646b9dcee183974d8eef (after merged PRs #300, #308, and #306).
 **Current status:** internal development / public release NO-GO.
 **Current audit:** IMPLEMENTATION_AUDIT_2026-12-03_AR.md.
 
@@ -14,26 +14,29 @@
 - PR #298: local-only image analysis through an explicitly configured loopback multimodal chat model; this is not a standalone computer-vision engine.
 - PR #299: loopback-only MCP Streamable HTTP client, tool discovery and per-call approvals.
 - PR #300: bounded local redacted diagnostics and explicit JSON report export. Diagnostic log storage is local plaintext, not DPAPI-encrypted.
+- PR #308: deterministic model capability routing policy with fresh evidence checks, local-only constraints and explicit fallback behavior; no live capability discovery/profile UI or full task wiring.
+- PR #306: opt-in bounded lexical knowledge retrieval for ordinary local text chat only; private/incognito/voice/cloud paths are excluded, and no embeddings/vector RAG is introduced.
 
 ### Independent implementation PRs currently open
 
 | PR | Scope | Status boundary |
 |---|---|---|
-| [#306](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/306) | Opt-in local knowledge retrieval | Rebased on current main; CI pending. Lexical retrieval only; no embeddings/vector RAG. |
+| #306 | Opt-in local knowledge retrieval | Merged into main. Lexical retrieval only; no embeddings/vector RAG. |
 | [#307](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/307) | Evidence-bounded self-evaluation | Rebased; CI pending. Human-reviewed proposals only; no self-modification or weight training. |
-| [#308](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/308) | Explicit model capability routing policy | Rebased; CI pending. Policy primitive only; no live discovery/profile-management UI or full task integration. |
-| [#309](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/309) | Adaptive camera cadence | Rebased; CI pending. Samples Layal process only; no device-wide scheduler or hardware benchmark. |
+| #308 | Explicit model capability routing policy | Merged into main. Policy primitive only; no live discovery/profile-management UI or full task integration. |
+| [#309](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/309) | Adaptive camera cadence | Open; rebased on current main; CI rerunning. Samples Layal process only; no device-wide scheduler or hardware benchmark. |
+| [#311](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/311) | Linguistic reference 2.3.0 | Open; CI running. Expands curated text reference only; does not claim audio accuracy. |
 
-Old aggregate PRs #295 and #301 are not valid merge targets: #295 contains duplicate changes already merged by #293/#294, and #301 combines several already merged branches. They are being superseded by isolated documentation/performance PRs. Old #303–#305 were superseded by #307/#306/#308; their source branches are retained.
+Old aggregate PRs #295 and #301 are not valid merge targets: #295 contains duplicate changes already merged by #293/#294, and #301 combines several already merged branches. They were superseded by isolated PRs. Old #303–#305 were superseded by #307/#306/#308; their source branches are retained.
 
 ### Remaining product gates
 
-- Speech: Whisper.cpp and VoiceTut are present; linguistic reference 2.2.0 is merged. There are no consented golden WAV recordings with human-approved transcripts, so no measured WER/CER/MOS result exists. Full-duplex voice is not accepted.
+- Speech: Whisper.cpp and VoiceTut are present; linguistic reference 2.2.0 is in main and curated reference 2.3.0 is in open PR #311. There are no consented golden WAV recordings with human-approved transcripts, so no measured WER/CER/MOS result exists. Full-duplex voice is not accepted.
 - Planning: NativeLanguageParser/NativeAgentOrchestrator remain deterministic and bounded to known intents/explicit sequences. Tool wiring has expanded, but unknown or open-ended goals do not become a general adaptive plan.
 - Vision: images can be analyzed only through an explicitly configured loopback local multimodal model after consent. A separate Layal-owned CV engine, video understanding/tracking and 3D scene reconstruction remain unimplemented.
 - Skills: ZIP/GitHub skill import and validation exist. Script execution remains disabled until a verifiable Windows sandbox is implemented and tested.
 - Storage: DPAPI-protected SQLite stores are merged. Actual user-profile migration/restore acceptance on Windows remains separate.
-- Performance: the current-process metrics service exists; adaptive camera policy is in PR #309. Physical CPU/RAM/VRAM/latency measurements remain unrecorded.
+- Performance: the current-process metrics service exists; adaptive camera policy is in open PR #309. Physical CPU/RAM/VRAM/latency measurements remain unrecorded.
 - Accessibility: the validator checks Ctrl+1..Ctrl+8. Main-window manual acceptance with Narrator/NVDA (Arabic/English), High Contrast, RTL/LTR and 100%/150%/200% scaling remains NOT TESTED.
 - Legal/release: NuGet advisories/license inventory and SBOM automation do not approve redistribution rights. Project license is unselected; asset-rights review, trusted Authenticode signing, clean-device install/upgrade/rollback and human release approval remain open.
 
