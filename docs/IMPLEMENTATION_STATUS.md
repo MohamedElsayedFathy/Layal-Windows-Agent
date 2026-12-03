@@ -1,7 +1,7 @@
 # Layal implementation status register
 ## Current source audit — 3 December 2026
 
-**Authoritative main baseline:** 9b6542152715b2c92ecb8c1fec2217d4b2b9738c (includes merged PR #307 and the previously listed merges).
+**Authoritative main baseline:** b39a075041901b75f4f18ec4f7d7ae0e2682c2cd (includes merged PRs #309 and #316 plus the previously listed merges).
 **Current status:** internal development / public release NO-GO.
 **Current audit:** IMPLEMENTATION_AUDIT_2026-12-03_AR.md.
 
@@ -17,6 +17,8 @@
 - PR #308: deterministic model capability routing policy with fresh evidence checks, local-only constraints and explicit fallback behavior; no live capability discovery/profile UI or full task wiring.
 - PR #306: opt-in bounded lexical knowledge retrieval for ordinary local text chat only; private/incognito/voice/cloud paths are excluded, and no embeddings/vector RAG is introduced.
 - PR #307: evidence-bounded deterministic self-evaluation proposals requiring human review; no automatic policy changes or model-weight training.
+- PR #309: adaptive camera capture/analysis cadence bounded by Layal process CPU and private memory; no full-device/GPU benchmark.
+- PR #316: required legacy commit-status contexts are now published by the build/security workflows; branch protection settings are unchanged.
 
 ### Independent implementation PRs currently open
 
@@ -25,12 +27,13 @@
 | #306 | Opt-in local knowledge retrieval | Merged into main. Lexical retrieval only; no embeddings/vector RAG. |
 | #307 | Evidence-bounded self-evaluation | Merged into main. Human-reviewed proposals only; no self-modification or weight training. |
 | #308 | Explicit model capability routing policy | Merged into main. Policy primitive only; no live discovery/profile-management UI or full task integration. |
-| [#309](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/309) | Adaptive camera cadence | Open; current Windows build, PowerShell acceptance and security workflows pass. Samples Layal process only; no device-wide scheduler or hardware benchmark. |
+| #309 | Adaptive camera cadence | Merged into main. Samples Layal process only; physical CPU/RAM/VRAM/latency benchmark remains open. |
 | [#311](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/311) | Linguistic reference 2.3.0 | Open; current Windows build, PowerShell acceptance and security workflows pass. Expands curated text reference only; does not claim audio accuracy. | 
-| [#312](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/312) | Opt-in Windows Sandbox skill runtime | Draft; generic user-selectable alias was replaced with package-specific WindowsSandbox alias after AppX package identity, publisher and signature-kind checks. Latest Windows build/PowerShell/Qwen workflows are running; live Windows Sandbox acceptance remains required. |
-| [#313](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/313) | Workspace backup/restore UI | Draft; wires the tested WorkspaceSnapshotService to Memory UI with import preview and create-new-only file restore. Current Windows build, PowerShell acceptance, security and Qwen lifecycle workflows pass; real profile round-trip remains required. |
-| [#314](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/314) | Bounded local plan proposals | Draft; strict JSON parser, native revalidation, low-impact intent allow-list and approvals. One earlier CI run found three assertion regressions; source and tests have been updated and the new Windows CI run is pending. Live local-model acceptance remains required.
-| [#315](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/315) | Manual interruption of spoken replies | Draft; button cancels current TTS, then asks for fresh microphone consent. No always-listening or full-duplex. Windows CI and real microphone/speaker acceptance remain required. | |
+| [#312](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/312) | Opt-in Windows Sandbox skill runtime | Draft; generic user-selectable alias was replaced with package-specific WindowsSandbox alias after AppX identity, publisher and signature-kind checks. Branch rebased on current main; latest Windows CI must be confirmed on the new head. Live Windows Sandbox acceptance remains required. |
+| [#313](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/313) | Workspace backup/restore UI | Draft; wires the tested WorkspaceSnapshotService to Memory UI with import preview and create-new-only file restore. Branch rebased on current main; latest-head CI must be confirmed. Real Windows user-profile round-trip remains required. |
+| [#314](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/314) | Bounded local plan proposals | Draft; strict JSON parser, native revalidation, low-impact intent allow-list and approvals. Earlier C# syntax and three assertion regressions were corrected before rebasing; latest-head CI and live local-model acceptance remain required.
+| [#315](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/315) | Manual interruption of spoken replies | Draft; button cancels current TTS, then asks for fresh microphone consent. No always-listening or full-duplex. Latest-head Windows CI and real microphone/speaker acceptance remain required. |
+| #316 | Required legacy commit-status contexts | Merged into main. Publishes build, secret-scan and NuGet/license contexts with narrowly scoped statuses:write. |
 
 Old aggregate PRs #295 and #301 are not valid merge targets: #295 contains duplicate changes already merged by #293/#294, and #301 combines several already merged branches. They were superseded by isolated PRs. Old #303–#305 were superseded by #307/#306/#308; their source branches are retained.
 
@@ -41,7 +44,7 @@ Old aggregate PRs #295 and #301 are not valid merge targets: #295 contains dupli
 - Vision: images can be analyzed only through an explicitly configured loopback local multimodal model after consent. A separate Layal-owned CV engine, video understanding/tracking and 3D scene reconstruction remain unimplemented.
 - Skills: ZIP/GitHub skill import and validation exist. Script execution is proposed only through opt-in Windows Sandbox in draft PR #312; current CI passes after CLI path hardening, but do not promote it until live Windows Sandbox acceptance passes.
 - Storage: DPAPI-protected SQLite stores and a bounded workspace snapshot export/import service are in source. Draft PR #313 adds the missing end-user backup/restore UI; a real-profile round-trip on Windows remains to be verified.
-- Performance: the current-process metrics service exists; adaptive camera policy is in open PR #309. Physical CPU/RAM/VRAM/latency measurements remain unrecorded.
+- Performance: the current-process metrics service exists; adaptive camera policy was merged in PR #309; physical CPU/RAM/VRAM/latency measurements remain open. Physical CPU/RAM/VRAM/latency measurements remain unrecorded.
 - Accessibility: the validator checks Ctrl+1..Ctrl+8. Main-window manual acceptance with Narrator/NVDA (Arabic/English), High Contrast, RTL/LTR and 100%/150%/200% scaling remains NOT TESTED.
 - Legal/release: NuGet advisories/license inventory and SBOM automation do not approve redistribution rights. Project license is unselected; asset-rights review, trusted Authenticode signing, clean-device install/upgrade/rollback and human release approval remain open.
 
