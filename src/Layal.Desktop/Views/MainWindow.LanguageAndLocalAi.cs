@@ -775,6 +775,22 @@ public partial class MainWindow
         AutomationProperties.SetHelpText(ImportMemoryButton, ar ? "استيراد دمجي محدود الحجم؛ يتخطى معرّفات الملاحظات الموجودة ولا يستبدلها." : "Size-limited merge import; existing note IDs are skipped, never replaced.");
         ExportMemoryButton.Content = ar ? "تصدير JSON" : "Export JSON";
         AutomationProperties.SetName(ExportMemoryButton, ar ? "تصدير كل الملاحظات إلى JSON غير مشفر" : "Export all notes as unencrypted JSON");
+        ImportWorkspaceBackupButton.Content = ar ? "استعادة نسخة مساحة العمل" : "Restore workspace backup";
+        ImportWorkspaceBackupButton.ToolTip = ar
+            ? "معاينة النسخة أولًا؛ دمج المهام والذاكرة الجديدة فقط. استعادة الملفات اختيارية ولا تستبدل ملفًا موجودًا."
+            : "Preview first; merge only new tasks and memory. File restoration is optional and never overwrites an existing file.";
+        AutomationProperties.SetName(ImportWorkspaceBackupButton, ar ? "استعادة نسخة احتياطية لمساحة العمل" : "Restore workspace backup");
+        AutomationProperties.SetHelpText(ImportWorkspaceBackupButton, ar
+            ? "يعرض التاريخ وعدد السجلات قبل الدمج. لا يستبدل المعرّفات الموجودة؛ استعادة الملفات تتطلب موافقة منفصلة وتقتصر على أنواع آمنة."
+            : "Shows the backup date and record counts before merging. Existing IDs are not overwritten; file restore needs separate consent and is limited to safe file types.");
+        ExportWorkspaceBackupButton.Content = ar ? "نسخ احتياطي لمساحة العمل" : "Back up workspace";
+        ExportWorkspaceBackupButton.ToolTip = ar
+            ? "تصدير المهام والذاكرة وبيانات الملفات. ملف JSON غير مشفر؛ تضمين محتوى الملفات خيار اختياري."
+            : "Export tasks, memory, and file metadata. JSON is unencrypted; embedding file contents is optional.";
+        AutomationProperties.SetName(ExportWorkspaceBackupButton, ar ? "تصدير نسخة احتياطية لمساحة العمل" : "Export workspace backup");
+        AutomationProperties.SetHelpText(ExportWorkspaceBackupButton, ar
+            ? "يصدر ملف JSON غير مشفر وقد يحتوي على بيانات شخصية. يعرض تحذير الخصوصية قبل الحفظ."
+            : "Exports unencrypted JSON that may contain personal data. A privacy warning is shown before saving.");
         MemoryShowArchivedCheckBox.Content = ar ? "عرض المؤرشفة" : "Include archived";
         AutomationProperties.SetName(MemoryShowArchivedCheckBox, ar ? "عرض الملاحظات المؤرشفة" : "Include archived notes");
         AutomationProperties.SetHelpText(MemoryShowArchivedCheckBox, ar ? "أظهر الملاحظات المؤرشفة لعرضها أو استعادتها." : "Show archived notes so they can be viewed or restored.");
