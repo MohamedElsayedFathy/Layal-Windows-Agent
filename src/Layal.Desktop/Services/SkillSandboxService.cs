@@ -37,7 +37,8 @@ public sealed class WindowsSandboxCommandRunner : ISkillSandboxCommandRunner
     public static string ResolveExecutablePath(
         string? localAppDataDirectory = null,
         Func<string, bool>? fileExists = null,
-        Func<string>? packageFamilyNameResolver = null)
+        Func<string>? packageFamilyNameResolver = null,
+        Func<string, FileAttributes>? getAttributes = null)
     {
         var root = localAppDataDirectory is null
             ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
@@ -67,6 +68,11 @@ public sealed class WindowsSandboxCommandRunner : ISkillSandboxCommandRunner
             throw new FileNotFoundException(
                 "The trusted package-specific Windows Sandbox CLI alias is unavailable. Install or update the supported Windows Sandbox package; no generic alias or PATH fallback will be attempted.",
                 executable);
+
+        var attributes = (getAttributes ?? File.GetAttributes)(executable);
+        if ((attributes & FileAttributes.ReparsePoint) == 0)
+            throw new InvalidOperationException(
+                "The package-specific Windows Sandbox path is not a Windows-managed App Execution Alias reparse point; refusing to launch a normal file.");
 
         return executable;
     }
