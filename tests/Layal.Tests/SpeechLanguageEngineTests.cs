@@ -451,7 +451,6 @@ public sealed class SpeechLanguageEngineTests
         Assert.AreEqual(87, coverage.DialoguePatterns);
         Assert.AreEqual(51, coverage.VerbParadigms);
     }
-}
 
 
     [TestMethod]
@@ -489,3 +488,5 @@ public sealed class SpeechLanguageEngineTests
         Assert.IsTrue(reference.FindGrammar("Could you tell me when the meeting starts", SpeechLanguageKind.English).Any(rule => rule.Id == "en-indirect-questions"));
         Assert.IsTrue(reference.FindVerbParadigms("تابع", SpeechLanguageKind.EgyptianArabic).Any(verb => verb.Id == "eg-follow-up-verb"));
     }
+
+}
