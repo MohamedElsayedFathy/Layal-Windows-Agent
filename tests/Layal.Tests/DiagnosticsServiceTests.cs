@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Security.Cryptography;
 using Layal.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -132,6 +135,91 @@ public sealed class DiagnosticsServiceTests
         StringAssert.Contains(report, "list_workspace_files");
         StringAssert.Contains(report, "GeneratedAtUtc");
         Assert.IsTrue(service.GetRecent().Any(entry => entry.EventName == "report_exported"));
+    }
+
+    [TestMethod]
+    public void PersistedDiagnosticEventsAreEncryptedForTheCurrentWindowsUser()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Windows DPAPI is available only on Windows.");
+
+        using var temp = new TestTempDirectory();
+        var service = new DiagnosticsService(temp.Path);
+        service.Record("security", "dpapi_encryption_probe",
+            metadata: new Dictionary<string, string> { ["status_code"] = "200" });
+
+        var logPath = Path.Combine(temp.Path, "diagnostics.jsonl");
+        var line = File.ReadLines(logPath).Single();
+        Assert.IsTrue(line.StartsWith("DPAPI1:", StringComparison.Ordinal));
+        Assert.IsFalse(line.Contains("dpapi_encryption_probe", StringComparison.Ordinal));
+
+        var decrypted = UnprotectDiagnosticLine(line);
+        try
+        {
+            var json = Encoding.UTF8.GetString(decrypted);
+            StringAssert.Contains(json, "dpapi_encryption_probe");
+            StringAssert.Contains(json, "status_code");
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(decrypted);
+        }
+    }
+
+    [TestMethod]
+    public void LegacyPlaintextMainAndRotatedLogsAreMigratedBeforeNewWrites()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Windows DPAPI is available only on Windows.");
+
+        using var temp = new TestTempDirectory();
+        var logPath = Path.Combine(temp.Path, "diagnostics.jsonl");
+        var oldPath = logPath + ".old";
+        File.WriteAllText(logPath, "{\"EventName\":\"legacy-current-marker\"}" + Environment.NewLine);
+        File.WriteAllText(oldPath, "{\"EventName\":\"legacy-rotated-marker\"}" + Environment.NewLine);
+
+        var service = new DiagnosticsService(temp.Path);
+        service.Record("migration", "new_event");
+
+        foreach (var path in new[] { logPath, oldPath })
+        {
+            var lines = File.ReadAllLines(path);
+            Assert.IsTrue(lines.Length > 0);
+            foreach (var persisted in lines)
+            {
+                Assert.IsTrue(persisted.StartsWith("DPAPI1:", StringComparison.Ordinal));
+                var decrypted = UnprotectDiagnosticLine(persisted);
+                try
+                {
+                    var json = Encoding.UTF8.GetString(decrypted);
+                    Assert.IsTrue(json.Contains("legacy-current-marker", StringComparison.Ordinal) ||
+                                  json.Contains("legacy-rotated-marker", StringComparison.Ordinal) ||
+                                  json.Contains("new_event", StringComparison.Ordinal));
+                }
+                finally
+                {
+                    CryptographicOperations.ZeroMemory(decrypted);
+                }
+            }
+        }
+
+        Assert.IsFalse(File.ReadAllText(logPath).Contains("legacy-current-marker", StringComparison.Ordinal));
+        Assert.IsFalse(File.ReadAllText(oldPath).Contains("legacy-rotated-marker", StringComparison.Ordinal));
+    }
+
+    private static byte[] UnprotectDiagnosticLine(string line)
+    {
+        var assembly = typeof(DiagnosticsService).Assembly;
+        var protectorType = assembly.GetType("Layal.Services.DpapiByteProtector", throwOnError: true)!;
+        var method = protectorType.GetMethod("Unprotect", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)!;
+        var entropy = (byte[])typeof(DiagnosticsService)
+            .GetField("LogEntropy", BindingFlags.NonPublic | BindingFlags.Static)!
+            .GetValue(null)!;
+        return (byte[])method.Invoke(null, new object[]
+        {
+            Convert.FromBase64String(line["DPAPI1:".Length..]),
+            entropy
+        })!;
     }
 
     [TestMethod]
