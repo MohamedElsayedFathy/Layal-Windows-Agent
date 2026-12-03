@@ -130,7 +130,7 @@ public sealed class NativeAgentOrchestrator
             {
                 task.Status = "Failed";
                 task.Result = UnsupportedIntentMessage(interfaceLanguage);
-                Log("At least one command has no verified native plan. The complete request was rejected before execution; no tool action was started.");
+                Log("At least one command has no verified native plan. The complete request was rejected before execution; no tool action was started and no model fallback was attempted for this explicit command sequence.");
                 _learning.RecordExperience(intentName, task.Status, verified: false);
                 _history.Upsert(task);
                 return task;
@@ -140,7 +140,7 @@ public sealed class NativeAgentOrchestrator
                 throw new InvalidOperationException($"The native planner supports at most {MaximumPlanSteps} plan steps. Nothing was executed.");
 
             if (commands.Count > 1)
-                Log($"Parsed the complete request into {commands.Count} commands; every command matched a verified native rule.");
+                Log($"Parsed the complete request into {commands.Count} explicit commands; every command matched a verified native rule.");
             Log($"Native plan created: {plan.Count} bounded step(s).");
             foreach (var step in plan)
                 Log("Planned: " + step.Description);
