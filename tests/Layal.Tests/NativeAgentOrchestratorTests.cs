@@ -457,6 +457,112 @@ public sealed class NativeAgentOrchestratorTests
         }
     }
 
+    [TestMethod]
+    public async Task UnknownFreeFormGoalUsesLocalTextProposalOnlyAfterNativeValidation()
+    {
+        EnsureWindowsDpapi();
+
+        using var temp = new TestTempDirectory();
+        var workspace = Path.Combine(temp.Path, "workspace");
+        Directory.CreateDirectory(workspace);
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        var orchestrator = new NativeAgentOrchestrator(
+            new NativeLanguageParser(learning),
+            learning,
+            new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
+            new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
+        var proposalCalls = 0;
+        var approvals = new System.Collections.Generic.List<string>();
+
+        var task = await orchestrator.RunTaskAsync(
+            "Please create a short local note",
+            (title, _, _) => { approvals.Add(title); return Task.FromResult(true); },
+            _ => { },
+            CancellationToken.None,
+            "en",
+            (_, _) =>
+            {
+                proposalCalls++;
+                return Task.FromResult<IReadOnlyList<string>>(
+                    new[] { "create file proposed.txt with content Local proposal" });
+            });
+
+        Assert.AreEqual(1, proposalCalls);
+        Assert.AreEqual("Completed", task.Status, task.Result);
+        Assert.AreEqual(2, approvals.Count,
+            "The create action and its independent local read-back must each require approval.");
+        Assert.AreEqual("Local proposal", File.ReadAllText(Path.Combine(workspace, "proposed.txt")));
+        Assert.IsTrue(learning.GetRecentExperiences().Any(item =>
+            item.Intent == "ModelAssistedPlan" && item.Verified));
+    }
+
+    [TestMethod]
+    public async Task UnsupportedLocalModelProposalFailsBeforeAnyApprovalOrSideEffect()
+    {
+        EnsureWindowsDpapi();
+
+        using var temp = new TestTempDirectory();
+        var workspace = Path.Combine(temp.Path, "workspace");
+        Directory.CreateDirectory(workspace);
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        var orchestrator = new NativeAgentOrchestrator(
+            new NativeLanguageParser(learning),
+            learning,
+            new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
+            new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
+        var approvals = 0;
+
+        var task = await orchestrator.RunTaskAsync(
+            "Please perform an unsupported autonomous action",
+            (_, _, _) => { approvals++; return Task.FromResult(true); },
+            _ => { },
+            CancellationToken.None,
+            "en",
+            (_, _) => Task.FromResult<IReadOnlyList<string>>(
+                new[] { "run arbitrary powershell code" }));
+
+        Assert.AreEqual("Failed", task.Status);
+        Assert.AreEqual(0, approvals);
+        Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
+        Assert.IsTrue(task.Result.Contains("unsupported or ambiguous command", StringComparison.OrdinalIgnoreCase));
+        Assert.IsFalse(learning.GetRecentExperiences().Any(item =>
+            item.Intent == "ModelAssistedPlan" && item.Verified));
+    }
+
+    [TestMethod]
+    public async Task KnownNativeCommandNeverCallsTheOptionalLocalPlanner()
+    {
+        EnsureWindowsDpapi();
+
+        using var temp = new TestTempDirectory();
+        var workspace = Path.Combine(temp.Path, "workspace");
+        Directory.CreateDirectory(workspace);
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        var orchestrator = new NativeAgentOrchestrator(
+            new NativeLanguageParser(learning),
+            learning,
+            new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
+            new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
+        var proposalCalls = 0;
+
+        var task = await orchestrator.RunTaskAsync(
+            "create file explicit.txt with content Explicit native command",
+            (_, _, _) => Task.FromResult(true),
+            _ => { },
+            CancellationToken.None,
+            "en",
+            (_, _) =>
+            {
+                proposalCalls++;
+                return Task.FromResult<IReadOnlyList<string>>(new[] { "list files" });
+            });
+
+        Assert.AreEqual("Completed", task.Status, task.Result);
+        Assert.AreEqual(0, proposalCalls,
+            "Known deterministic commands must remain on the existing parser path without model involvement.");
+        Assert.AreEqual("Explicit native command", File.ReadAllText(Path.Combine(workspace, "explicit.txt")));
+    }
+
     private static void EnsureWindowsDpapi()
     {
         if (!OperatingSystem.IsWindows())
