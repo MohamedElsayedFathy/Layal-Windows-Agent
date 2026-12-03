@@ -1,7 +1,7 @@
 # سجل حزم التنفيذ والقبول — Layal Windows Agent
 **تاريخ المراجعة:** 3 ديسمبر 2026، 14:26 Africa/Cairo  
 **المستودع:** `MohamedElsayedFathy/Layal-Windows-Agent`  
-**الخط الأساسي:** `main` — `6f0e6db7305c849412e099194e2ea0cfcbb8e80f`  
+**الخط الأساسي:** `main` — `db8842d69376280b529bbe4be41d14d0928e9277`  
 **قرار الإصدار:** NO-GO إلى إكمال القبول اليدوي، والحقوق، ورخصة المشروع، والتوقيع الرقمي.
 
 هذا السجل هو طبقة الحالة التنفيذية فوق الخريطة الأصلية. لا يغيّر أي حالة إلى PASS لمجرد وجود الكود أو نجاح CI.
@@ -15,8 +15,11 @@
 | [#314](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/314) | `feat/local-bounded-plan-proposals-20261203` | Draft | `build` + secret scan + NuGet/license: success على الرأس `38f236639d8f3b7dea73196a5097905518346d1c`; لا يوجد قبول نموذج حي |
 | [#315](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/315) | `feat/manual-voice-interruption-20261203` | Draft | `build` + secret scan + NuGet/license: success على الرأس `c9c90ff4d7691ca02dd88c4376615d65f9099ab1`; لا يوجد قبول ميكروفون/سماعة حي |
 | [#319](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/319) | `feat/72-speech-language-reference-2-4-20261203` | Draft | `build` + secret scan + NuGet/license: success على الرأس `4f68286fd1fd8f31b11797dc339cd5fc6695a4c0`; المرجع النصي لا يثبت دقة صوتية |
+| [#324](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/324) | `docs/reconcile-main-status-20261203` | Draft | الفحوص الأولية نجحت قبل دمج #325؛ يتم تحديث خط الأساس قبل الدمج |
+| [#326](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/326) | `feat/continuous-consented-voice-session-20261203` | Draft, stacked on #315 | جلسة Half-duplex؛ يجب دمج #315 أولًا |
+| [#327](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/327) | `fix/dpapi-protect-diagnostics-log-20261203` | Draft | يجب التحقق من فحوص الرأس النهائي قبل الدمج |
 
-لا توجد مراجعات GitHub مسجلة على هذه الطلبات عند الفحص. لا يوجد merge هنا. يجب فحص كل PR ودمجه على حدة بعد مراجعة diff والرأس والاختبارات.
+لا توجد مراجعات GitHub مسجلة على PRs المسودة عند الفحص. PR #325 مدمج عبر `db8842d69376280b529bbe4be41d14d0928e9277`. يجب مراجعة كل PR متبقٍ ودمجه على حدة بعد فحص diff والرأس والاختبارات.
 
 ### دمجات ذات صلة مؤكدة في main
 
@@ -27,6 +30,7 @@
 | #312 | تشغيل مهارات اختياري داخل Windows Sandbox | الكود مدمج؛ اختبار العزل الفعلي على Windows مطلوب |
 | #313 | واجهة تصدير النسخة الاحتياطية والاستعادة | مدمجة؛ اختبار round-trip لحساب Windows مطلوب |
 | #316 | نشر سياقات الحالة المطلوبة للفرع المحمي | مدمج؛ شروط الحماية الحالية هي build وفحص الأسرار وتدقيق NuGet/license |
+| #325 | دليل قبول أجهزة الصوت وVoiceTut | مدمج؛ لا يغلق قبول الأجهزة فعليًا |
 
 ## 2. نتائج فحص الفروع غير المرتبطة بـPR مفتوح
 
@@ -42,7 +46,7 @@
 |---|---|---|
 | اختصارات لوحة المفاتيح | Ctrl+1..Ctrl+8 مفحوصة في validator | أجرِ جولة حية كاملة دون ماوس، ولا تعِد تنفيذ B01 |
 | السمع والتعرف STT | Whisper.cpp محلي + reference 2.3.0 + أدوات جمع وتقييم | PR #319 يضيف 2.4.0 ولا يزال Draft؛ لا توجد مجموعة WAV ذهبية بموافقة وتفريغ بشري، لذلك لا WER/CER معتمد |
-| النطق والمقاطعة | VoiceTut TTS موجود؛ PR #315 يضيف مقاطعة يدوية مع موافقة جديدة | اختبار ميكروفون/سماعة، حالات الإلغاء ودرع الخصوصية؛ لا Full-duplex/VAD/echo cancellation |
+| النطق والمقاطعة | VoiceTut موجود؛ #315 للمقاطعة اليدوية و#326 لجلسة Half-duplex بموافقة واحدة (Draft) | اختبار ميكروفون/سماعة، حالات الإلغاء ودرع الخصوصية؛ لا Full-duplex/VAD/echo cancellation |
 | الفهم والتخطيط | نواة حتمية محدودة؛ PR #314 يضيف اقتراح نصي محليًا لطلب مجهول واحد ثم إعادة تحليل وقائمة سماح | اختبار نموذج loopback بالعربية المصرية والفصحى والإنجليزية؛ التخطيط العام والتكيف ما زالا غير متحققين |
 | Windows UI Automation | أفعال محددة وموافقات لكل فعل موجودة | اختبار تطبيق Windows تجريبي، حالات الرفض وتغير RuntimeId وعدم حدوث أثر |
 | المتصفح وREST/API | خدمات Edge وREST/JSON محدودة موجودة | قبول على موقع وendpoint تجريبيين مصرح بهما مع اختبارات الرفع/التنزيل والتحقق من النتيجة |
@@ -84,4 +88,4 @@
 | [#325](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/325) | تصحيح دليل قبول ميكروفون Windows وVoiceTut | `main` | Draft؛ build وsecurity/supply-chain نجحا على الرأس `9238f3094ccc0ab365cce0cd786658da58745b64` |
 | [#326](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/326) | جلسة صوتية محلية مستمرة بموافقة واحدة، Half-duplex، وزر إنهاء | يعتمد على #315 ويستهدف فرعها | Draft؛ يجب دمج #315 أولًا ثم إعادة توجيه #326 إلى main وإعادة تشغيل الفحوص قبل الدمج |
 
-لم يُدمج أي من PR #324–#326 وقت تحديث هذا السجل. لا تعتبر نتيجة CI على Windows hosted runner قبولًا فعليًا للميكروفون أو السماعة أو Narrator/NVDA. PR #326 لا يقدم Full-duplex أو VAD أو echo cancellation؛ إنه إعادة فتح متتابعة للميكروفون بين الأدوار فقط، ويوقف الالتقاط أثناء تحويل Whisper ورد VoiceTut.
+PR #325 مدمج. PRs #324 و#326 و#327 لم تدمج وقت تحديث هذا السجل. CI على Windows hosted runner لا يثبت قبول الميكروفون أو السماعة أو Narrator/NVDA. #326 Half-duplex فقط، ويوقف الالتقاط أثناء تحويل Whisper ورد VoiceTut. سجل main على plaintext حتى دمج #327.
