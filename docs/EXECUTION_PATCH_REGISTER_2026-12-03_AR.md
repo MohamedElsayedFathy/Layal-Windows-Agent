@@ -10,16 +10,17 @@
 
 ### طلبات الدمج المفتوحة التي روجعت
 
-| PR | الفرع | الحالة | التحقق |
+| PR | الفرع | الحالة الحالية | التحقق على الرأس الحالي |
 |---|---|---|---|
-| [#314](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/314) | `feat/local-bounded-plan-proposals-20261203` | Draft | `build` + secret scan + NuGet/license: success على الرأس `38f236639d8f3b7dea73196a5097905518346d1c`; لا يوجد قبول نموذج حي |
-| [#315](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/315) | `feat/manual-voice-interruption-20261203` | Draft | `build` + secret scan + NuGet/license: success على الرأس `c9c90ff4d7691ca02dd88c4376615d65f9099ab1`; لا يوجد قبول ميكروفون/سماعة حي |
-| [#319](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/319) | `feat/72-speech-language-reference-2-4-20261203` | Draft | `build` + secret scan + NuGet/license: success على الرأس `4f68286fd1fd8f31b11797dc339cd5fc6695a4c0`; المرجع النصي لا يثبت دقة صوتية |
-| [#324](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/324) | `docs/reconcile-main-status-20261203` | Draft | الفحوص الأولية نجحت قبل دمج #325؛ يتم تحديث خط الأساس قبل الدمج |
-| [#326](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/326) | `feat/continuous-consented-voice-session-20261203` | Draft, stacked on #315 | جلسة Half-duplex؛ يجب دمج #315 أولًا |
-| [#327](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/327) | `fix/dpapi-protect-diagnostics-log-20261203` | Draft | يجب التحقق من فحوص الرأس النهائي قبل الدمج |
+| [#314](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/314) | `feat/local-bounded-plan-proposals-20261203` | Draft | `build` وsecret scan وNuGet/license: success على `38f236639d8f3b7dea73196a5097905518346d1`; الفرع متأخر عن main بمرجع واحد؛ قبول نموذج loopback حي غير منفذ |
+| [#315](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/315) | `feat/manual-voice-interruption-20261203` | Draft | الفحوص الثلاثة المطلوبة: success على `c9c90ff4d7691ca02dd88c4376615d65f9099ab1`; الفرع متأخر عن main بمرجع واحد؛ قبول الميكروفون والسماعة غير منفذ |
+| [#319](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/319) | `feat/72-speech-language-reference-2-4-20261203` | Open — Ready for review | الفحوص الثلاثة المطلوبة: success على `a8b0a1d8641314f84b5268060a005bc64c2218f3`; المرجع النصي لا يثبت دقة صوتية |
+| [#324](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/324) | `docs/reconcile-main-status-20261203` | Draft | الفحوص الثلاثة المطلوبة: success على `31b8ff881a0b736e3af5db6f7ffd49db349f6598`; الفرع متأخر عن main بمرجع واحد؛ يُدمج أخيرًا بعد مزامنة الوثائق |
+| [#326](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/326) | `feat/continuous-consented-voice-session-20261203` | Draft — stacked on #315 | الفحوص المطلوبة وPhase C live Qwen: success على `9f1a01876d3e9df19a8156a3fb73fdad65a59a70`; Half-duplex فقط ويعتمد على #315 |
+| [#327](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/327) | `fix/dpapi-protect-diagnostics-log-20261203` | Draft | الفحوص الثلاثة المطلوبة: success على `0b0357ad3ff63a84ef7ed02e7d8589fa77fb5e14`; ترحيل السجل على حساب Windows حقيقي ما زال مطلوبًا |
+| [#328](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/328) | `feat/consented-local-camera-recording-20261203` | Draft | الفحوص الثلاثة المطلوبة: success على `bfaacd6d407c649772b11df52fabe2e2ffc089f2`; قبول كاميرا وcodec وتشغيل الملف على Windows مطلوب |
 
-لا توجد مراجعات GitHub مسجلة على PRs المسودة عند الفحص. PR #325 مدمج عبر `db8842d69376280b529bbe4be41d14d0928e9277`. يجب مراجعة كل PR متبقٍ ودمجه على حدة بعد فحص diff والرأس والاختبارات.
+لم تُسجل مراجعات GitHub رسمية للطلبات المفتوحة التي فُحصت. اجتازت الرؤوس السبعة سياقات `build` وsecret scan وNuGet/license؛ هذا لا يغلق قبول الأجهزة أو الحقوق. PR #325 مدمج في main عبر `db8842d69376280b529bbe4be41d14d0928e9277`. لا يتم الدمج الآن؛ يجب مراجعة كل طلب ورأسه وفحوصه على حدة.
 
 ### دمجات ذات صلة مؤكدة في main
 
@@ -45,12 +46,12 @@
 | المجال | الحالة على main | الدليل/العمل المتبقي |
 |---|---|---|
 | اختصارات لوحة المفاتيح | Ctrl+1..Ctrl+8 مفحوصة في validator | أجرِ جولة حية كاملة دون ماوس، ولا تعِد تنفيذ B01 |
-| السمع والتعرف STT | Whisper.cpp محلي + reference 2.3.0 + أدوات جمع وتقييم | PR #319 يضيف 2.4.0 ولا يزال Draft؛ لا توجد مجموعة WAV ذهبية بموافقة وتفريغ بشري، لذلك لا WER/CER معتمد |
+| السمع والتعرف STT | Whisper.cpp محلي + reference 2.3.0 في main؛ PR #319 يرفع المرجع إلى 2.4.0 وهو جاهز للمراجعة | لا توجد مجموعة WAV ذهبية بموافقة وتفريغ بشري؛ لا WER/CER معتمد ولا يُستنتج تحسن صوتي من التوسعة النصية |
 | النطق والمقاطعة | VoiceTut موجود؛ #315 للمقاطعة اليدوية و#326 لجلسة Half-duplex بموافقة واحدة (Draft) | اختبار ميكروفون/سماعة، حالات الإلغاء ودرع الخصوصية؛ لا Full-duplex/VAD/echo cancellation |
 | الفهم والتخطيط | نواة حتمية محدودة؛ PR #314 يضيف اقتراح نصي محليًا لطلب مجهول واحد ثم إعادة تحليل وقائمة سماح | اختبار نموذج loopback بالعربية المصرية والفصحى والإنجليزية؛ التخطيط العام والتكيف ما زالا غير متحققين |
 | Windows UI Automation | أفعال محددة وموافقات لكل فعل موجودة | اختبار تطبيق Windows تجريبي، حالات الرفض وتغير RuntimeId وعدم حدوث أثر |
 | المتصفح وREST/API | خدمات Edge وREST/JSON محدودة موجودة | قبول على موقع وendpoint تجريبيين مصرح بهما مع اختبارات الرفع/التنزيل والتحقق من النتيجة |
-| الرؤية | تحليل صورة/إطار عبر نموذج multimodal محلي loopback بعد موافقة؛ ONVIF/RTSP المحلي موجود | لا يوجد محرك CV مستقل مملوك لليال أو تحليل فيديو/تتبع مقبول؛ قرار نموذج/ترخيص/عتاد مطلوب قبل التنفيذ |
+| الرؤية | تحليل صورة/إطار عبر نموذج multimodal محلي loopback بعد موافقة؛ ONVIF/RTSP موجود؛ PR #328 يضيف تسجيل فيديو صامتًا محليًا بموافقة على فرعه | لا يوجد محرك CV مستقل مملوك لليال أو فهم/تتبع دلالي للفيديو؛ قبول الكاميرا والcodec على Windows وقرار النموذج/الترخيص مطلوب |
 | المهارات | استيراد وفحص ZIP/GitHub؛ تشغيل اختياري عبر Windows Sandbox بعد PR #312 | لا تفعّل التشغيل على المنتج قبل إثبات عزل فعلي وحدود الموارد والملفات والشبكة والإلغاء |
 | MCP | عميل Streamable HTTP مقيد بـloopback واكتشاف أدوات وموافقات بعد PR #299 | قبول مع خادم اختبار محلي وإثبات timeout/رفض وإغلاق آمن |
 | الذاكرة والتخزين | SQLite محمي بـDPAPI وWorkspaceSnapshot UI بعد PR #313 | ترحيل/backup/restore round-trip على ملف مستخدم Windows تجريبي |
@@ -69,13 +70,14 @@
 
 ## 5. ترتيب العمل والدمج
 
-الترتيب الحالي يحترم أن الباتشات المفتوحة منفصلة بالفعل:
-1. مراجعة #319 (المرجع 2.4) ثم إبقاؤه مستقلًا.
-2. مراجعة #315 (المقاطعة اليدوية) ثم اختبار أجهزة حقيقي قبل إغلاق القبول.
-3. مراجعة #314 (التخطيط المحلي المحدود) ثم اختبار النموذج المحلي ورفض الأهداف غير المدعومة.
-4. دمج باتش مزامنة المستندات هذا منفصلًا بعد مراجعته؛ تحديث SHA في كل سجل فور وصول merge.
-5. تنفيذ جولات القبول اليدوي للصوت وإمكانية الوصول وUIA/Edge/MCP وSandbox والنسخ الاحتياطي والأداء.
-6. لا يبدأ تنفيذ محرك رؤية مستقل أو fine-tuning أو التوزيع العام قبل قرار النموذج/الرخصة/العتاد والحقوق.
+الترتيب المقترح للمراجعة والدمج بعد اكتمال إنشاء الباتشات:
+1. مراجعة #319 (المرجع 2.4) بوصفه توسعة لغوية نصية مستقلة.
+2. مراجعة #315 ثم دمجه منفردًا بعد مراجعة الكود؛ بعده فقط أعد استهداف #326 إلى main وشغّل فحوصه على الرأس الجديد.
+3. مراجعة #314 واختبار النموذج المحلي loopback؛ لا يحقق التخطيط العام.
+4. مراجعة #327 ثم #328 كلٌّ على حدة؛ يلزم قبول DPAPI على حساب Windows وقبول الكاميرا/codec/playback على جهاز حقيقي قبل إغلاق متطلباتهما.
+5. تحديث هذا PR #324 ليعكس جميع الدمجات الفعلية، ثم دمجه أخيرًا بعد مراجعة SHA والحالات.
+6. بعد الدمجات، تنفذ جولات القبول اليدوي للصوت وإمكانية الوصول وUIA/Edge/MCP وSandbox والنسخ الاحتياطي والأداء.
+7. لا يبدأ محرك رؤية مستقل أو fine-tuning أو التوزيع العام قبل قرار النموذج والرخصة والعتاد والحقوق من أصحاب القرار.
 
 **قاعدة:** لا تدمج أكثر من PR واحد في كل خطوة. بعد كل دمج، أعد قراءة رأس main، والفحوص المطلوبة، والـPR التالي قبل دمجه. لا تسجل أي قبول بشري أو قانوني دون دليل صادر عن الجهة/الجهاز المعني.
 
@@ -85,7 +87,9 @@
 | PR | الباتش | الاعتماد | الحالة |
 |---|---|---|---|
 | [#324](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/324) | مزامنة الخريطة وسجل التنفيذ وسجل المتطلبات | `main` | Draft؛ هذا هو PR الخاص بهذا السجل |
-| [#325](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/325) | تصحيح دليل قبول ميكروفون Windows وVoiceTut | `main` | Draft؛ build وsecurity/supply-chain نجحا على الرأس `9238f3094ccc0ab365cce0cd786658da58745b64` |
+| [#325](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/325) | تصحيح دليل قبول ميكروفون Windows وVoiceTut | `main` | مدمج؛ الدليل لا يغلق قبول الأجهزة الفعلي |
 | [#326](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/326) | جلسة صوتية محلية مستمرة بموافقة واحدة، Half-duplex، وزر إنهاء | يعتمد على #315 ويستهدف فرعها | Draft؛ يجب دمج #315 أولًا ثم إعادة توجيه #326 إلى main وإعادة تشغيل الفحوص قبل الدمج |
+| [#327](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/327) | تشفير سجلات التشخيص بـDPAPI | `main` | Draft؛ الفحوص الآلية ناجحة؛ قبول ترحيل السجلات على Windows مطلوب |
+| [#328](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/328) | تسجيل فيديو محلي صامت بموافقة واضحة | `main` | Draft؛ الفحوص الآلية ناجحة؛ قبول الكاميرا والcodec وتشغيل الملف مطلوب |
 
-PR #325 مدمج. PRs #324 و#326 و#327 لم تدمج وقت تحديث هذا السجل. CI على Windows hosted runner لا يثبت قبول الميكروفون أو السماعة أو Narrator/NVDA. #326 Half-duplex فقط، ويوقف الالتقاط أثناء تحويل Whisper ورد VoiceTut. سجل main على plaintext حتى دمج #327.
+PR #325 مدمج. PRs #314 و#315 و#319 و#324 و#326 و#327 و#328 مفتوحة وقت المراجعة. CI على Windows hosted runner لا يثبت قبول الميكروفون أو السماعة أو Narrator/NVDA. #326 Half-duplex فقط، ويوقف الالتقاط أثناء تحويل Whisper ورد VoiceTut. سجل main على plaintext حتى دمج #327.
