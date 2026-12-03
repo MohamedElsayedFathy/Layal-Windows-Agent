@@ -646,6 +646,10 @@
                                     <Button x:Name="CancelAgentTaskButton" Content="إيقاف المهمة" Click="CancelAgentTaskButton_Click"
                                             IsEnabled="False" MinHeight="40" Margin="3"
                                             Background="{DynamicResource Layal.DangerSurface}" BorderBrush="{DynamicResource Layal.DangerBorder}"/>
+                                    <Button x:Name="ReviewSelfEvaluationButton" Content="مراجعة التحسين" Click="ReviewSelfEvaluationButton_Click"
+                                            MinHeight="40" Margin="3"
+                                            AutomationProperties.Name="مراجعة مقترحات تحسين ليال"
+                                            AutomationProperties.HelpText="يعرض مقترحات محلية محدودة من إحصاءات نجاح الأدوات دون قراءة نص المحادثة أو تنفيذ أي تغيير تلقائي."/>
                                 </StackPanel>
                             </Grid>
                         </Border>

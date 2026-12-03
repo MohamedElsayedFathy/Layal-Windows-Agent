@@ -613,6 +613,25 @@ if "Key.F1" not in ui_code or "ShowKeyboardHelp()" not in ui_code:
 for digit in range(1, 9):
     if f"Key.D{digit} or Key.NumPad{digit}" not in ui_code:
         ERRORS.append(f"Ctrl+{digit} tab shortcut is missing")
+# Self-evaluation proposal review must be discoverable, bilingual, and non-executing.
+if 'x:Name="ReviewSelfEvaluationButton"' not in ui_xaml:
+    ERRORS.append("Task center self-evaluation review entry point is missing")
+if "ReviewSelfEvaluationButton_Click" not in ui_code:
+    ERRORS.append("Self-evaluation review button handler is missing")
+if "SelfEvaluationService.Evaluate(" not in ui_code:
+    ERRORS.append("Self-evaluation review UI is not connected to the evaluation service")
+if "PrivateChatModePolicy.CanStartAgentTask(_incognitoMode)" not in ui_code:
+    ERRORS.append("Self-evaluation review UI is missing the private-chat access guard")
+review_window_path = ROOT / "src/Layal.Desktop/Views/SelfEvaluationReviewWindow.cs"
+review_window_text = review_window_path.read_text(encoding="utf-8") if review_window_path.is_file() else ""
+for required in ("SelfEvaluationReviewWindow", "AutomationProperties.SetName", "RequiresHumanApproval", "Clipboard.SetText"):
+    if required not in review_window_text:
+        ERRORS.append(f"Self-evaluation review window invariant is missing: {required}")
+learning_service_path = ROOT / "src/Layal.Desktop/Services/NativeLearningService.cs"
+learning_service_text = learning_service_path.read_text(encoding="utf-8") if learning_service_path.is_file() else ""
+if "Math.Clamp(maximum, 1, MaximumExperiences)" not in learning_service_text:
+    ERRORS.append("Native learning history window is not bounded to the full stored experience limit")
+
 if "FindFirstFocusableControl" not in ui_code:
     ERRORS.append("Keyboard tab switching does not attempt to focus tab content")
 
