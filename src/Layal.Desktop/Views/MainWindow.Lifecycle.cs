@@ -29,6 +29,8 @@ public partial class MainWindow
 {
     public void CancelActiveOperationsForShutdown()
     {
+        _continuousVoiceSessionActive = false;
+        _startVoiceConversationAfterSpeechCancellation = false;
         _weatherCancellation?.Cancel();
         _speechRecordingTimer.Stop();
         _speechCancellation?.Cancel();
@@ -49,6 +51,10 @@ public partial class MainWindow
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        var endingVoiceSession = _continuousVoiceSessionActive;
+        _continuousVoiceSessionActive = false;
+        _startVoiceConversationAfterSpeechCancellation = false;
+        if (endingVoiceSession) _chatCancellation?.Cancel();
         _hoveredElementInspectionCancellation?.Cancel();
         _documentExtractionCancellation?.Cancel();
         _speechRecordingTimer.Stop();

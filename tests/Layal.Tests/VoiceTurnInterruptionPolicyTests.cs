@@ -58,4 +58,19 @@ public sealed class VoiceTurnInterruptionPolicyTests
             applicationExiting: false,
             privacyShieldEnabled: true));
     }
+    [TestMethod]
+    public void ContinuousSessionResumesOnlyWhileTheConsentedSessionAndWindowRemainActive()
+    {
+        Assert.IsTrue(VoiceConversationSessionPolicy.ShouldResumeAfterTurn(
+            sessionActive: true, windowVisible: true, applicationExiting: false, privacyShieldEnabled: false));
+        Assert.IsFalse(VoiceConversationSessionPolicy.ShouldResumeAfterTurn(
+            sessionActive: false, windowVisible: true, applicationExiting: false, privacyShieldEnabled: false));
+        Assert.IsFalse(VoiceConversationSessionPolicy.ShouldResumeAfterTurn(
+            sessionActive: true, windowVisible: false, applicationExiting: false, privacyShieldEnabled: false));
+        Assert.IsFalse(VoiceConversationSessionPolicy.ShouldResumeAfterTurn(
+            sessionActive: true, windowVisible: true, applicationExiting: true, privacyShieldEnabled: false));
+        Assert.IsFalse(VoiceConversationSessionPolicy.ShouldResumeAfterTurn(
+            sessionActive: true, windowVisible: true, applicationExiting: false, privacyShieldEnabled: true));
+    }
+
 }

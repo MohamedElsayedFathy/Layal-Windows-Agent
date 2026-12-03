@@ -463,7 +463,9 @@ public partial class MainWindow
         SpeechToTextButton.IsEnabled = !_speechIsStopping &&
             (!shieldEnabled || _microphoneCapture.IsRecording || _speechCancellation is not null);
         VoiceConversationButton.IsEnabled = !shieldEnabled ||
-            _voiceConversationCancellation is not null || _localVoiceRecordingActive;
+            _voiceConversationCancellation is not null || _localVoiceRecordingActive || _continuousVoiceSessionActive;
+        EndVoiceConversationButton.IsEnabled = _continuousVoiceSessionActive;
+        EndVoiceConversationButton.Visibility = _continuousVoiceSessionActive ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void PrivacyShieldButton_Click(object sender, RoutedEventArgs e)
@@ -524,6 +526,8 @@ public partial class MainWindow
 
     private void StopCaptureSourcesForPrivacyShield()
     {
+        _continuousVoiceSessionActive = false;
+        _startVoiceConversationAfterSpeechCancellation = false;
         // A privacy-shield change must also close an in-flight local screen preview.
         // The capture service observes this token and never returns a crop for attachment.
         _screenCaptureCancellation?.Cancel();

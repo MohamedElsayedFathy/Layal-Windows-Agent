@@ -19,3 +19,17 @@ public static class VoiceTurnInterruptionPolicy
         bool privacyShieldEnabled) =>
         userRequestedInterruption && windowVisible && !applicationExiting && !privacyShieldEnabled;
 }
+
+/// <summary>
+/// Determines whether an explicitly consented half-duplex voice session may reopen
+/// the microphone after a turn. It never grants consent or starts capture by itself.
+/// </summary>
+public static class VoiceConversationSessionPolicy
+{
+    public static bool ShouldResumeAfterTurn(
+        bool sessionActive,
+        bool windowVisible,
+        bool applicationExiting,
+        bool privacyShieldEnabled) =>
+        sessionActive && windowVisible && !applicationExiting && !privacyShieldEnabled;
+}

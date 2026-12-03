@@ -710,9 +710,17 @@ public partial class MainWindow
                     IsVisible,
                     AppRuntime.IsExiting,
                     AppRuntime.Settings.PrivacyShieldEnabled);
+            var resumeContinuousVoiceSession = voiceChannel &&
+                Layal.SpeechLanguage.VoiceConversationSessionPolicy.ShouldResumeAfterTurn(
+                    _continuousVoiceSessionActive,
+                    IsVisible,
+                    AppRuntime.IsExiting,
+                    AppRuntime.Settings.PrivacyShieldEnabled);
             _startVoiceConversationAfterSpeechCancellation = false;
             UpdateVoiceConversationControls();
-            if (beginConsentedVoiceTurn)
+            if (resumeContinuousVoiceSession)
+                await StartLocalVoiceCaptureAsync();
+            else if (beginConsentedVoiceTurn)
                 await LocalVoiceConversationButton_ClickAsync();
         }
     }
