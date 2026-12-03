@@ -647,6 +647,13 @@ public partial class MainWindow
         CancelLocalChatModelSetupButton.Content = ar ? "إلغاء تجهيز المحادثة" : "Cancel chat setup";
         SaveLocalChatModelButton.Content = ar ? "حفظ النموذج المحلي" : "Save local model";
         TestLocalChatModelButton.Content = ar ? "اختبار الخادم المحلي" : "Test local server";
+        LocalMemoryRetrievalCheckBox.Content = ar
+            ? "استرجاع ملاحظات الذاكرة ذات الصلة في الشات المحلي (اختياري)"
+            : "Retrieve relevant saved memory notes in local chat (optional)";
+        AutomationProperties.SetName(LocalMemoryRetrievalCheckBox, LocalMemoryRetrievalCheckBox.Content?.ToString() ?? string.Empty);
+        AutomationProperties.SetHelpText(LocalMemoryRetrievalCheckBox, ar
+            ? "اختياري ومتوقف افتراضيًا. لا يستخدم في المحادثة الخاصة أو الصوت أو مسار مزود سحابي."
+            : "Optional and off by default. Not used in private chat, voice turns, or cloud-provider paths.");
         AutomationProperties.SetName(LocalChatModelBaseUrlInput, LocalChatModelBaseUrlLabel.Text);
         AutomationProperties.SetName(LocalChatModelIdInput, LocalChatModelIdLabel.Text);
         AutomationProperties.SetName(SetupLocalChatModelButton, SetupLocalChatModelButton.Content?.ToString() ?? string.Empty);
