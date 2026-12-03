@@ -722,6 +722,62 @@ public sealed class SkillPackageServiceTests
     }
 
     [TestMethod]
+    public void StageForSandboxCopiesOnlyVerifiedPackageWithSinglePowerShellEntryPoint()
+    {
+        using var temp = new TestTempDirectory();
+        var root = System.IO.Path.Combine(temp.Path, "installed");
+        var zipPath = CreateRawZip(temp.Path,
+            ("sandbox-skill/SKILL.md", "---\nname: sandbox-skill\ndescription: Sandbox skill.\n---\nRun the entry point only in an isolated sandbox."),
+            ("sandbox-skill/run.ps1", "Write-Output 'Sandbox only'"),
+            ("sandbox-skill/references/guide.txt", "Read-only reference."));
+        var service = new SkillPackageService(root);
+        var imported = service.ImportZip(zipPath, overwrite: false);
+
+        using var staged = service.StageForSandbox(imported);
+
+        Assert.IsTrue(File.Exists(System.IO.Path.Combine(staged.DirectoryPath, "sandbox-skill", "run.ps1")));
+        Assert.IsTrue(File.Exists(System.IO.Path.Combine(staged.DirectoryPath, "sandbox-skill", "references", "guide.txt")));
+        Assert.AreEqual(System.IO.Path.Combine("sandbox-skill", "run.ps1"), staged.ScriptEntryPoint);
+        Assert.AreEqual("Write-Output 'Sandbox only'",
+            File.ReadAllText(System.IO.Path.Combine(staged.DirectoryPath, "sandbox-skill", "run.ps1")));
+        var stagingPath = staged.DirectoryPath;
+        staged.Dispose();
+        Assert.IsFalse(Directory.Exists(stagingPath), "Disposing the staged package must remove the temporary host copy.");
+    }
+
+    [TestMethod]
+    public void StageForSandboxRejectsPackagesWithoutExactlyOnePowerShellEntryPoint()
+    {
+        using var temp = new TestTempDirectory();
+        var root = System.IO.Path.Combine(temp.Path, "installed");
+        var service = new SkillPackageService(root);
+        var markdownOnly = CreateSkillZip(temp.Path, "markdown-only", "No executable.", "body");
+        var importedMarkdown = service.ImportZip(markdownOnly, overwrite: false);
+        Assert.ThrowsExactly<InvalidOperationException>(() => service.StageForSandbox(importedMarkdown));
+
+        var multipleScripts = CreateRawZip(temp.Path,
+            ("multiple-scripts/SKILL.md", "---\nname: multiple-scripts\ndescription: Ambiguous entry points.\n---\nBody"),
+            ("multiple-scripts/first.ps1", "Write-Output 1"),
+            ("multiple-scripts/second.ps1", "Write-Output 2"));
+        var importedMultiple = service.ImportZip(multipleScripts, overwrite: false);
+        Assert.ThrowsExactly<InvalidOperationException>(() => service.StageForSandbox(importedMultiple));
+    }
+
+    [TestMethod]
+    public void StageForSandboxRejectsPackageChangedAfterImport()
+    {
+        using var temp = new TestTempDirectory();
+        var service = new SkillPackageService(System.IO.Path.Combine(temp.Path, "installed"));
+        var zipPath = CreateRawZip(temp.Path,
+            ("hash-skill/SKILL.md", "---\nname: hash-skill\ndescription: Hash check.\n---\nBody"),
+            ("hash-skill/run.ps1", "Write-Output 'safe'"));
+        var imported = service.ImportZip(zipPath, overwrite: false);
+        File.WriteAllText(imported.PackagePath, "replacement bytes");
+
+        Assert.ThrowsExactly<InvalidOperationException>(() => service.StageForSandbox(imported));
+    }
+
+    [TestMethod]
     public void RejectsAmbiguousSkillMarkdownAndExcessiveEntryCounts()
     {
         using var temp = new TestTempDirectory();
