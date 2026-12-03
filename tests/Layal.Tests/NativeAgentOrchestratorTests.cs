@@ -530,6 +530,37 @@ public sealed class NativeAgentOrchestratorTests
     }
 
     [TestMethod]
+    public async Task LocalPlannerCannotInventFilePathOrContentNotPresentInUserRequest()
+    {
+        EnsureWindowsDpapi();
+
+        using var temp = new TestTempDirectory();
+        var workspace = Path.Combine(temp.Path, "workspace");
+        Directory.CreateDirectory(workspace);
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        var orchestrator = new NativeAgentOrchestrator(
+            new NativeLanguageParser(learning),
+            learning,
+            new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
+            new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
+        var approvals = 0;
+
+        var task = await orchestrator.RunTaskAsync(
+            "Please create a short note",
+            (_, _, _) => { approvals++; return Task.FromResult(true); },
+            _ => { },
+            CancellationToken.None,
+            "en",
+            (_, _) => Task.FromResult<IReadOnlyList<string>>(
+                new[] { "create file invented.txt with content fabricated payload" }));
+
+        Assert.AreEqual("Failed", task.Status);
+        Assert.AreEqual(0, approvals);
+        Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
+        StringAssert.Contains(task.Result, "not explicitly present in the user's request");
+    }
+
+    [TestMethod]
     public async Task LocalPlannerCannotProposeHighImpactNativeIntents()
     {
         EnsureWindowsDpapi();
