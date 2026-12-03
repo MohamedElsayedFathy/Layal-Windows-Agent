@@ -694,6 +694,8 @@ public partial class MainWindow
         DeleteMemoryButton.IsEnabled = canAccessMemory && !string.IsNullOrWhiteSpace(_selectedMemoryId);
         ImportMemoryButton.IsEnabled = canAccessMemory;
         ExportMemoryButton.IsEnabled = canAccessMemory;
+        ImportWorkspaceBackupButton.IsEnabled = canAccessMemory;
+        ExportWorkspaceBackupButton.IsEnabled = canAccessMemory;
         LoreWebButton.IsEnabled = canAccessMemory;
         ClearMemoryFiltersButton.IsEnabled = canAccessMemory;
 
