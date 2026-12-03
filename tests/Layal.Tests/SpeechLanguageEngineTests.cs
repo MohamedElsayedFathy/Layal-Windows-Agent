@@ -152,12 +152,12 @@ public sealed class SpeechLanguageEngineTests
     public void ReferenceCoverageIncludesLexiconGrammarDialogueAndVerbs()
     {
         var coverage = _engine.Reference.GetCoverage();
-        Assert.AreEqual("2.2.0", coverage.ReferenceVersion);
-        Assert.IsTrue(coverage.LexicalEntries >= 270);
-        Assert.IsTrue(coverage.ConversationTopics >= 27);
-        Assert.IsTrue(coverage.GrammarRules >= 69);
-        Assert.IsTrue(coverage.DialoguePatterns >= 66);
-        Assert.IsTrue(coverage.VerbParadigms >= 39);
+        Assert.AreEqual("2.3.0", coverage.ReferenceVersion);
+        Assert.IsTrue(coverage.LexicalEntries >= 315);
+        Assert.IsTrue(coverage.ConversationTopics >= 35);
+        Assert.IsTrue(coverage.GrammarRules >= 76);
+        Assert.IsTrue(coverage.DialoguePatterns >= 78);
+        Assert.IsTrue(coverage.VerbParadigms >= 45);
     }
 
     [TestMethod]
@@ -405,4 +405,50 @@ public sealed class SpeechLanguageEngineTests
             .Any(verb => verb.Id == "msa-restore"));
     }
 
+
+    [TestMethod]
+    public void Reference23IncludesBalancedEverydayTermsAndConversationPatterns()
+    {
+        Assert.IsTrue(_engine.Reference.Find("استبدال", SpeechLanguageKind.ArabicStandard)
+            .Any(entry => entry.Id == "msa-exchange"));
+        Assert.IsTrue(_engine.Reference.Find("قلبي ارتاح", SpeechLanguageKind.EgyptianArabic)
+            .Any(entry => entry.Id == "eg-relieved"));
+        Assert.IsTrue(_engine.Reference.Find("receipt", SpeechLanguageKind.English)
+            .Any(entry => entry.Id == "en-receipt"));
+        Assert.IsNotNull(_engine.Reference.GetTopic("customer-service"));
+        Assert.IsNotNull(_engine.Reference.GetTopic("restaurants"));
+        Assert.IsNotNull(_engine.Reference.GetTopic("appointments"));
+        Assert.IsNotNull(_engine.Reference.GetTopic("emotions"));
+        Assert.IsTrue(_engine.Reference.FindGrammar("I was waiting when the shop called", SpeechLanguageKind.English)
+            .Any(rule => rule.Id == "en-past-continuous"));
+        Assert.IsTrue(_engine.Reference.FindDialoguePatterns("Could I exchange this item?", DialogueIntent.Request, SpeechLanguageKind.English)
+            .Any(pattern => pattern.Id == "customer-return-en"));
+        Assert.IsTrue(_engine.Reference.FindVerbParadigms("يحجز", SpeechLanguageKind.EgyptianArabic)
+            .Any(verb => verb.Id == "eg-book"));
+    }
+
+    [TestMethod]
+    public void Reference23HasUniqueIdsAndEveryLexicalTopicIsDefined()
+    {
+        var reference = _engine.Reference;
+        var entries = reference.Entries;
+        var topicIds = reference.Topics.Select(topic => topic.Id).ToArray();
+        Assert.AreEqual(entries.Count, entries.Select(entry => entry.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.IsTrue(entries.SelectMany(entry => entry.Topics)
+            .All(topicId => topicIds.Contains(topicId, StringComparer.Ordinal)));
+        Assert.IsTrue(reference.Topics.All(topic =>
+            topic.PromptsArabicFusha.Count > 0 &&
+            topic.PromptsEgyptian.Count > 0 &&
+            topic.PromptsEnglish.Count > 0));
+        Assert.AreEqual(reference.GrammarRules.Count,
+            reference.GrammarRules.Select(rule => rule.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.AreEqual(reference.DialoguePatterns.Count,
+            reference.DialoguePatterns.Select(pattern => pattern.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.AreEqual(reference.VerbParadigms.Count,
+            reference.VerbParadigms.Select(verb => verb.Id).Distinct(StringComparer.Ordinal).Count());
+        var coverage = reference.GetCoverage();
+        Assert.AreEqual(76, coverage.GrammarRules);
+        Assert.AreEqual(78, coverage.DialoguePatterns);
+        Assert.AreEqual(45, coverage.VerbParadigms);
+    }
 }
