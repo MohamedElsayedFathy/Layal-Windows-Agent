@@ -76,7 +76,7 @@ public sealed class SkillSandboxServiceTests
                 () => "WindowsSandbox_8wekyb3d8bbwe"));
 
         StringAssert.Contains(exception.FileName ?? string.Empty, "WindowsSandbox");
-        StringAssert.Contains(exception.Message, "No generic alias or PATH fallback");
+        StringAssert.Contains(exception.Message, "no generic alias or PATH fallback");
     }
 
     [TestMethod]
