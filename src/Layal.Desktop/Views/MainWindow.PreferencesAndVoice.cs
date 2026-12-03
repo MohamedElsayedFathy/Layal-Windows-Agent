@@ -917,6 +917,22 @@ public partial class MainWindow
             return;
         }
 
+        if (Layal.SpeechLanguage.VoiceTurnInterruptionPolicy.ShouldInterruptAssistantSpeech(
+                _assistantSpeechActive,
+                _chatCancellation is not null,
+                AppRuntime.Settings.PrivacyShieldEnabled))
+        {
+            // The button press is the user's explicit barge-in gesture. Stop TTS first;
+            // microphone capture starts only after that cancellation completes and a fresh consent dialog.
+            _startVoiceConversationAfterSpeechCancellation = true;
+            _chatCancellation!.Cancel();
+            SetChatActivityStatus(IsArabic
+                ? "جارٍ إيقاف صوت ليال. بعد الإيقاف سيظهر طلب موافقة جديد قبل تشغيل الميكروفون."
+                : "Stopping Layal's speech. A fresh consent prompt will appear before the microphone starts.");
+            UpdateVoiceConversationControls();
+            return;
+        }
+
         // Whisper performs local transcription; the voice channel uses its own conversation context and spoken output.
         await LocalVoiceConversationButton_ClickAsync();
     }
@@ -929,17 +945,25 @@ public partial class MainWindow
             ? (IsArabic ? "إنهاء الكلام وإرسال" : "Finish speaking & send")
             : active
                 ? (IsArabic ? "جارٍ تحويل الصوت المحلي…" : "Transcribing local voice…")
-                : (IsArabic ? "التحدث إلى ليال محليًا" : "Talk to Layal locally");
+                : _assistantSpeechActive
+                    ? (IsArabic ? "مقاطعة الرد والتحدث" : "Interrupt & speak")
+                    : (IsArabic ? "التحدث إلى ليال محليًا" : "Talk to Layal locally");
         VoiceConversationButton.ToolTip = _localVoiceRecordingActive
             ? (IsArabic ? "اضغط لإيقاف الميكروفون وتحويل التسجيل محليًا ومعالجة الدور في محادثة الصوت." : "Stop the microphone, transcribe locally, and process this turn in the separate voice conversation.")
             : active
                 ? (IsArabic ? "اضغط لإلغاء تحويل الصوت المحلي، أو اضغط Esc." : "Cancel local transcription, or press Esc.")
-                : (IsArabic ? "محادثة صوتية منفصلة: اضغط للتسجيل ثم اضغط مرة ثانية للإرسال. لا تُضاف الرسائل إلى سجل الشات، والرد يصدر بالصوت." : "Separate voice conversation: press to record, then press again to send. Turns stay out of text chat and replies are spoken aloud.");
+                : _assistantSpeechActive
+                    ? (IsArabic ? "اضغط لإيقاف نطق ليال. سيظهر طلب موافقة جديد قبل تشغيل الميكروفون؛ لا يوجد استماع تلقائي أثناء النطق." : "Stop Layal's speech. A new consent prompt appears before the microphone starts; there is no automatic listening during playback.")
+                    : (IsArabic ? "محادثة صوتية منفصلة: اضغط للتسجيل ثم اضغط مرة ثانية للإرسال. لا تُضاف الرسائل إلى سجل الشات، والرد يصدر بالصوت." : "Separate voice conversation: press to record, then press again to send. Turns stay out of text chat and replies are spoken aloud.");
         AutomationProperties.SetName(VoiceConversationButton, VoiceConversationButton.Content?.ToString() ?? string.Empty);
         AutomationProperties.SetHelpText(VoiceConversationButton, IsArabic
-            ? "اضغط للتسجيل ومرة ثانية للإرسال. سياق الصوت منفصل عن الشات النصي، والصوت يُعالج محليًا."
-            : "Press to record and press again to send. Voice context is separate from text chat and audio is processed locally.");
-        VoiceConversationIndicator.Visibility = _localVoiceRecordingActive || active
+            ? (_assistantSpeechActive
+                ? "المقاطعة يدوية بزر صريح؛ يتوقف النطق أولًا ثم يطلب موافقة جديدة قبل تفعيل الميكروفون."
+                : "اضغط للتسجيل ومرة ثانية للإرسال. سياق الصوت منفصل عن الشات النصي، والصوت يُعالج محليًا.")
+            : (_assistantSpeechActive
+                ? "Interruption is manual; speech stops first, then fresh consent is required before enabling the microphone."
+                : "Press to record and press again to send. Voice context is separate from text chat and audio is processed locally."));
+        VoiceConversationIndicator.Visibility = _localVoiceRecordingActive || active || _assistantSpeechActive
             ? Visibility.Visible
             : Visibility.Collapsed;
         VoiceConversationMicDot.Fill = ThemeBrush(
@@ -949,7 +973,9 @@ public partial class MainWindow
             ? (IsArabic ? "الميكروفون نشط محليًا" : "Microphone active locally")
             : active
                 ? (IsArabic ? "جارٍ التحويل محليًا" : "Transcribing locally")
-                : (IsArabic ? "الميكروفون متوقف" : "Microphone off");
+                : _assistantSpeechActive
+                    ? (IsArabic ? "ليال تتحدث - اضغط للمقاطعة" : "Layal is speaking - press to interrupt")
+                    : (IsArabic ? "الميكروفون متوقف" : "Microphone off");
         VoiceConversationButton.IsEnabled = !AppRuntime.Settings.PrivacyShieldEnabled ||
             _voiceConversationCancellation is not null || _localVoiceRecordingActive;
     }
