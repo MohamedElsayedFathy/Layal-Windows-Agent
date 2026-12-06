@@ -72,6 +72,12 @@ class ReleaseLegalReadinessTests(unittest.TestCase):
         errors = MODULE.validate_decision(payload, self.asset_paths, self.root)
         self.assertTrue(any("schemaVersion must be integer 1" in error for error in errors))
 
+    def test_rejects_blank_rights_holder_identity(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["projectLicense"]["approvedBy"] = "   "
+        errors = MODULE.validate_decision(payload, self.asset_paths, self.root)
+        self.assertTrue(any("must identify the approving rights holder" in error for error in errors))
+
     def test_rejects_pending_project_license_and_missing_license_file(self):
         payload = json.loads(json.dumps(self.payload))
         payload["projectLicense"]["status"] = "PENDING"
