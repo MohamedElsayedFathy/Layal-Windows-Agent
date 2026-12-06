@@ -8,7 +8,7 @@
 ## ملخص الأدلة الآلية على خط الأساس الحالي
 
 - اجتازت رؤوس PR #349 الفحوص المطلوبة على commit `ac8ef9f11ec30a3298bf79ffd9eb746e6778d353`: [Windows build run 47624476046](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47624476046)، [PowerShell final acceptance run 47624476079](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47624476079)، و[Security/supply-chain run 47624476151](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47624476151). هذه أدلة CI على رأس PR وليست قبولًا يدويًا.
-- بدأت بعد الدمج تشغيلات `main` على `096df227e027b079b9f62e8c874847e8ea5f2167`؛ كانت قيد التنفيذ وقت تحديث هذا السجل. لا تُعد تشغيلات PR دليلًا على قبول الجهاز الفعلي أو الحقوق القانونية.
+- نجحت فحوص `main` بعد دمج PR #349 على `096df227e027b079b9f62e8c874847e8ea5f2167`: [Windows build run 47626280592](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47626280592)، [Security/supply-chain run 47626280652](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47626280652)، و[CodeQL run 47626280610](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47626280610). هذه نتائج CI ولا تحل محل قبول الجهاز الفعلي أو الموافقة القانونية.
 - هذه نتائج CI بعد الدمج وليست قبولًا يدويًا. تظل أدلة Narrator/NVDA وWindows High Contrast وRTL/LTR والتحجيم متعدد الشاشات والميكروفون/السماعة مطلوبة على جهاز Windows فعلي.
 - يمكن مراجعة تشغيلات `main` عبر [Windows build](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/workflows/windows-build.yml?query=branch%3Amain) و[Security/Supply Chain](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/workflows/security-supply-chain.yml?query=branch%3Amain).
 
@@ -53,7 +53,7 @@
 ## القرار النهائي الحالي
 
 - فحوص PR #349 على الرأس `ac8ef9f1`: **PASS** — Windows build وPowerShell final acceptance وSecurity/supply-chain (روابطها أعلاه).
-- فحوص ما بعد الدمج على `main` عند `096df227e027b079b9f62e8c874847e8ea5f2167`: كانت **IN PROGRESS وقت آخر تحديث**؛ راجع أحدث تشغيل قبل اتخاذ قرار إصدار.
+- فحوص ما بعد الدمج على `main` عند `096df227e027b079b9f62e8c874847e8ea5f2167`: **PASS** — Windows build وSecurity/supply-chain وCodeQL (روابط التشغيل أعلاه).
 - قبول Windows الحي: **PENDING**.
 - الرخصة والأصول: **OPEN**.
 - التوقيع الموثوق: **NOT CONFIGURED/NOT VERIFIED**.
