@@ -20,17 +20,21 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetector
     public const double SpeechStartMarginDb = 9d;
     public const double SpeechContinueMarginDb = 4d;
     public const double MaximumCalibratedNoiseFloorDbfs = -22d;
+    public const double CalibrationSpeechExclusionThresholdDbfs = -38d;
+    public static readonly TimeSpan MinimumCalibrationSampleDuration = TimeSpan.FromMilliseconds(250);
 
     private readonly List<double> _calibrationLevels = [];
     private double _calibrationSeconds;
+    private double _calibrationSampleSeconds;
     private double _noiseFloorDbfs = -120d;
     private double _speechCandidateSeconds;
     private double _silenceSeconds;
     private bool _calibrated;
+    private bool _calibrationReliable;
     private bool _speechActive;
 
     public bool IsCalibrated => _calibrated;
-    public bool CanDetectSpeech => _calibrated &&
+    public bool CanDetectSpeech => _calibrated && _calibrationReliable &&
         _noiseFloorDbfs <= MaximumCalibratedNoiseFloorDbfs;
     public bool IsSpeechActive => _speechActive;
     public double NoiseFloorDbfs => _noiseFloorDbfs;
@@ -67,19 +71,34 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetector
 
         if (!_calibrated)
         {
-            _calibrationLevels.Add(dbfs);
+            // Frames at speech-like energy must never be learned as the ambient floor.
+            // Count elapsed time separately so speech at record start cannot extend
+            // calibration indefinitely.
+            if (dbfs < CalibrationSpeechExclusionThresholdDbfs)
+            {
+                _calibrationLevels.Add(dbfs);
+                _calibrationSampleSeconds += frameSeconds;
+            }
+
             _calibrationSeconds += frameSeconds;
             if (_calibrationSeconds + 1e-9 >= CalibrationDuration.TotalSeconds)
             {
-                var ordered = _calibrationLevels.OrderBy(level => level).ToArray();
-                var percentileIndex = (int)Math.Floor((ordered.Length - 1) * 0.20d);
-                _noiseFloorDbfs = ordered[Math.Clamp(percentileIndex, 0, ordered.Length - 1)];
+                _calibrationReliable =
+                    _calibrationSampleSeconds + 1e-9 >= MinimumCalibrationSampleDuration.TotalSeconds;
+                if (_calibrationReliable && _calibrationLevels.Count > 0)
+                {
+                    var ordered = _calibrationLevels.OrderBy(level => level).ToArray();
+                    var percentileIndex = (int)Math.Floor((ordered.Length - 1) * 0.20d);
+                    _noiseFloorDbfs = ordered[Math.Clamp(percentileIndex, 0, ordered.Length - 1)];
+                }
+
                 _calibrated = true;
                 _calibrationLevels.Clear();
             }
 
             // The microphone service keeps buffering this PCM. Calibration only delays
             // automatic endpoint decisions; it never discards the opening audio samples.
+            // When there is insufficient non-speech audio, fail closed to manual stop.
             return new VoiceActivityEndpointResult(false, false, false, dbfs, TimeSpan.Zero);
         }
 
@@ -99,7 +118,8 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetector
             else
             {
                 _speechCandidateSeconds = 0d;
-                UpdateNoiseFloor(dbfs);
+                if (_calibrationReliable)
+                    UpdateNoiseFloor(dbfs);
             }
         }
         else if (dbfs >= SpeechContinueThresholdDbfs)
@@ -142,10 +162,12 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetector
     {
         _calibrationLevels.Clear();
         _calibrationSeconds = 0d;
+        _calibrationSampleSeconds = 0d;
         _noiseFloorDbfs = -120d;
         _speechCandidateSeconds = 0d;
         _silenceSeconds = 0d;
         _calibrated = false;
+        _calibrationReliable = false;
         _speechActive = false;
     }
 }
