@@ -447,14 +447,14 @@ def main() -> int:
             print(f"Could not write JSON metrics report: {error}", file=sys.stderr)
             return 2
 
-    print("locale\\tengine\\tcases\\tWER\\tCER\\tcritical_tokens\\tcritical_errors\\tcritical_error_rate")
+    print("locale\tengine\tcases\tWER\tCER\tcritical_tokens\tcritical_errors\tcritical_error_rate")
     for item in report["metrics"]:
         critical_rate = item["criticalTokenErrorRate"]
         critical_rate_text = "n/a" if critical_rate is None else f"{critical_rate:.4f}"
         print(
-            f"{item['locale']}\\t{item['engine']}\\t{item['cases']}\\t"
-            f"{item['wer']:.4f}\\t{item['cer']:.4f}\\t"
-            f"{item['criticalTokenCount']}\\t{item['criticalTokenErrors']}\\t"
+            f"{item['locale']}\t{item['engine']}\t{item['cases']}\t"
+            f"{item['wer']:.4f}\t{item['cer']:.4f}\t"
+            f"{item['criticalTokenCount']}\t{item['criticalTokenErrors']}\t"
             f"{critical_rate_text}"
         )
     print("WER/CER are corpus-weighted within each locale. Critical-token error rate tracks substitutions/deletions of negations and numeric tokens; inspect names and file paths manually.")
