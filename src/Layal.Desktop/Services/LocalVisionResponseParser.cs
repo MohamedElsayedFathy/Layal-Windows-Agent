@@ -138,7 +138,9 @@ public static class LocalVisionResponseParser
         foreach (var rune in value.EnumerateRunes())
         {
             var category = Rune.GetUnicodeCategory(rune);
-            if (category == UnicodeCategory.Control ||
+            if (category is UnicodeCategory.Control or
+                UnicodeCategory.LineSeparator or
+                UnicodeCategory.ParagraphSeparator ||
                 (category == UnicodeCategory.Format && rune.Value is not 0x200C and not 0x200D))
                 return true;
         }
