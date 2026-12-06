@@ -64,12 +64,12 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
     expected = {
         "schemaVersion", "appCommit", "windowsVersion", "runId",
         "microphoneClass", "sampleRateHz", "channels", "bitsPerSample",
-        "languages", "tests", "evidence",
+        "languageResults", "tests", "evidence",
     }
     if set(payload) != expected:
         errors.append("Report must contain exactly the documented microphone acceptance fields.")
-    if payload.get("schemaVersion") != 1:
-        errors.append("schemaVersion must be 1.")
+    if type(payload.get("schemaVersion")) is not int or payload["schemaVersion"] != 1:
+        errors.append("schemaVersion must be integer 1.")
     if not isinstance(payload.get("appCommit"), str) or not COMMIT_SHA.fullmatch(payload["appCommit"]):
         errors.append("appCommit must be a full 40-character Git commit SHA.")
     if not isinstance(payload.get("windowsVersion"), str) or not payload["windowsVersion"].strip():
@@ -78,23 +78,48 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
         errors.append("runId must be a lowercase pseudonymous slug.")
     if not isinstance(payload.get("microphoneClass"), str) or not payload["microphoneClass"].strip():
         errors.append("microphoneClass must describe a test microphone without serial number or personal name.")
-    if payload.get("sampleRateHz") != 16000 or payload.get("channels") != 1 or payload.get("bitsPerSample") != 16:
-        errors.append("Microphone input must be verified as PCM16 mono 16 kHz.")
-    languages = payload.get("languages")
     if (
-        not isinstance(languages, list) or
-        len(languages) != len(LANGUAGES) or
-        any(not isinstance(language, str) for language in languages) or
-        set(languages) != LANGUAGES
+        type(payload.get("sampleRateHz")) is not int or payload["sampleRateHz"] != 16000
+        or type(payload.get("channels")) is not int or payload["channels"] != 1
+        or type(payload.get("bitsPerSample")) is not int or payload["bitsPerSample"] != 16
     ):
-        errors.append("languages must cover exactly ar-EG, ar-MSA, en, and mixed.")
+        errors.append("Microphone input must be verified as PCM16 mono 16 kHz using integer format values.")
     tests = payload.get("tests")
-    if not isinstance(tests, dict) or set(tests) != REQUIRED_TESTS:
-        errors.append("tests must contain exactly the required microphone acceptance checks.")
+    if not isinstance(tests, dict) or set(tests) != REQUIRED_SESSION_TESTS:
+        errors.append("tests must contain exactly the required session-wide microphone acceptance checks.")
         tests = {}
-    for name in sorted(REQUIRED_TESTS):
+    for name in sorted(REQUIRED_SESSION_TESTS):
         if tests.get(name) != "PASS":
             errors.append(f"{name} must be PASS; NOT TESTED/FAIL does not close this gate.")
+
+    language_results = payload.get("languageResults")
+    if not isinstance(language_results, dict) or set(language_results) != LANGUAGES:
+        errors.append("languageResults must contain exactly ar-EG, ar-MSA, en, and mixed.")
+        language_results = {}
+    root = report_path.parent.resolve()
+    for locale in sorted(LANGUAGES):
+        prefix = f"languageResults[{locale}]"
+        result = language_results.get(locale)
+        if not isinstance(result, dict) or set(result) != {"tests", "evidence"}:
+            errors.append(f"{prefix} must contain exactly tests and evidence.")
+            continue
+
+        locale_tests = result.get("tests")
+        if not isinstance(locale_tests, dict) or set(locale_tests) != LANGUAGE_TESTS:
+            errors.append(f"{prefix}.tests must contain exactly the language-specific speech checks.")
+            locale_tests = {}
+        for name in sorted(LANGUAGE_TESTS):
+            if locale_tests.get(name) != "PASS":
+                errors.append(f"{prefix}.{name} must be PASS for this locale.")
+
+        locale_evidence = result.get("evidence")
+        if not isinstance(locale_evidence, list) or not locale_evidence:
+            errors.append(f"{prefix}.evidence must contain at least one locale-specific evidence file.")
+        else:
+            for item in locale_evidence:
+                error = evidence_error(item, root)
+                if error:
+                    errors.append(f"{prefix}.evidence: {error}")
 
     evidence = payload.get("evidence")
     if not isinstance(evidence, list) or not evidence:
