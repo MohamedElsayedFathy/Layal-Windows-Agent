@@ -89,7 +89,7 @@
 
 ## 5. الدمجات وCI
 
-الدمجات #342–#347 اجتازت فحوص رؤوسها النهائية قبل الدمج: Windows build، PowerShell acceptance، exposed-secret scan، وNuGet audit. هذه أدلة CI آلية فقط ولا تغلق البوابات اليدوية أو الحقوق أو توقيع الإصدار.
+الدمجات #342–#347 و#349 اجتازت فحوص رؤوسها النهائية قبل الدمج: Windows build، PowerShell acceptance، exposed-secret scan، وNuGet audit. هذه أدلة CI آلية فقط ولا تغلق البوابات اليدوية أو الحقوق أو توقيع الإصدار.
 
 ## 6. مرجع تتبع المتطلبات
 
