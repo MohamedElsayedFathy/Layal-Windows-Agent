@@ -205,8 +205,8 @@ def validate_manifest(payload: object) -> list[str]:
     errors: list[str] = []
     if not isinstance(payload, dict):
         return ["The manifest root must be a JSON object."]
-    if payload.get("schemaVersion") != 1:
-        errors.append("Unsupported manifest schemaVersion; expected 1.")
+    if type(payload.get("schemaVersion")) is not int or payload["schemaVersion"] != 1:
+        errors.append("Manifest schemaVersion must be integer 1.")
     cases = payload.get("cases")
     if not isinstance(cases, list):
         errors.append("'cases' must be a JSON array.")
