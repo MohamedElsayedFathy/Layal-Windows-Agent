@@ -73,8 +73,8 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
     allowed_root = {"schemaVersion", "appCommit", "windowsVersion", "display", "sessions"}
     if set(payload) != allowed_root:
         errors.append("The report must contain exactly schemaVersion, appCommit, windowsVersion, display, and sessions.")
-    if payload.get("schemaVersion") != 1:
-        errors.append("schemaVersion must be 1.")
+    if type(payload.get("schemaVersion")) is not int or payload["schemaVersion"] != 1:
+        errors.append("schemaVersion must be integer 1.")
     if not isinstance(payload.get("appCommit"), str) or not COMMIT_SHA.fullmatch(payload["appCommit"]):
         errors.append("appCommit must be a full 40-character Git commit SHA.")
     if not _valid_non_empty_string(payload.get("windowsVersion"), 80):
@@ -100,6 +100,7 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
 
     seen_combinations: set[tuple[str, int, str]] = set()
     seen_ids: set[str] = set()
+    seen_evidence_paths: set[str] = set()
     report_root = report_path.parent.resolve()
 
     for index, session in enumerate(sessions, start=1):
@@ -150,6 +151,20 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
             error = validate_evidence_path(evidence_path, report_root)
             if error:
                 errors.append(f"{prefix} evidence: {error}")
+                continue
+            relative_evidence = PurePosixPath(evidence_path)
+            if (
+                not isinstance(session_id, str)
+                or len(relative_evidence.parts) < 3
+                or relative_evidence.parts[1].casefold() != session_id.casefold()
+            ):
+                errors.append(f"{prefix} evidence must be stored under evidence/{session_id}/.")
+                continue
+            evidence_key = relative_evidence.as_posix().casefold()
+            if evidence_key in seen_evidence_paths:
+                errors.append(f"{prefix} reuses an evidence path already assigned to another accessibility session.")
+            else:
+                seen_evidence_paths.add(evidence_key)
 
     expected = {
         (language, scale, screen_reader)
