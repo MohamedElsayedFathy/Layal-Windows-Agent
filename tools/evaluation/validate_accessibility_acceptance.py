@@ -159,7 +159,6 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
                 or relative_evidence.parts[1].casefold() != session_id.casefold()
             ):
                 errors.append(f"{prefix} evidence must be stored under evidence/{session_id}/.")
-                continue
             evidence_key = relative_evidence.as_posix().casefold()
             if evidence_key in seen_evidence_paths:
                 errors.append(f"{prefix} reuses an evidence path already assigned to another accessibility session.")
