@@ -14,7 +14,7 @@ SPDX_EXPRESSION = re.compile(r"^[A-Za-z0-9.+() \-]+$")
 APPROVAL_REFERENCE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/#-]{2,199}$")
 ASSET_DECISION_KEYS = {"assetPath", "decision", "reviewer", "reviewedAtUtc", "approvalReference"}
 PROJECT_LICENSE_KEYS = {
-    "status", "spdxIdentifier", "licenseFile",
+    "status", "licenseDesignation", "licenseFile",
     "approvedBy", "approvedAtUtc", "approvalReference",
 }
 
@@ -88,8 +88,8 @@ def validate_decision(
         return ["Legal decision document root must be a JSON object."]
     if set(decision) != {"schemaVersion", "projectLicense", "assets"}:
         errors.append("Legal decision document must contain exactly schemaVersion, projectLicense, and assets.")
-    if decision.get("schemaVersion") != 1:
-        errors.append("schemaVersion must be 1.")
+    if type(decision.get("schemaVersion")) is not int or decision["schemaVersion"] != 1:
+        errors.append("schemaVersion must be integer 1.")
 
     license_record = decision.get("projectLicense")
     if not isinstance(license_record, dict) or set(license_record) != PROJECT_LICENSE_KEYS:
@@ -97,9 +97,16 @@ def validate_decision(
     else:
         if license_record.get("status") != "APPROVED":
             errors.append("Project-wide license decision must be APPROVED by the rights holder.")
-        spdx = license_record.get("spdxIdentifier")
-        if not isinstance(spdx, str) or not SPDX_EXPRESSION.fullmatch(spdx.strip()):
-            errors.append("spdxIdentifier must contain the owner-approved SPDX identifier/expression.")
+        designation = license_record.get("licenseDesignation")
+        if (
+            not isinstance(designation, str)
+            or not designation.strip()
+            or len(designation.strip()) > 120
+            or not designation.isprintable()
+        ):
+            errors.append("licenseDesignation must be a non-empty, printable owner-approved label of at most 120 characters.")
+        # This field is a manual rights-holder assertion. The validator deliberately
+        # does not claim to parse SPDX grammar or verify the SPDX identifier catalogue.
         if not license_record.get("approvedBy") or not isinstance(license_record.get("approvedBy"), str):
             errors.append("Project license approval must identify the approving rights holder.")
         if not valid_timestamp(license_record.get("approvedAtUtc")):
