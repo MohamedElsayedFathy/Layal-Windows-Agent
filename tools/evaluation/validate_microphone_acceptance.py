@@ -113,6 +113,13 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
                 error = evidence_error(item, root)
                 if error:
                     errors.append(f"{prefix}.evidence: {error}")
+                    continue
+                relative_evidence = PurePosixPath(item)
+                if (
+                    len(relative_evidence.parts) < 3
+                    or relative_evidence.parts[1].casefold() != locale.casefold()
+                ):
+                    errors.append(f"{prefix}.evidence must be stored under evidence/{locale}/.")
 
     evidence = payload.get("evidence")
     if not isinstance(evidence, list) or not evidence:
