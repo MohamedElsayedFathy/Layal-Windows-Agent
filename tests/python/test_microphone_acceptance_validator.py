@@ -21,7 +21,8 @@ class MicrophoneAcceptanceValidatorTests(unittest.TestCase):
         (self.root / "evidence").mkdir()
         (self.root / "evidence" / "mic.txt").write_text("session hardware acceptance evidence", encoding="utf-8")
         for locale in MODULE.LANGUAGES:
-            (self.root / "evidence" / f"{locale}.txt").write_text(
+            (self.root / "evidence" / locale).mkdir(parents=True, exist_ok=True)
+            (self.root / "evidence" / locale / "speech.txt").write_text(
                 f"{locale} speech acceptance evidence", encoding="utf-8"
             )
         self.report = self.root / "microphone-hardware-acceptance.json"
@@ -37,7 +38,7 @@ class MicrophoneAcceptanceValidatorTests(unittest.TestCase):
             "languageResults": {
                 locale: {
                     "tests": {name: "PASS" for name in MODULE.LANGUAGE_TESTS},
-                    "evidence": [f"evidence/{locale}.txt"],
+                    "evidence": [f"evidence/{locale}/speech.txt"],
                 }
                 for locale in MODULE.LANGUAGES
             },
@@ -65,6 +66,12 @@ class MicrophoneAcceptanceValidatorTests(unittest.TestCase):
         }
         errors = MODULE.validate_report(self.payload, self.report)
         self.assertTrue(any("languageResults[ar-MSA].tests must contain exactly all required" in error for error in errors))
+
+    def test_rejects_evidence_outside_the_corresponding_locale_folder(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["languageResults"]["ar-EG"]["evidence"] = ["evidence/en/speech.txt"]
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("must be stored under evidence/ar-EG/" in error for error in errors))
 
     def test_rejects_failed_speech_check_or_missing_evidence_for_one_locale(self):
         payload = json.loads(json.dumps(self.payload))
