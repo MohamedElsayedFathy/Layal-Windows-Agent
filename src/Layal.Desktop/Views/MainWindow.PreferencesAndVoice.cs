@@ -580,6 +580,25 @@ public partial class MainWindow
         }
     }
 
+    private void MicrophoneCapture_VoiceActivityEndpointDetected(object? sender, EventArgs e)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.BeginInvoke(new Action(() =>
+                MicrophoneCapture_VoiceActivityEndpointDetected(sender, e)));
+            return;
+        }
+
+        if (!_continuousVoiceSessionActive || !_localVoiceRecordingActive || _speechIsStopping ||
+            !IsVisible || AppRuntime.IsExiting || AppRuntime.Settings.PrivacyShieldEnabled)
+            return;
+
+        SetChatActivityStatus(IsArabic
+            ? "اكتُشف توقف الكلام؛ جارٍ إغلاق دور الميكروفون وتحويله محليًا."
+            : "Speech pause detected; stopping the microphone turn and transcribing locally.");
+        _ = StopLocalVoiceConversationAndSendAsync();
+    }
+
     private void SpeechRecordingTimer_Tick(object? sender, EventArgs e)
     {
         if (!_microphoneCapture.IsRecording) return;
@@ -757,7 +776,9 @@ public partial class MainWindow
         var session = new CancellationTokenSource();
         try
         {
-            _microphoneCapture.StartRecording(AppRuntime.Settings.AudioInputDeviceId);
+            _microphoneCapture.StartRecording(
+                AppRuntime.Settings.AudioInputDeviceId,
+                enableVoiceActivityEndpointing: true);
             _voiceConversationCancellation = session;
             _localVoiceRecordingActive = true;
             _speechRecordingStartedAt = DateTimeOffset.UtcNow;
@@ -773,8 +794,8 @@ public partial class MainWindow
             UpdateVoiceConversationControls();
             UpdateSpeechToTextButton();
             SetChatActivityStatus(IsArabic
-                ? "ليال بتسمعك محليًا… اضغط «إنهاء الكلام وإرسال» لإرسال دورك. سيُغلق الميكروفون أثناء الرد ثم يعود للدور التالي."
-                : "Layal is listening locally… Select Finish speaking & send to submit your turn. The microphone closes during the reply and returns for the next turn.");
+                ? "ليال بتسمعك محليًا؛ ينتهي الدور تلقائيًا بعد اكتشاف نحو 900 مللي ثانية من الصمت عقب الكلام. يمكنك أيضًا الضغط على «إنهاء الكلام وإرسال». سيُغلق الميكروفون أثناء الرد ثم يعود للدور التالي."
+                : "Layal is listening locally. A turn is submitted after roughly 900 ms of silence following detected speech. You can also select Finish speaking & send. The microphone closes during the reply and returns for the next turn.");
         }
         catch (Exception ex)
         {
