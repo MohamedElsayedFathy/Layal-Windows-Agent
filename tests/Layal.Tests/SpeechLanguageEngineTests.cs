@@ -152,12 +152,54 @@ public sealed class SpeechLanguageEngineTests
     public void ReferenceCoverageIncludesLexiconGrammarDialogueAndVerbs()
     {
         var coverage = _engine.Reference.GetCoverage();
-        Assert.AreEqual("2.4.0", coverage.ReferenceVersion);
-        Assert.IsTrue(coverage.LexicalEntries >= 315);
-        Assert.IsTrue(coverage.ConversationTopics >= 35);
-        Assert.IsTrue(coverage.GrammarRules >= 76);
-        Assert.IsTrue(coverage.DialoguePatterns >= 78);
-        Assert.IsTrue(coverage.VerbParadigms >= 45);
+        Assert.AreEqual("2.5.0", coverage.ReferenceVersion);
+        Assert.IsTrue(coverage.LexicalEntries >= 430);
+        Assert.IsTrue(coverage.ConversationTopics >= 50);
+        Assert.IsTrue(coverage.GrammarRules >= 95);
+        Assert.IsTrue(coverage.DialoguePatterns >= 145);
+        Assert.IsTrue(coverage.VerbParadigms >= 60);
+    }
+
+    [TestMethod]
+    public void Reference25AddsEverydayDomainsAcrossAllThreeLanguageStyles()
+    {
+        foreach (var id in new[] { "healthcare", "banking-payments", "public-services",
+            "safety-emergency", "environment", "career-development", "housing-rentals",
+            "social-media", "cooking-kitchen" })
+        {
+            var topic = _engine.Reference.GetTopic(id);
+            Assert.IsNotNull(topic, $"Missing topic {id}");
+            Assert.IsTrue(topic!.PromptsArabicFusha.Count >= 2);
+            Assert.IsTrue(topic.PromptsEgyptian.Count >= 2);
+            Assert.IsTrue(topic.PromptsEnglish.Count >= 2);
+        }
+
+        Assert.IsTrue(_engine.Reference.Find("عايز أحجز كشف", SpeechLanguageKind.EgyptianArabic).Any());
+        Assert.IsTrue(_engine.Reference.Find("موعد طبي", SpeechLanguageKind.ArabicStandard).Any());
+        Assert.IsTrue(_engine.Reference.Find("medical appointment", SpeechLanguageKind.English).Any());
+        Assert.IsTrue(_engine.Reference.Find("تحويل مصرفي", SpeechLanguageKind.ArabicStandard).Any());
+        Assert.IsTrue(_engine.Reference.Find("job interview", SpeechLanguageKind.English).Any());
+        Assert.IsTrue(_engine.Reference.DialoguePatterns.Any(p => p.Id == "ref25-dialogue-healthcare-eg"));
+        Assert.IsTrue(_engine.Reference.FindGrammar("Could you", SpeechLanguageKind.English)
+            .Any(rule => rule.Id == "ref25-en-polite-modal-requests"));
+        Assert.IsTrue(_engine.Reference.FindVerbParadigms("هحجز", SpeechLanguageKind.EgyptianArabic)
+            .Any(verb => verb.Id == "ref25-eg-book"));
+    }
+
+    [TestMethod]
+    public void Reference25HasUniqueIdsAndCompleteTopicLinks()
+    {
+        Assert.AreEqual(_engine.Reference.Entries.Count,
+            _engine.Reference.Entries.Select(entry => entry.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.AreEqual(_engine.Reference.Topics.Count,
+            _engine.Reference.Topics.Select(topic => topic.Id).Distinct(StringComparer.Ordinal).Count());
+        foreach (var entry in _engine.Reference.Entries)
+        {
+            Assert.IsFalse(string.IsNullOrWhiteSpace(entry.MeaningArabic), entry.Id);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(entry.MeaningEnglish), entry.Id);
+            Assert.IsTrue(entry.Topics.Count > 0, entry.Id);
+            Assert.IsTrue(entry.Topics.All(id => _engine.Reference.GetTopic(id) is not null), entry.Id);
+        }
     }
 
     [TestMethod]
@@ -447,9 +489,9 @@ public sealed class SpeechLanguageEngineTests
         Assert.AreEqual(reference.VerbParadigms.Count,
             reference.VerbParadigms.Select(verb => verb.Id).Distinct(StringComparer.Ordinal).Count());
         var coverage = reference.GetCoverage();
-        Assert.AreEqual(85, coverage.GrammarRules);
-        Assert.AreEqual(87, coverage.DialoguePatterns);
-        Assert.AreEqual(51, coverage.VerbParadigms);
+        Assert.AreEqual(95, coverage.GrammarRules);
+        Assert.AreEqual(147, coverage.DialoguePatterns);
+        Assert.AreEqual(60, coverage.VerbParadigms);
     }
 
 
@@ -457,12 +499,12 @@ public sealed class SpeechLanguageEngineTests
     public void Reference24AddsWorkTechnologySafetyAndPracticalTopicsAcrossLanguages()
     {
         var reference = _engine.Reference;
-        Assert.AreEqual("2.4.0", reference.ReferenceVersion);
-        Assert.AreEqual(347, reference.Entries.Count);
-        Assert.AreEqual(41, reference.Topics.Count);
-        Assert.AreEqual(85, reference.GrammarRules.Count);
-        Assert.AreEqual(87, reference.DialoguePatterns.Count);
-        Assert.AreEqual(51, reference.VerbParadigms.Count);
+        Assert.AreEqual("2.5.0", reference.ReferenceVersion);
+        Assert.AreEqual(434, reference.Entries.Count);
+        Assert.AreEqual(50, reference.Topics.Count);
+        Assert.AreEqual(95, reference.GrammarRules.Count);
+        Assert.AreEqual(147, reference.DialoguePatterns.Count);
+        Assert.AreEqual(60, reference.VerbParadigms.Count);
 
         Assert.IsNotNull(reference.GetTopic("office-meetings"));
         Assert.IsNotNull(reference.GetTopic("software-development"));
