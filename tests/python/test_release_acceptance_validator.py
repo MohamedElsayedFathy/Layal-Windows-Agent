@@ -22,7 +22,7 @@ class ReleaseAcceptanceValidatorTests(unittest.TestCase):
         (self.root / "evidence" / "install.txt").write_text("install lifecycle evidence", encoding="utf-8")
         self.report = self.root / "release-lifecycle-acceptance.json"
         signed = []
-        for name, digit in (("Layal.exe", "1"), ("LayalSetup.exe", "2")):
+        for name, digit in (("Layal.exe", "1"), ("Layal-Setup-0.5.8-win-x64.exe", "2")):
             signed.append({
                 "name": name,
                 "sha256": digit * 64,
@@ -60,7 +60,7 @@ class ReleaseAcceptanceValidatorTests(unittest.TestCase):
         payload["signedArtifacts"].pop()
         errors = MODULE.validate_report(payload, self.report)
         self.assertTrue(any("at least Layal.exe and the installer" in error for error in errors))
-        self.assertTrue(any("must include Layal.exe and LayalSetup.exe" in error for error in errors))
+        self.assertTrue(any("versioned Layal-Setup" in error for error in errors))
 
         payload = json.loads(json.dumps(self.payload))
         payload["signedArtifacts"][0]["timestampValid"] = False
