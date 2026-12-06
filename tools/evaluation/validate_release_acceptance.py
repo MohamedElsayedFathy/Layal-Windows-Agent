@@ -66,8 +66,8 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
     }
     if set(payload) != expected_root:
         errors.append("Report must contain exactly the documented release acceptance fields.")
-    if payload.get("schemaVersion") != 1:
-        errors.append("schemaVersion must be 1.")
+    if type(payload.get("schemaVersion")) is not int or payload["schemaVersion"] != 1:
+        errors.append("schemaVersion must be integer 1.")
     if not isinstance(payload.get("appCommit"), str) or not COMMIT_SHA.fullmatch(payload["appCommit"]):
         errors.append("appCommit must be a full 40-character Git commit SHA.")
     if not isinstance(payload.get("windowsVersion"), str) or not payload["windowsVersion"].strip():
@@ -84,8 +84,8 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
             errors.append(f"{name} must be PASS; NOT TESTED/FAIL does not close the release gate.")
 
     signed_artifacts = payload.get("signedArtifacts")
-    if not isinstance(signed_artifacts, list) or len(signed_artifacts) < 2:
-        errors.append("At least Layal.exe and the installer must have verified Authenticode records.")
+    if not isinstance(signed_artifacts, list) or len(signed_artifacts) < 3:
+        errors.append("Layal.exe, Layal.dll, and the installer must each have verified Authenticode records.")
         signed_artifacts = []
     seen_names: set[str] = set()
     for index, artifact in enumerate(signed_artifacts, start=1):
@@ -112,10 +112,10 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
         if not isinstance(thumbprint, str) or not THUMBPRINT.fullmatch(thumbprint):
             errors.append(f"{prefix}.signerThumbprint must be a 40-character certificate thumbprint.")
 
-    if "Layal.exe" not in seen_names or not any(
+    if "Layal.exe" not in seen_names or "Layal.dll" not in seen_names or not any(
         name.startswith("Layal-Setup-") and name.endswith("-win-x64.exe") for name in seen_names
     ):
-        errors.append("signedArtifacts must include Layal.exe and a versioned Layal-Setup-*-win-x64.exe installer.")
+        errors.append("signedArtifacts must include Layal.exe, Layal.dll, and a versioned Layal-Setup-*-win-x64.exe installer.")
 
     evidence = payload.get("evidence")
     if not isinstance(evidence, list) or not evidence:
