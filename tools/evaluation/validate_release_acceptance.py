@@ -112,8 +112,10 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
         if not isinstance(thumbprint, str) or not THUMBPRINT.fullmatch(thumbprint):
             errors.append(f"{prefix}.signerThumbprint must be a 40-character certificate thumbprint.")
 
-    if not {"Layal.exe", "LayalSetup.exe"}.issubset(seen_names):
-        errors.append("signedArtifacts must include Layal.exe and LayalSetup.exe.")
+    if "Layal.exe" not in seen_names or not any(
+        name.startswith("Layal-Setup-") and name.endswith("-win-x64.exe") for name in seen_names
+    ):
+        errors.append("signedArtifacts must include Layal.exe and a versioned Layal-Setup-*-win-x64.exe installer.")
 
     evidence = payload.get("evidence")
     if not isinstance(evidence, list) or not evidence:
