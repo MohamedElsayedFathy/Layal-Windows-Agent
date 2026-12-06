@@ -21,7 +21,7 @@
 - PR #312 and #341: opt-in Windows Sandbox skill runtime and deterministic package-alias test; live isolation acceptance remains required.
 - PR #313: workspace backup/restore UI; real Windows profile round-trip remains required.
 - PR #314: bounded local plan proposals for unknown free-form requests; maximum six commands and native revalidation; not general adaptive planning.
-- PR #315 and #326: manual interruption and consented local half-duplex voice sessions; no full-duplex/VAD/AEC acceptance.
+- PR #315 and #326: manual interruption and consented local half-duplex voice sessions; PCM energy-based endpointing is integrated through `EnergyVoiceActivityEndpointDetector` (simple energy VAD, not a neural detector). Full-duplex capture during TTS and acoustic echo cancellation are not implemented/accepted; real microphone/noise acceptance remains open.
 - PR #316: required legacy status contexts for protected main.
 - PR #319 and #344: curated multilingual language reference through version 2.5.0; not an audio benchmark.
 - PR #325: Windows microphone/VoiceTut acceptance guide; physical hardware acceptance remains open.
@@ -35,7 +35,7 @@ The final heads of PRs #342, #343, #344 and #345 each passed Windows build, Powe
 
 ### Remaining product gates
 
-- **Speech:** Whisper.cpp and VoiceTut exist; text reference 2.5.0 is in main. No consented golden WAV set with human-approved transcripts exists, so no measured WER/CER/MOS result is available. #315/#326 provide manual interruption and half-duplex turns only; no full-duplex/VAD/AEC.
+- **Speech:** Whisper.cpp and VoiceTut exist; text reference 2.5.0 is in main. No consented golden WAV set with human-approved transcripts exists, so no measured WER/CER/MOS result is available. #315/#326 provide manual interruption and half-duplex turns with PCM energy-based endpointing; this is a simple VAD/endpointing gate, not a neural detector. Full-duplex capture during TTS and acoustic echo cancellation are not implemented/accepted.
 - **Planning:** NativeLanguageParser/NativeAgentOrchestrator plus #314 bounded loopback proposals are in main. General adaptive planning, broad unknown-intent handling and independent re-planning remain incomplete.
 - **Vision:** consented image/frame analysis and local silent recording are in main. A standalone Layal-owned CV engine, object tracking, continuous semantic video understanding and 3D reconstruction remain incomplete.
 - **Skills:** import/validation and opt-in Windows Sandbox execution are in main. Do not promote the runtime before live isolation acceptance.
