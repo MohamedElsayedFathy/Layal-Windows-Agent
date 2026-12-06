@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "projectLicense": {
+    "status": "PENDING",
+    "spdxIdentifier": "",
+    "licenseFile": "LICENSE",
+    "approvedBy": "",
+    "approvedAtUtc": "",
+    "approvalReference": ""
+  },
+  "assets": [
+    {
+      "assetPath": "src/Layal.Desktop/Assets/Characters/layal-calm.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/Characters/layal-curious.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/Characters/layal-focused.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/Characters/layal-happy.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/Characters/layal-idle.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/Characters/layal-playful.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/Characters/layal-robot-happy.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/Characters/layal-robot.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/Characters/layal-surprised.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/layal-mascot-modern-preview.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/layal-mascot-reference.png",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/layal-tray.ico",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/3D/RiggedSimple.glb",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/3D/LICENSE.md",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/3D/RiggedFigure.glb",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    },
+    {
+      "assetPath": "src/Layal.Desktop/Assets/3D/RiggedFigure-LICENSE.md",
+      "decision": "PENDING",
+      "reviewer": "",
+      "reviewedAtUtc": "",
+      "approvalReference": ""
+    }
+  ]
+}
