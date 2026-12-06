@@ -20,7 +20,7 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetector
     public const double SpeechStartMarginDb = 9d;
     public const double SpeechContinueMarginDb = 4d;
     public const double MaximumCalibratedNoiseFloorDbfs = -22d;
-    public const double CalibrationSpeechExclusionThresholdDbfs = -38d;
+    public const double CalibrationSpeechExclusionThresholdDbfs = -48d;
     public static readonly TimeSpan MinimumCalibrationSampleDuration = TimeSpan.FromMilliseconds(250);
 
     private readonly List<double> _calibrationLevels = [];
