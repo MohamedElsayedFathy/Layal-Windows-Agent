@@ -65,6 +65,10 @@
                           VerticalAlignment="Center" Margin="8,0"
                           AutomationProperties.Name="النطق التلقائي للملاحظات البصرية غير متاح"
                           AutomationProperties.HelpText="لا توجد ملاحظات بصرية مولّدة لأن محرك الرؤية المستقل غير متاح."/>
+                <Button x:Name="AnalyzeSceneSignalsButton" Content="تحليل بنية المشهد"
+                        Click="AnalyzeSceneSignalsButton_Click" MinWidth="160" Margin="4,0"
+                        AutomationProperties.Name="تحليل بنية المشهد محليًا"
+                        AutomationProperties.HelpText="يقيس السطوع والتباين والحدة والحواف ومناطق التباين على هذا الجهاز فقط. لا يصنف الأشياء أو الأشخاص ولا يحفظ الصورة أو يرسلها."/>
                 <Button x:Name="ScanSurroundingsButton" Content="وصف المكان محليًا"
                         MinWidth="180" Margin="4,0"
                         AutomationProperties.Name="مسح المكان غير متاح"
