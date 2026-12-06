@@ -182,26 +182,27 @@ def build_report(samples: list[dict[str, object]]) -> dict[str, object]:
     metrics: list[dict[str, object]] = []
     for (locale, engine), items in sorted(grouped.items()):
         all_ratings = [rating for item in items for rating in item["ratings"]]
-        ratings_by_field = {
-            field: [rating[field] for rating in all_ratings]
-            for field in sorted(RATING_FIELDS)
-        }
+        sample_rating_means = []
+        for item in items:
+            means_by_dimension = {
+                field: statistics.mean(rating[field] for rating in item["ratings"])
+                for field in sorted(RATING_FIELDS)
+            }
+            sample_rating_means.append({
+                "overall": statistics.mean(means_by_dimension.values()),
+                **means_by_dimension,
+            })
+
         rtfs = [float(item["rtf"]) for item in items]
         metrics.append({
             "locale": locale,
             "engine": engine,
             "sampleCount": len(items),
             "humanRatingCount": len(all_ratings),
-            "mosOverall": round(
-                statistics.mean(
-                    score
-                    for values in ratings_by_field.values()
-                    for score in values
-                ), 3
-            ),
+            "mosOverall": round(statistics.mean(item["overall"] for item in sample_rating_means), 3),
             "mosByDimension": {
-                field: round(statistics.mean(values), 3)
-                for field, values in ratings_by_field.items()
+                field: round(statistics.mean(item[field] for item in sample_rating_means), 3)
+                for field in sorted(RATING_FIELDS)
             },
             "rtfMedian": round(statistics.median(rtfs), 4),
             "rtfWorst": round(max(rtfs), 4),
