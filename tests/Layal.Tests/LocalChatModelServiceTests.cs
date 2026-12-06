@@ -147,7 +147,9 @@ public sealed class LocalChatModelServiceTests
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(
-                    "{\"choices\":[{\"message\":{\"content\":\"{\\\\\"observations\\\\\":[{\\\\\"category\\\\\":\\\\\"object\\\\\",\\\\\"description\\\\\":\\\\\"A blue mug on a desk.\\\\\",\\\\\"evidenceStrength\\\\\":\\\\\"clear\\\\\"}],\\\\\"visibleText\\\\\":[],\\\\\"uncertainties\\\\\":[]}\"}}]}",
+                    """
+                    {"choices":[{"message":{"content":"{\"observations\":[{\"category\":\"object\",\"description\":\"A blue mug on a desk.\",\"evidenceStrength\":\"clear\"}],\"visibleText\":[],\"uncertainties\":[]}"}}]}
+                    """,
                     Encoding.UTF8,
                     "application/json")
             };
