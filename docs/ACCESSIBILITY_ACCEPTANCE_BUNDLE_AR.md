@@ -33,7 +33,7 @@
 - `display`: العرض والارتفاع بالبكسل.
 - `sessions`: 12 جلسة فريدة.
 
-كل جلسة تحمل `id`, `language`, `scalePercent`, `screenReader`, `screenReaderVersion`, وحقول الاختبار الخمسة كلها بقيمة `PASS`، بالإضافة إلى `evidence` بمسارات نسبية تحت `evidence/`.
+كل جلسة تحمل `id`, `language`, `scalePercent`, `screenReader`, `screenReaderVersion`, وحقول الاختبار الخمسة كلها بقيمة `PASS`، بالإضافة إلى `evidence` بمسارات نسبية مستقلة تحت `evidence/<session-id>/`. لا تعِد استخدام ملف الدليل نفسه لإغلاق أكثر من جلسة؛ يجب أن يطابق مجلد الدليل معرّف الجلسة.
 
 ## التحقق
 
