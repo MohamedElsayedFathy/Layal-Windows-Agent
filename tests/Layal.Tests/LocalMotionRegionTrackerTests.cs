@@ -40,6 +40,7 @@ public sealed class LocalMotionRegionTrackerTests
         var first = tracker.Update([new MotionRegionBox(0.10, 0.10, 0.20, 0.20)])[0];
         Assert.AreEqual(0, tracker.Update(Array.Empty<MotionRegionBox>()).Count);
         Assert.AreEqual(0, tracker.Update(Array.Empty<MotionRegionBox>()).Count);
+        Assert.AreEqual(0, tracker.Update(Array.Empty<MotionRegionBox>()).Count);
 
         var afterExpiry = tracker.Update([
             new MotionRegionBox(0.10, 0.10, 0.20, 0.20)
