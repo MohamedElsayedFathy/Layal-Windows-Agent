@@ -158,7 +158,8 @@ public sealed class NativeAgentOrchestrator
                     output = await _tools.ExecuteAsync(
                         step.ToolName, step.ArgumentsJson, confirm, Log, cancellationToken, keepReadDataLocal: true);
                 }
-                catch (AgentToolExecutionException) when (
+                catch (Exception exception) when (
+                    NativePlanReplanningPolicy.IsRecoverableFailure(exception) &&
                     NativePlanReplanningPolicy.CanReplanAfterFailure(
                         step.ToolName,
                         completedSideEffects,
@@ -169,9 +170,9 @@ public sealed class NativeAgentOrchestrator
                     replanAttempts++;
                     Log("A read-only planning/precondition step failed before any side effect. Requesting one bounded local replan; no tool arguments or permissions are accepted directly from the model.");
                     var recoveryRequest =
-                        "Original user goal:\\n" + goal.Trim() +
-                        "\\n\\nA read-only planning/precondition step could not be completed: " + step.Description +
-                        "\\nPropose a revised bounded list of command text using only details already present in the original goal. Do not invent targets or values.";
+                        "Original user goal:\n" + goal.Trim() +
+                        "\n\nA read-only planning/precondition step could not be completed: " + step.Description +
+                        "\nPropose a revised bounded list of command text using only details already present in the original goal. Do not invent targets or values.";
                     var revisedTexts = await proposeLocalPlan(recoveryRequest, cancellationToken).ConfigureAwait(false);
                     var revisedCommands = ValidateProposedCommands(revisedTexts, goal);
                     var revisedPlan = BuildCompleteVerifiedPlan(revisedCommands);
