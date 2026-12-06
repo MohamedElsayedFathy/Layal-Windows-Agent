@@ -68,7 +68,8 @@ public sealed class LocalChatModelServiceTests
         var reply = await service.RunModelSmokeTestAsync(
             LocalChatModelService.DefaultBaseUrl, "qwen3.5:2b");
 
-        Assert.AreEqual("OK", reply);
+        StringAssert.Contains(reply, "A blue mug on a desk.");
+        StringAssert.Contains(reply, "Visible observations:");
         Assert.AreEqual("http://127.0.0.1:11434/v1/chat/completions", handler.LastRequestUri?.AbsoluteUri);
         StringAssert.Contains(handler.LastRequestBody ?? string.Empty, "\"model\":\"qwen3.5:2b\"");
         StringAssert.Contains(handler.LastRequestBody ?? string.Empty, "\"role\":\"user\"");
@@ -146,7 +147,7 @@ public sealed class LocalChatModelServiceTests
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(
-                    "{\"choices\":[{\"message\":{\"content\":\"OK\"}}]}",
+                    "{\"choices\":[{\"message\":{\"content\":\"{\\\\\"observations\\\\\":[{\\\\\"category\\\\\":\\\\\"object\\\\\",\\\\\"description\\\\\":\\\\\"A blue mug on a desk.\\\\\",\\\\\"evidenceStrength\\\\\":\\\\\"clear\\\\\"}],\\\\\"visibleText\\\\\":[],\\\\\"uncertainties\\\\\":[]}\"}}]}",
                     Encoding.UTF8,
                     "application/json")
             };
