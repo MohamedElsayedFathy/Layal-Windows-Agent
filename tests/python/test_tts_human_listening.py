@@ -78,6 +78,20 @@ class TtsHumanListeningTests(unittest.TestCase):
         self.assertNotIn("text-case-", serialized)
         self.assertNotIn("audio/", serialized)
 
+    def test_mos_weights_samples_equally_when_rater_counts_differ(self):
+        samples = MODULE.load_samples(self.manifest)
+        samples[0]["ratings"].append({
+            "raterId": "additional-reviewer",
+            "naturalness": 1,
+            "intelligibility": 1,
+            "pronunciation": 1,
+            "dialectFit": 1,
+        })
+        report = MODULE.build_report(samples)
+        metric = next(item for item in report["metrics"] if item["locale"] == "ar-EG")
+        self.assertEqual(16, metric["humanRatingCount"])
+        self.assertAlmostEqual(4.267, metric["mosOverall"], places=3)
+
     def test_rejects_missing_locale_coverage(self):
         self.samples = [sample for sample in self.samples if sample["locale"] != "mixed"]
         self.write_manifest()
