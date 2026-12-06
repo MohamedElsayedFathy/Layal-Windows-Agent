@@ -41,6 +41,12 @@ class CameraAcceptanceValidatorTests(unittest.TestCase):
     def test_accepts_complete_usb_camera_acceptance_bundle(self):
         self.assertEqual([], MODULE.validate_report(self.create_payload("usb"), self.report))
 
+    def test_rejects_boolean_schema_version(self):
+        payload = self.create_payload()
+        payload["schemaVersion"] = True
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("schemaVersion must be integer 1" in error for error in errors))
+
     def test_onvif_requires_credentials_and_revocation_tests(self):
         payload = self.create_payload("onvif")
         self.assertEqual([], MODULE.validate_report(payload, self.report))
