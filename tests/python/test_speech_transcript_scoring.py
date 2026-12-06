@@ -166,6 +166,14 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
         self.assertTrue(any("consent.granted=true" in error for error in errors))
         self.assertTrue(any("cannot contain ASR hypotheses" in error for error in errors))
 
+    def test_recorded_case_rejects_timezone_naive_consent_and_review_timestamps(self):
+        case = self.recorded_case()
+        case["consent"]["recordedAt"] = "2026-11-17T10:00:00"
+        case["referenceReview"]["reviewedAt"] = "2026-11-17T11:00:00"
+        errors = MODULE.validate_manifest({"schemaVersion": 1, "cases": [case]})
+        self.assertTrue(any("consent.recordedAt must be an ISO-8601 timestamp" in error for error in errors))
+        self.assertTrue(any("reviewedAt must be an ISO-8601 timestamp" in error for error in errors))
+
     def test_recorded_case_accepts_pseudonymous_consent_and_approved_reference(self):
         errors = MODULE.validate_manifest({"schemaVersion": 1, "cases": [self.recorded_case()]})
         self.assertEqual([], errors)
