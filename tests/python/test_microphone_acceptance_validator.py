@@ -19,7 +19,11 @@ class MicrophoneAcceptanceValidatorTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
         (self.root / "evidence").mkdir()
-        (self.root / "evidence" / "mic.txt").write_text("human hardware acceptance evidence", encoding="utf-8")
+        (self.root / "evidence" / "mic.txt").write_text("session hardware acceptance evidence", encoding="utf-8")
+        for locale in MODULE.LANGUAGES:
+            (self.root / "evidence" / f"{locale}.txt").write_text(
+                f"{locale} speech acceptance evidence", encoding="utf-8"
+            )
         self.report = self.root / "microphone-hardware-acceptance.json"
         self.payload = {
             "schemaVersion": 1,
@@ -30,8 +34,14 @@ class MicrophoneAcceptanceValidatorTests(unittest.TestCase):
             "sampleRateHz": 16000,
             "channels": 1,
             "bitsPerSample": 16,
-            "languages": ["ar-EG", "ar-MSA", "en", "mixed"],
-            "tests": {name: "PASS" for name in MODULE.REQUIRED_TESTS},
+            "languageResults": {
+                locale: {
+                    "tests": {name: "PASS" for name in MODULE.LANGUAGE_TESTS},
+                    "evidence": [f"evidence/{locale}.txt"],
+                }
+                for locale in MODULE.LANGUAGES
+            },
+            "tests": {name: "PASS" for name in MODULE.REQUIRED_SESSION_TESTS},
             "evidence": ["evidence/mic.txt"],
         }
 
@@ -43,16 +53,35 @@ class MicrophoneAcceptanceValidatorTests(unittest.TestCase):
 
     def test_rejects_missing_language_coverage_and_wrong_pcm_format(self):
         payload = json.loads(json.dumps(self.payload))
-        payload["languages"] = ["ar-EG", "en"]
+        payload["languageResults"].pop("ar-MSA")
         payload["sampleRateHz"] = 44100
         errors = MODULE.validate_report(payload, self.report)
-        self.assertTrue(any("languages must cover exactly" in error for error in errors))
+        self.assertTrue(any("languageResults must contain exactly" in error for error in errors))
         self.assertTrue(any("PCM16 mono 16 kHz" in error for error in errors))
 
     def test_rejects_malformed_language_values_without_crashing(self):
-        self.payload["languages"] = ["ar-EG", [], "en", "mixed"]
+        self.payload["languageResults"]["ar-MSA"] = {
+            "tests": [],
+            "evidence": ["evidence/ar-MSA.txt"],
+        }
         errors = MODULE.validate_report(self.payload, self.report)
-        self.assertTrue(any("languages must cover exactly" in error for error in errors))
+        self.assertTrue(any("languageResults[ar-MSA].tests must contain exactly" in error for error in errors))
+
+    def test_rejects_failed_speech_check_or_missing_evidence_for_one_locale(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["languageResults"]["ar-MSA"]["tests"]["speechStartsInQuietRoom"] = "FAIL"
+        payload["languageResults"]["en"]["evidence"] = []
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("languageResults[ar-MSA].speechStartsInQuietRoom must be PASS" in error for error in errors))
+        self.assertTrue(any("languageResults[en].evidence must contain" in error for error in errors))
+
+    def test_rejects_boolean_numeric_fields_and_boolean_schema_version(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["channels"] = True
+        payload["schemaVersion"] = True
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("schemaVersion must be integer 1" in error for error in errors))
+        self.assertTrue(any("PCM16 mono 16 kHz using integer format values" in error for error in errors))
 
     def test_rejects_capture_without_consent_or_manual_fallback(self):
         payload = json.loads(json.dumps(self.payload))
