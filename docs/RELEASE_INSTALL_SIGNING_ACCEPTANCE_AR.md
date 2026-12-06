@@ -17,6 +17,7 @@
 
 يجب أن يحتوي دليل الإصدار على نتائج التحقق الفعلية لكل من:
 - `Layal.exe`.
+- `Layal.dll`.
 - `Layal-Setup-<version>-win-x64.exe`.
 
 لكل ملف، سجل SHA-256، وكون Authenticode `Valid`، والتحقق من timestamp، وسلسلة ثقة Windows، وبصمة شهادة الناشر. يجب أن تكون البصمة من شهادة Code Signing المعتمدة وأن يتطابق ختم الزمن. لا يكفي وجود اسم ناشر داخل ملف أو نجاح فحص SHA-256.
@@ -30,7 +31,7 @@
 
 ## التقرير
 
-استخدم `tools/evaluation/validate_release_acceptance.py` للتحقق من حزمة `release-lifecycle-acceptance.json`. يتطلب PASS لدورة حياة التثبيت، وسجل توقيع موثوق لملفين، وأدلة محلية في `evidence/`. لا يحتوي التقرير على المفتاح الخاص أو كلمة المرور.
+استخدم `tools/evaluation/validate_release_acceptance.py` للتحقق من حزمة `release-lifecycle-acceptance.json`. يتطلب PASS لدورة حياة التثبيت، وسجل توقيع موثوق للملفات الثلاثة (`Layal.exe` و`Layal.dll` والمثبّت)، وأدلة محلية في `evidence/`. لا يحتوي التقرير على المفتاح الخاص أو كلمة المرور.
 
 ```powershell
 python tools/evaluation/validate_release_acceptance.py path/to/release-lifecycle-acceptance.json
