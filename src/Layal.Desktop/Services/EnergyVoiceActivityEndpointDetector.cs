@@ -67,7 +67,9 @@ public sealed class EnergyVoiceActivityEndpointDetector
         else
         {
             _silenceSeconds += frameSeconds;
-            if (_silenceSeconds >= EndOfSpeechSilenceDuration.TotalSeconds)
+            // Frame durations are accumulated as doubles; tolerate sub-nanosecond rounding
+            // so an exact sequence of PCM frames at the 900 ms boundary is not delayed.
+            if (_silenceSeconds + 1e-9 >= EndOfSpeechSilenceDuration.TotalSeconds)
             {
                 _speechActive = false;
                 _speechCandidateSeconds = 0d;
