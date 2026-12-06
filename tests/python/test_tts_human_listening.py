@@ -84,7 +84,7 @@ class TtsHumanListeningTests(unittest.TestCase):
         with self.assertRaisesRegex(MODULE.TtsEvaluationError, "At least five WAV samples"):
             MODULE.build_report(MODULE.load_samples(self.manifest))
 
-    def test_requires_three_distinct_rat ers(self):
+    def test_requires_three_distinct_raters(self):
         self.samples[0]["ratings"] = self.samples[0]["ratings"][:2]
         self.write_manifest()
         with self.assertRaisesRegex(MODULE.TtsEvaluationError, "at least 3 human ratings"):
