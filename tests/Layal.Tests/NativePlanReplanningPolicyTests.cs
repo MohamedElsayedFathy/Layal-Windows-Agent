@@ -55,4 +55,28 @@ public sealed class NativePlanReplanningPolicyTests
         Assert.IsFalse(NativePlanReplanningPolicy.IsReadOnlyTool(string.Empty));
         Assert.IsFalse(NativePlanReplanningPolicy.IsReadOnlyTool("unknown_tool"));
     }
+
+    [TestMethod]
+    public void AllowsOnlyExpectedOperationalFailuresToTriggerRecovery()
+    {
+        Assert.IsTrue(NativePlanReplanningPolicy.IsRecoverableFailure(
+            new InvalidOperationException("Read failed.")));
+        Assert.IsTrue(NativePlanReplanningPolicy.IsRecoverableFailure(
+            new System.IO.IOException("File unavailable.")));
+        Assert.IsTrue(NativePlanReplanningPolicy.IsRecoverableFailure(
+            new TimeoutException("Read timed out.")));
+        Assert.IsTrue(NativePlanReplanningPolicy.IsRecoverableFailure(
+            new System.Net.Http.HttpRequestException("Request failed.")));
+        Assert.IsTrue(NativePlanReplanningPolicy.IsRecoverableFailure(
+            new UnauthorizedAccessException("Read denied.")));
+
+        Assert.IsFalse(NativePlanReplanningPolicy.IsRecoverableFailure(
+            new OperationCanceledException()));
+        Assert.IsFalse(NativePlanReplanningPolicy.IsRecoverableFailure(
+            new ArgumentException("Programming error.")));
+        Assert.IsFalse(NativePlanReplanningPolicy.IsRecoverableFailure(
+            new NullReferenceException()));
+    }
+
+
 }
