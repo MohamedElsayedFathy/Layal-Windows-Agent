@@ -490,8 +490,8 @@ public sealed class SpeechLanguageEngineTests
             reference.VerbParadigms.Select(verb => verb.Id).Distinct(StringComparer.Ordinal).Count());
         var coverage = reference.GetCoverage();
         Assert.AreEqual(95, coverage.GrammarRules);
-        Assert.AreEqual(87, coverage.DialoguePatterns);
-        Assert.AreEqual(51, coverage.VerbParadigms);
+        Assert.AreEqual(147, coverage.DialoguePatterns);
+        Assert.AreEqual(60, coverage.VerbParadigms);
     }
 
 
@@ -500,11 +500,11 @@ public sealed class SpeechLanguageEngineTests
     {
         var reference = _engine.Reference;
         Assert.AreEqual("2.5.0", reference.ReferenceVersion);
-        Assert.AreEqual(347, reference.Entries.Count);
-        Assert.AreEqual(41, reference.Topics.Count);
-        Assert.AreEqual(85, reference.GrammarRules.Count);
-        Assert.AreEqual(87, reference.DialoguePatterns.Count);
-        Assert.AreEqual(51, reference.VerbParadigms.Count);
+        Assert.AreEqual(434, reference.Entries.Count);
+        Assert.AreEqual(50, reference.Topics.Count);
+        Assert.AreEqual(95, reference.GrammarRules.Count);
+        Assert.AreEqual(147, reference.DialoguePatterns.Count);
+        Assert.AreEqual(60, reference.VerbParadigms.Count);
 
         Assert.IsNotNull(reference.GetTopic("office-meetings"));
         Assert.IsNotNull(reference.GetTopic("software-development"));
