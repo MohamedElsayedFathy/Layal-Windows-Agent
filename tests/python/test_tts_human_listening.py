@@ -95,7 +95,7 @@ class TtsHumanListeningTests(unittest.TestCase):
     def test_requires_five_samples_per_locale_and_engine_pair(self):
         second_engine = []
         for sample in self.samples:
-            if sample["locale"] == "ar-EG":
+            if sample["locale"] == "ar-EG" and not sample["sampleId"].endswith("-4"):
                 split = dict(sample)
                 split["sampleId"] += "-second-engine"
                 split["engine"] = "AlternateEngine"
