@@ -168,7 +168,7 @@ public sealed class NativeAgentOrchestrator
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     replanAttempts++;
-                    Log("A read-only planning/precondition step failed before any side effect. Requesting one bounded local replan; no tool arguments or permissions are accepted directly from the model.");
+                    Log("A read-only planning/precondition step failed before any side effect. Requesting one bounded local replan; no tool calls or raw tool arguments are accepted directly from the model.");
                     var recoveryRequest =
                         "Original user goal:\n" + goal.Trim() +
                         "\n\nA read-only planning/precondition step could not be completed: " + step.Description +
@@ -386,7 +386,21 @@ public sealed class NativeAgentOrchestrator
                 return new List<NativePlanStep>();
         }
 
-        return plan;
+        if (plan.Count == 0)
+            return plan;
+
+        // Preserve the current sequential semantics while validating every native plan
+        // through the same bounded dependency-graph rules that future planners must use.
+        var dependencyNodes = plan.Select((step, index) =>
+            new NativePlanDependencyNode<NativePlanStep>(
+                $"step-{index + 1}",
+                step,
+                index == 0 ? Array.Empty<string>() : new[] { $"step-{index}" }))
+            .ToArray();
+
+        return NativePlanDependencyGraph.Order(dependencyNodes, MaximumPlanSteps)
+            .Select(node => node.Value)
+            .ToList();
     }
 
     private static List<string> SplitGoalSequence(string goal)
