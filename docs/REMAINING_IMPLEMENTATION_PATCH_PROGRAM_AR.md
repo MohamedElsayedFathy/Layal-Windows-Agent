@@ -51,3 +51,40 @@
 - توقيع الإصدار يتطلب شهادة Authenticode موثوقة وتفويض استخدام المفتاح؛ لا يجوز توليد شهادة موثوقة أو ادعاء وجودها برمجيًا.
 
 **الحالة:** برنامج الباتشات معتمد كخطة تنفيذية، والباتشات الفردية تُنشأ وتُراجع كلٌ على حدة. لم يتم دمج أي باتش من هذه الدفعة في هذا التغيير.
+
+
+## PRs المنشأة لهذه الدفعة — 6 ديسمبر 2026
+
+كل PR أدناه مستقل وDraft ولم يُدمج بعد. كل الفروع أُنشئت من خط الأساس `c156802dba6d2e37d3755e70c074c50236b7658e` ما لم يُذكر خلاف ذلك.
+
+| PR | المعرف | المحتوى |
+|---:|---|---|
+| [#352](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/352) | PERF-01 | مقارنة captures الأداء المتكررة low/mid/high |
+| [#353](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/353) | SEC-02 | رفض محارف Unicode التنسيقية الخفية في أوامر الخطط |
+| [#354](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/354) | PLAN-01 | DAG محدود لتبعيات خطوات الخطة |
+| [#355](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/355) | VISION-02A | تحليل تغير الإطارات ومناطق الحركة هندسيًا |
+| [#356](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/356) | SPEECH-01 | معايرة أرضية ضوضاء الميكروفون واكتشاف نهاية الكلام |
+| [#357](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/357) | SPEECH-02A | تقرير JSON منظم لمقاييس ASR |
+| [#358](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/358) | PLAN-02 | إعادة تخطيط محلية واحدة بعد فشل قراءة فقط |
+| [#359](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/359) | VISION-01 | عقد JSON منظم ومحدود لاستجابة الرؤية المحلية |
+| [#360](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/360) | SEC-01 | إظهار محارف التنسيق الخفية في سياق المستند/المتصفح غير الموثوق |
+| [#361](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/361) | ACCESS-01 | مدقق أدلة قبول النافذة الرئيسية وإمكانية الوصول |
+| [#362](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/362) | CAMERA-01 | مدقق قبول الكاميرا الفعلية وONVIF |
+| [#363](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/363) | INTEGRATION-01 | مدقق قبول MCP والمتصفح وAPI وSandbox |
+| [#364](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/364) | DATA-01 | مدقق قبول ترحيل SQLite/DPAPI والنسخ الاحتياطي |
+| [#365](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/365) | RELEASE-01 | مدقق دورة التثبيت والتوقيع Authenticode |
+| [#366](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/366) | RIGHTS-01 | بوابة رخصة المشروع وقرارات حقوق كل أصل |
+| [#367](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/367) | SPEECH-02B | تقييم TTS بـMOS بشري وRTF فعلي |
+| [#368](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/368) | VISION-02B | تتبع هندسي مؤقت لمناطق الحركة بين الإطارات |
+| [#369](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/369) | SPEECH-03 | مدقق قبول الميكروفون والجلسة الصوتية على Windows |
+
+## ترتيب المراجعة والدمج
+
+يجب مراجعة كل PR وتشغيل الفحوص على رأسه النهائي، ثم إعادة تأسيس أي فرع تابع عند دمج تغيير يتداخل معه. أهم نقاط التداخل:
+
+- #354 و#358 يغيران `NativeAgentOrchestrator.cs`; يجب دمج DAG أولًا ثم إعادة تأسيس #358 واختبار الرأس النهائي.
+- #353 و#360 يعالجان Unicode من جهتين مختلفتين؛ لا يجوز اعتبارهما مكررين: الأول يرفض محارف خفية في الأوامر المرشحة، والثاني يظهر المحارف في سياق المستند والمتصفح.
+- #355 و#368 قطعتان متكاملتان: الأولى تنتج مناطق تغير هندسية من إطارين، والثانية تربط هذه المناطق زمنيًا بمعرفات مؤقتة. لا يوجد بعد ربط تلقائي بمصدر فيديو/كاميرا.
+- باتشات القبول اليدوي لا تغلق قبولًا يدويًا بمجرد دمج أدوات التحقق؛ يجب إدخال أدلة الجهاز الفعلي لاحقًا.
+
+**الحالة عند تحديث هذه الخريطة:** جميع PRs #351–#369 مفتوحة كـDraft، ولم يدمج أي PR من هذه الدفعة. يبدأ الدمج فقط بعد اكتمال مراجعة الرؤوس والفحوص.
