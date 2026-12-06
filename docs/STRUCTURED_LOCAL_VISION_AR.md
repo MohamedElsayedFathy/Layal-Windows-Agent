@@ -2,9 +2,9 @@
 
 أصبح تحليل الصور المحلي يتطلب كائن JSON صارمًا بثلاثة حقول:
 
-- \`observations\`: ملاحظات بصرية محدودة، لكل واحدة category وdescription وevidenceStrength.
-- \`visibleText\`: النص المقروء من الصورة كنص بيانات فقط.
-- \`uncertainties\`: النقاط التي لا يمكن حسمها من الإطار.
+- `observations`: ملاحظات بصرية محدودة، لكل واحدة category وdescription وevidenceStrength.
+- `visibleText`: النص المقروء من الصورة كنص بيانات فقط.
+- `uncertainties`: النقاط التي لا يمكن حسمها من الإطار.
 
 الفئات المسموحة: object وtext وscene وspatial_relation وother. قوة الدليل وصف نوعي (clear/tentative)، وليست احتمالًا معايرًا. الحد الأقصى 20 عنصرًا في كل قسم، و800 حرف لكل وصف.
 
