@@ -32,7 +32,7 @@ Earlier merged capabilities remain in source: Ctrl+8 static validation (#293), n
 
 ### CI evidence policy
 
-PRs #342–#347 passed the required build, PowerShell acceptance, exposed-secret scan, and NuGet audit on their final heads before merge. This is automated evidence only and does not close any manual, hardware, or legal gate.
+PRs #342–#347 and #349 passed the required build, PowerShell acceptance, exposed-secret scan, and NuGet audit on their final heads before merge. This is automated evidence only and does not close any manual, hardware, or legal gate.
 
 ## Historical implementation record
 
