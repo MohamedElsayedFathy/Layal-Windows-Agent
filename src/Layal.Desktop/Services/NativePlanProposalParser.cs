@@ -61,7 +61,8 @@ public static class NativePlanProposalParser
                 var command = item.GetString()?.Trim();
                 if (string.IsNullOrWhiteSpace(command) ||
                     command.Length > MaximumCommandCharacters ||
-                    command.Any(char.IsControl))
+                    command.Any(char.IsControl) ||
+                    ContainsUnsafeInvisibleFormatting(command))
                     throw new InvalidOperationException(
                         $"Each proposed command must contain 1 to {MaximumCommandCharacters} printable characters on one line.");
 
@@ -74,4 +75,24 @@ public static class NativePlanProposalParser
             return output;
         }
     }
+    private static bool ContainsUnsafeInvisibleFormatting(string value)
+    {
+        for (var index = 0; index < value.Length; index++)
+        {
+            var category = System.Globalization.CharUnicodeInfo.GetUnicodeCategory(value, index);
+            if (category != System.Globalization.UnicodeCategory.Format)
+                continue;
+
+            // ZWNJ and ZWJ are retained because they are meaningful in Arabic/Persian
+            // shaping. Other invisible format controls can reorder or conceal command
+            // text in approval previews, so model-proposed commands reject them.
+            if (value[index] is '\u200C' or '\u200D')
+                continue;
+
+            return true;
+        }
+
+        return false;
+    }
+
 }
