@@ -92,6 +92,19 @@ class TtsHumanListeningTests(unittest.TestCase):
         self.assertEqual(16, metric["humanRatingCount"])
         self.assertAlmostEqual(4.325, metric["mosOverall"], places=3)
 
+    def test_requires_five_samples_per_locale_and_engine_pair(self):
+        second_engine = []
+        for sample in self.samples:
+            if sample["locale"] == "ar-EG":
+                split = dict(sample)
+                split["sampleId"] += "-second-engine"
+                split["engine"] = "AlternateEngine"
+                second_engine.append(split)
+        self.samples.extend(second_engine)
+        self.write_manifest()
+        with self.assertRaisesRegex(MODULE.TtsEvaluationError, "every locale/engine pair"):
+            MODULE.build_report(MODULE.load_samples(self.manifest))
+
     def test_rejects_missing_locale_coverage(self):
         self.samples = [sample for sample in self.samples if sample["locale"] != "mixed"]
         self.write_manifest()
