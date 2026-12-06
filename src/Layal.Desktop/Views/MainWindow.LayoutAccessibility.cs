@@ -383,6 +383,7 @@ public partial class MainWindow
             _cameraVisionWindow.Close();
             _cameraVisionWindow = null;
         }
+        _microphoneCapture.VoiceActivityEndpointDetected -= MicrophoneCapture_VoiceActivityEndpointDetected;
         _microphoneCapture.Dispose();
         _speechCancellation?.Dispose();
         _voiceTestCancellation?.Dispose();

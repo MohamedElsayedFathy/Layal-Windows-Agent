@@ -147,6 +147,7 @@ public partial class MainWindow : Window
         // The first-run wizard may already have prepared this shared instance.
         _localVoiceReady = _localVoiceService.IsReady;
         InitializeComponent();
+        _microphoneCapture.VoiceActivityEndpointDetected += MicrophoneCapture_VoiceActivityEndpointDetected;
         _speechLanguageEngine = SpeechLanguageEngine.CreateDefault();
         _localSpeechLanguageProvider = new LocalSpeechLanguageProvider(_localVoiceService, () => new VoiceTutGenerationSettings(
             AppRuntime.Settings.VoiceDesignInstruction,

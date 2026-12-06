@@ -17,12 +17,17 @@ public sealed class MicrophoneCaptureService : IDisposable
     private bool _isRecording;
     private bool _maximumDurationReached;
     private int _recordedPcmBytes;
+    private EnergyVoiceActivityEndpointDetector? _voiceActivityEndpointDetector;
+    private bool _voiceActivityEndpointReported;
 
     public MicrophoneCaptureService() { }
 
     public bool IsRecording { get { lock (_sync) return _isRecording; } }
 
-    public void StartRecording(string? inputDeviceId = null)
+    /// <summary>Raised once when optional energy-based endpointing detects post-speech silence.</summary>
+    public event EventHandler? VoiceActivityEndpointDetected;
+
+    public void StartRecording(string? inputDeviceId = null, bool enableVoiceActivityEndpointing = false)
     {
         lock (_sync)
         {
@@ -56,6 +61,10 @@ public sealed class MicrophoneCaptureService : IDisposable
             _recordingStopped = new TaskCompletionSource<Exception?>(TaskCreationOptions.RunContinuationsAsynchronously);
             _recordedPcmBytes = 0;
             _maximumDurationReached = false;
+            _voiceActivityEndpointDetector = enableVoiceActivityEndpointing
+                ? new EnergyVoiceActivityEndpointDetector()
+                : null;
+            _voiceActivityEndpointReported = false;
             _isRecording = true;
             capture.DataAvailable += Capture_DataAvailable;
             capture.RecordingStopped += Capture_RecordingStopped;
@@ -107,6 +116,8 @@ public sealed class MicrophoneCaptureService : IDisposable
             _capture = null;
             _recordingStopped = null;
             _recordedPcmBytes = 0;
+            _voiceActivityEndpointDetector = null;
+            _voiceActivityEndpointReported = false;
             try
             {
                 writer?.Dispose();
@@ -152,6 +163,8 @@ public sealed class MicrophoneCaptureService : IDisposable
             _isRecording = false;
             _maximumDurationReached = false;
             _recordedPcmBytes = 0;
+            _voiceActivityEndpointDetector = null;
+            _voiceActivityEndpointReported = false;
         }
 
         if (capture is not null)
@@ -167,6 +180,7 @@ public sealed class MicrophoneCaptureService : IDisposable
 
     private void Capture_DataAvailable(object? sender, WaveInEventArgs e)
     {
+        EventHandler? endpointHandler = null;
         lock (_sync)
         {
             if (!ReferenceEquals(sender, _capture) || !_isRecording || _writer is null || e.BytesRecorded <= 0)
@@ -178,9 +192,23 @@ public sealed class MicrophoneCaptureService : IDisposable
             {
                 _writer.Write(e.Buffer, 0, bytesToWrite);
                 _recordedPcmBytes += bytesToWrite;
+
+                if (_voiceActivityEndpointDetector is not null && !_voiceActivityEndpointReported)
+                {
+                    var activity = _voiceActivityEndpointDetector.Process(
+                        new ReadOnlySpan<byte>(e.Buffer, 0, bytesToWrite));
+                    if (activity.EndOfSpeechDetected)
+                    {
+                        _voiceActivityEndpointReported = true;
+                        endpointHandler = VoiceActivityEndpointDetected;
+                    }
+                }
             }
             if (bytesToWrite < e.BytesRecorded) _maximumDurationReached = true;
         }
+
+        // Never invoke application/UI callbacks while holding the capture lock.
+        endpointHandler?.Invoke(this, EventArgs.Empty);
     }
 
     private void Capture_RecordingStopped(object? sender, StoppedEventArgs e)
