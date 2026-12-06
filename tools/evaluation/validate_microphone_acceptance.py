@@ -81,7 +81,12 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
     if payload.get("sampleRateHz") != 16000 or payload.get("channels") != 1 or payload.get("bitsPerSample") != 16:
         errors.append("Microphone input must be verified as PCM16 mono 16 kHz.")
     languages = payload.get("languages")
-    if not isinstance(languages, list) or set(languages) != LANGUAGES or len(languages) != len(LANGUAGES):
+    if (
+        not isinstance(languages, list) or
+        len(languages) != len(LANGUAGES) or
+        any(not isinstance(language, str) for language in languages) or
+        set(languages) != LANGUAGES
+    ):
         errors.append("languages must cover exactly ar-EG, ar-MSA, en, and mixed.")
     tests = payload.get("tests")
     if not isinstance(tests, dict) or set(tests) != REQUIRED_TESTS:
