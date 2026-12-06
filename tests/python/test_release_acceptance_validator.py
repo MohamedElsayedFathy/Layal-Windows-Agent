@@ -73,7 +73,7 @@ class ReleaseAcceptanceValidatorTests(unittest.TestCase):
         payload = json.loads(json.dumps(self.payload))
         payload["signedArtifacts"].pop()
         errors = MODULE.validate_report(payload, self.report)
-        self.assertTrue(any("At least Layal.exe and the installer must have verified Authenticode records." in error for error in errors))
+        self.assertTrue(any("Layal.exe, Layal.dll, and the installer must each have verified Authenticode records." in error for error in errors))
         self.assertTrue(any("versioned Layal-Setup" in error for error in errors))
 
         payload = json.loads(json.dumps(self.payload))
