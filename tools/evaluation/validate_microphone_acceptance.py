@@ -26,6 +26,8 @@ REQUIRED_TESTS = {
     "noAudioNetworkTransfer",
 }
 LANGUAGES = {"ar-EG", "ar-MSA", "en", "mixed"}
+LANGUAGE_TESTS = {"speechStartsInQuietRoom", "endOfSpeechAfterSilence"}
+REQUIRED_SESSION_TESTS = REQUIRED_TESTS - LANGUAGE_TESTS
 EVIDENCE_EXTENSIONS = {".png", ".txt", ".csv", ".json"}
 
 
