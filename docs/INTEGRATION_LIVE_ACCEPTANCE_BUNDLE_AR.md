@@ -1,6 +1,6 @@
 # حزمة قبول التكاملات الحية
 
-أدوات Layal تشمل MCP وEdge وREST/JSON وWindows Sandbox، لكن نجاح الاختبارات الوهمية/الآلية لا يثبت تكاملًا حيًا مع تطبيق أو خدمة أو خادم حقيقي. أضيف \`tools/evaluation/validate_integration_acceptance.py\` للتحقق من اكتمال تقرير قبول حي على Windows.
+أدوات Layal تشمل MCP وEdge وREST/JSON وWindows Sandbox، لكن نجاح الاختبارات الوهمية/الآلية لا يثبت تكاملًا حيًا مع تطبيق أو خدمة أو خادم حقيقي. أضيف `tools/evaluation/validate_integration_acceptance.py` للتحقق من اكتمال تقرير قبول حي على Windows.
 
 ## النطاق الإلزامي
 
@@ -13,12 +13,12 @@
 
 يحتوي التقرير على SHA النسخة المختبرة وإصدار Windows ورمز تشغيل مستعار وحالات PASS والأدلة المحلية. لا يسمح schema بعناوين API/MCP أو URL أو Authorization headers أو cookies أو مفاتيح API أو مسارات مساحة العمل أو بيانات تعريف شخصية.
 
-ضع الأدلة تحت \`evidence/\` بجانب التقرير، واستخدم PNG/TXT/CSV/JSON منقحًا. نفّذ الاختبارات فقط مع تطبيقات ومواقع وخوادم وأجهزة تملكها أو لديك تفويض صريح لاختبارها.
+ضع الأدلة تحت `evidence/` بجانب التقرير، واستخدم PNG/TXT/CSV/JSON منقحًا. نفّذ الاختبارات فقط مع تطبيقات ومواقع وخوادم وأجهزة تملكها أو لديك تفويض صريح لاختبارها.
 
 ## التحقق
 
-\`\`\`powershell
+```powershell
 python tools/evaluation/validate_integration_acceptance.py path/to/integration-live-acceptance.json
-\`\`\`
+```
 
 نجاح الأداة يتحقق من اكتمال التقرير والملفات فقط؛ لا ينشئ اتصالًا ولا ينفذ أي أداة. أي حالة غير منفذة تبقى NOT TESTED ولا تتحول تلقائيًا إلى PASS.
