@@ -18,6 +18,12 @@ SPEC.loader.exec_module(MODULE)
 
 
 class SpeechTranscriptScoringTests(unittest.TestCase):
+    def test_manifest_rejects_boolean_schema_version(self):
+        payload = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        payload["schemaVersion"] = True
+        errors = MODULE.validate_manifest(payload)
+        self.assertTrue(any("schemaVersion must be integer 1" in error for error in errors))
+
     def test_reference_manifest_is_valid_and_has_expected_language_coverage(self):
         payload = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         self.assertEqual([], MODULE.validate_manifest(payload))
