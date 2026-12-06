@@ -22,7 +22,8 @@ class IntegrationAcceptanceValidatorTests(unittest.TestCase):
         self.report = self.root / "integration-live-acceptance.json"
         domains = {}
         for domain, required in MODULE.DOMAIN_TESTS.items():
-            evidence = f"evidence/{domain}.txt"
+            evidence = f"evidence/{domain}/session.txt"
+            (self.root / evidence).parent.mkdir(parents=True, exist_ok=True)
             (self.root / evidence).write_text(f"{domain} evidence", encoding="utf-8")
             domains[domain] = {
                 "tests": {name: "PASS" for name in required},
@@ -59,6 +60,12 @@ class IntegrationAcceptanceValidatorTests(unittest.TestCase):
         payload["domains"]["mcp"]["tests"].pop("loopbackOnly")
         errors = MODULE.validate_report(payload, self.report)
         self.assertTrue(any("mcp must contain exactly" in error for error in errors))
+
+    def test_rejects_evidence_from_a_different_domain(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["domains"]["mcp"]["evidence"] = ["evidence/api/session.txt"]
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("mcp evidence must be stored under evidence/mcp/" in error for error in errors))
 
     def test_rejects_non_pass_denial_and_cancellation_results(self):
         payload = json.loads(json.dumps(self.payload))
