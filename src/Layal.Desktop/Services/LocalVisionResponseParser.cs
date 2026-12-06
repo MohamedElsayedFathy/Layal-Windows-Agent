@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 
 namespace Layal.Services;
@@ -125,10 +127,23 @@ public static class LocalVisionResponseParser
             throw new InvalidOperationException($"The local vision {name} value must be a string.");
 
         var value = element.GetString()?.Trim() ?? string.Empty;
-        if (value.Length < 1 || value.Length > maximumLength || value.Any(char.IsControl))
+        if (value.Length < 1 || value.Length > maximumLength || ContainsUnsafeFormatting(value))
             throw new InvalidOperationException(
-                $"The local vision {name} value must contain 1 to {maximumLength} printable characters.");
+                $"The local vision {name} value must contain 1 to {maximumLength} printable characters without hidden formatting controls.");
         return value;
+    }
+
+    private static bool ContainsUnsafeFormatting(string value)
+    {
+        foreach (var rune in value.EnumerateRunes())
+        {
+            var category = Rune.GetUnicodeCategory(rune);
+            if (category == UnicodeCategory.Control ||
+                (category == UnicodeCategory.Format && rune.Value is not 0x200C and not 0x200D))
+                return true;
+        }
+
+        return false;
     }
 
     public static string FormatForDisplay(LocalVisionResponse report, bool isArabic)
