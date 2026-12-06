@@ -118,6 +118,22 @@ public sealed class LocalVisionResponseParserTests
         });
         Assert.ThrowsExactly<InvalidOperationException>(() => LocalVisionResponseParser.Parse(bidiIsolate));
 
+        var lineSeparator = JsonSerializer.Serialize(new
+        {
+            observations = Array.Empty<object>(),
+            visibleText = new[] { "first\\u2028second" },
+            uncertainties = Array.Empty<string>()
+        });
+        Assert.ThrowsExactly<InvalidOperationException>(() => LocalVisionResponseParser.Parse(lineSeparator));
+
+        var paragraphSeparator = JsonSerializer.Serialize(new
+        {
+            observations = Array.Empty<object>(),
+            visibleText = new[] { "first\\u2029second" },
+            uncertainties = Array.Empty<string>()
+        });
+        Assert.ThrowsExactly<InvalidOperationException>(() => LocalVisionResponseParser.Parse(paragraphSeparator));
+
         var arabicJoiner = JsonSerializer.Serialize(new
         {
             observations = Array.Empty<object>(),
