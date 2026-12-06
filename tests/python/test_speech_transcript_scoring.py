@@ -56,6 +56,36 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
     def test_critical_token_metric_counts_missing_negation_and_number(self):
         self.assertEqual((2, 2), MODULE.score_critical_tokens("Do not upload file 12", "Upload file"))
 
+    def test_builds_structured_locale_metrics_without_private_data(self):
+        totals = {
+            ("ar-EG", "whisper-test"): [1, 10, 2, 40, 3, 1, 2],
+            ("en", "whisper-test"): [0, 8, 0, 32, 2, 0, 0],
+        }
+        report = MODULE.build_metrics_report(totals)
+        self.assertEqual(1, report["schemaVersion"])
+        self.assertEqual("layal-asr-transcript-metrics", report["reportType"])
+        self.assertEqual(2, len(report["metrics"]))
+        egyptian = report["metrics"][0]
+        self.assertEqual("ar-EG", egyptian["locale"])
+        self.assertEqual(3, egyptian["cases"])
+        self.assertAlmostEqual(0.1, egyptian["wer"])
+        self.assertAlmostEqual(0.05, egyptian["cer"])
+        self.assertAlmostEqual(0.5, egyptian["criticalTokenErrorRate"])
+        serialized = json.dumps(report, ensure_ascii=False)
+        self.assertNotIn("audioAsset", serialized)
+        self.assertNotIn("speakerId", serialized)
+        self.assertNotIn("referenceText", serialized)
+        self.assertIn("No target threshold", serialized)
+
+    def test_empty_metrics_report_is_explicitly_empty(self):
+        report = MODULE.build_metrics_report({})
+        self.assertEqual([], report["metrics"])
+        self.assertIn("release targets require", report["limitations"][-1])
+
+    def test_metrics_report_rejects_empty_metric_denominators(self):
+        with self.assertRaisesRegex(ValueError, "non-empty reference"):
+            MODULE.build_metrics_report({("ar", "engine"): [0, 0, 0, 0, 1, 0, 0]})
+
     def test_invalid_locale_shape_is_reported_without_crashing(self):
         payload = {
             "schemaVersion": 1,
