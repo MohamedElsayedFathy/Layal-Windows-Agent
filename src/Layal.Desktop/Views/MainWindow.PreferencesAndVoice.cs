@@ -582,21 +582,25 @@ public partial class MainWindow
 
     private void MicrophoneCapture_VoiceActivityEndpointDetected(object? sender, EventArgs e)
     {
-        if (!Dispatcher.CheckAccess())
+        try
         {
+            // Always queue the event so capture callbacks cannot race session-state initialization.
             _ = Dispatcher.BeginInvoke(new Action(() =>
-                MicrophoneCapture_VoiceActivityEndpointDetected(sender, e)));
-            return;
+            {
+                if (!_continuousVoiceSessionActive || !_localVoiceRecordingActive || _speechIsStopping ||
+                    !IsVisible || AppRuntime.IsExiting || AppRuntime.Settings.PrivacyShieldEnabled)
+                    return;
+
+                SetChatActivityStatus(IsArabic
+                    ? "اكتُشف توقف الكلام؛ جارٍ إغلاق دور الميكروفون وتحويله محليًا."
+                    : "Speech pause detected; stopping the microphone turn and transcribing locally.");
+                _ = StopLocalVoiceConversationAndSendAsync();
+            }));
         }
-
-        if (!_continuousVoiceSessionActive || !_localVoiceRecordingActive || _speechIsStopping ||
-            !IsVisible || AppRuntime.IsExiting || AppRuntime.Settings.PrivacyShieldEnabled)
-            return;
-
-        SetChatActivityStatus(IsArabic
-            ? "اكتُشف توقف الكلام؛ جارٍ إغلاق دور الميكروفون وتحويله محليًا."
-            : "Speech pause detected; stopping the microphone turn and transcribing locally.");
-        _ = StopLocalVoiceConversationAndSendAsync();
+        catch (InvalidOperationException)
+        {
+            // The window dispatcher is shutting down; lifecycle cleanup will discard the recording.
+        }
     }
 
     private void SpeechRecordingTimer_Tick(object? sender, EventArgs e)
