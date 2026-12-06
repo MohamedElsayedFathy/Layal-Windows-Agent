@@ -170,13 +170,20 @@ def build_report(samples: list[dict[str, object]]) -> dict[str, object]:
     for sample in samples:
         grouped[(str(sample["locale"]), str(sample["engine"]))].append(sample)
 
-    locale_counts: dict[str, int] = defaultdict(int)
-    for (locale, _), items in grouped.items():
-        locale_counts[locale] += len(items)
-    missing = sorted(locale for locale in LOCALES if locale_counts[locale] < MINIMUM_SAMPLES_PER_LOCALE)
-    if missing:
+    insufficient = [
+        f"{locale}/{engine} ({len(items)} sample(s))"
+        for (locale, engine), items in sorted(grouped.items())
+        if len(items) < MINIMUM_SAMPLES_PER_LOCALE
+    ]
+    missing_locales = sorted(LOCALES - {locale for locale, _ in grouped})
+    if missing_locales or insufficient:
+        details = []
+        if missing_locales:
+            details.append("missing locales: " + ", ".join(missing_locales))
+        if insufficient:
+            details.append("insufficient locale/engine groups: " + ", ".join(insufficient))
         raise TtsEvaluationError(
-            "At least five WAV samples are required for each locale; insufficient: " + ", ".join(missing)
+            "At least five WAV samples are required for every locale/engine pair; " + "; ".join(details)
         )
 
     metrics: list[dict[str, object]] = []
