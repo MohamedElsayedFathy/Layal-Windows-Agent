@@ -345,7 +345,21 @@ public sealed class NativeAgentOrchestrator
                 return new List<NativePlanStep>();
         }
 
-        return plan;
+        if (plan.Count == 0)
+            return plan;
+
+        // Preserve the current sequential semantics while validating every native plan
+        // through the same bounded dependency-graph rules that future planners must use.
+        var dependencyNodes = plan.Select((step, index) =>
+            new NativePlanDependencyNode<NativePlanStep>(
+                $"step-{index + 1}",
+                step,
+                index == 0 ? Array.Empty<string>() : new[] { $"step-{index}" }))
+            .ToArray();
+
+        return NativePlanDependencyGraph.Order(dependencyNodes, MaximumPlanSteps)
+            .Select(node => node.Value)
+            .ToList();
     }
 
     private static List<string> SplitGoalSequence(string goal)
