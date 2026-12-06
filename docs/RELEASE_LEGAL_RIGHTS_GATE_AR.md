@@ -5,27 +5,27 @@
 ## الوضع الابتدائي المسجل
 
 - لا توجد رخصة Project-wide معلنة في جذر المستودع.
-- سجل \`docs/ASSET_RIGHTS_REGISTER.csv\` يحتوي 16 صفًا.
+- سجل `docs/ASSET_RIGHTS_REGISTER.csv` يحتوي 16 صفًا.
 - 13 أصلًا لديها قرائن منشأ تقنية لكنها ما زالت تتطلب مراجعة حقوق بشرية/قانونية.
 - 3 أصول لا يوجد لها في المستودع مصدر أو إذن مثبت.
 - ملفات الإشعارات وتدقيق NuGet/SBOM لا تمنح حق توزيع أصول Layal ولا تختار رخصة المشروع.
 
 ## مستند القرار
 
-انسخ \`docs/RELEASE_LEGAL_DECISION_TEMPLATE.json\` إلى \`docs/RELEASE_LEGAL_DECISION.json\` بعد صدور القرارات من أصحاب الحقوق. املأ:
-- \`projectLicense.status = APPROVED\` مع SPDX identifier المعتمد، ومسار LICENSE فعلي، واسم الجهة المخولة، وتاريخ ISO-8601، ومرجع موافقة مكتوبة.
+انسخ `docs/RELEASE_LEGAL_DECISION_TEMPLATE.json` إلى `docs/RELEASE_LEGAL_DECISION.json` بعد صدور القرارات من أصحاب الحقوق. املأ:
+- `projectLicense.status = APPROVED` مع SPDX identifier المعتمد، ومسار LICENSE فعلي، واسم الجهة المخولة، وتاريخ ISO-8601، ومرجع موافقة مكتوبة.
 - لكل asset في السجل الحالي، قرار APPROVED ومراجع بشري وتاريخ مراجعة ومرجع إذن/قرار مكتوب.
 
 لا تستخدم قيمًا افتراضية أو أسماء مختلقة أو روابط لا يمكن الوصول إليها. لا تغيّر الحالة إلى APPROVED دون المستند الأصلي. إذا تعذر إثبات حقوق أصل، يجب استبداله/حذفه من حزمة التوزيع أو الحصول على إذن مكتوب، ثم تحديث السجل وإعادة التحقق.
 
 ## التحقق
 
-\`\`\`powershell
-python tools/evaluation/validate_release_legal_readiness.py \`
-  --asset-register docs/ASSET_RIGHTS_REGISTER.csv \`
-  --decision docs/RELEASE_LEGAL_DECISION.json \`
+```powershell
+python tools/evaluation/validate_release_legal_readiness.py `
+  --asset-register docs/ASSET_RIGHTS_REGISTER.csv `
+  --decision docs/RELEASE_LEGAL_DECISION.json `
   --repository-root .
-\`\`\`
+```
 
 يتحقق المدقق من أن كل مسار في سجل الأصول له قرار، وأن سجل CSV نفسه لم يعد PENDING، وأن ملف LICENSE موجود، وبيانات المراجعة/الموافقة مكتملة. لا يصدر رأيًا قانونيًا ولا يتحقق من صحة المستندات الأصلية أو سلطة الموقّع؛ يجب الاحتفاظ بالموافقات المكتوبة ومراجعتها من الجهة المسؤولة.
 
