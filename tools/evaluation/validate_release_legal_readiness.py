@@ -106,7 +106,8 @@ def validate_decision(
             errors.append("licenseDesignation must be a non-empty, printable owner-approved label of at most 120 characters.")
         # This field is a manual rights-holder assertion. The validator deliberately
         # does not claim to parse SPDX grammar or verify the SPDX identifier catalogue.
-        if not license_record.get("approvedBy") or not isinstance(license_record.get("approvedBy"), str):
+        approved_by = license_record.get("approvedBy")
+        if not isinstance(approved_by, str) or not approved_by.strip():
             errors.append("Project license approval must identify the approving rights holder.")
         if not valid_timestamp(license_record.get("approvedAtUtc")):
             errors.append("Project license approval must have a timezone-aware ISO-8601 timestamp.")
