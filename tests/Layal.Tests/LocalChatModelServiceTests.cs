@@ -68,8 +68,7 @@ public sealed class LocalChatModelServiceTests
         var reply = await service.RunModelSmokeTestAsync(
             LocalChatModelService.DefaultBaseUrl, "qwen3.5:2b");
 
-        StringAssert.Contains(reply, "A blue mug on a desk.");
-        StringAssert.Contains(reply, "Visible observations:");
+        Assert.AreEqual("OK", reply);
         Assert.AreEqual("http://127.0.0.1:11434/v1/chat/completions", handler.LastRequestUri?.AbsoluteUri);
         StringAssert.Contains(handler.LastRequestBody ?? string.Empty, "\"model\":\"qwen3.5:2b\"");
         StringAssert.Contains(handler.LastRequestBody ?? string.Empty, "\"role\":\"user\"");
@@ -83,7 +82,8 @@ public sealed class LocalChatModelServiceTests
     [TestMethod]
     public async Task LocalVisionSendsImageOnlyToLoopbackAndDoesNotSendAuthorization()
     {
-        using var handler = new ChatRecordingHandler();
+        using var handler = new ChatRecordingHandler(
+            """{"observations":[{"category":"object","description":"A blue mug on a desk.","evidenceStrength":"clear"}],"visibleText":[],"uncertainties":[]}""");
         var client = new OpenAiCompatibleClient(_ => new HttpClient(handler, disposeHandler: false));
         var service = new LocalChatModelService(client);
         var image = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
@@ -95,7 +95,8 @@ public sealed class LocalChatModelServiceTests
             image,
             "image/png");
 
-        Assert.AreEqual("OK", reply);
+        StringAssert.Contains(reply, "A blue mug on a desk.");
+        StringAssert.Contains(reply, "Visible observations:");
         Assert.AreEqual("http://127.0.0.1:11434/v1/chat/completions", handler.LastRequestUri?.AbsoluteUri);
         Assert.IsNull(handler.LastAuthorizationScheme);
         StringAssert.Contains(handler.LastRequestBody ?? string.Empty, "\"image_url\"");
@@ -129,7 +130,7 @@ public sealed class LocalChatModelServiceTests
         Assert.IsNull(handler.LastRequestUri, "No HTTP request may be sent after local endpoint or image validation fails.");
     }
 
-    private sealed class ChatRecordingHandler : HttpMessageHandler
+    private sealed class ChatRecordingHandler(string response = "OK") : HttpMessageHandler
     {
         public Uri? LastRequestUri { get; private set; }
         public string? LastRequestBody { get; private set; }
@@ -144,14 +145,13 @@ public sealed class LocalChatModelServiceTests
                 ? null
                 : await request.Content.ReadAsStringAsync(cancellationToken);
             LastAuthorizationScheme = request.Headers.Authorization?.Scheme;
+            var responseJson = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                choices = new[] { new { message = new { content = response } } }
+            });
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(
-                    """
-                    {"choices":[{"message":{"content":"{\"observations\":[{\"category\":\"object\",\"description\":\"A blue mug on a desk.\",\"evidenceStrength\":\"clear\"}],\"visibleText\":[],\"uncertainties\":[]}"}}]}
-                    """,
-                    Encoding.UTF8,
-                    "application/json")
+                Content = new StringContent(responseJson, Encoding.UTF8, "application/json")
             };
         }
     }
