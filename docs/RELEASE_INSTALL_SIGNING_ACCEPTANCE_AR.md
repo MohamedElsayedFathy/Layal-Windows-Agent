@@ -1,6 +1,6 @@
 # حزمة قبول دورة التثبيت والتوقيع الرقمي
 
-يدعم المستودع بالفعل بناء توزيع غير موقع في CI، ومسارات لتوقيع \`Layal.exe\` و\`Layal.dll\` والمثبّت ذي الاسم \`Layal-Setup-<version>-win-x64.exe\` بواسطة Authenticode عند تهيئة أسرار شهادة حقيقية. نجاح بناء ZIP أو SHA-256 لا يثبت هوية الناشر.
+يدعم المستودع بالفعل بناء توزيع غير موقع في CI، ومسارات لتوقيع `Layal.exe` و`Layal.dll` والمثبّت ذي الاسم `Layal-Setup-<version>-win-x64.exe` بواسطة Authenticode عند تهيئة أسرار شهادة حقيقية. نجاح بناء ZIP أو SHA-256 لا يثبت هوية الناشر.
 
 ## قبول دورة الحياة على Windows
 
@@ -11,15 +11,15 @@
 - إزالة كاملة مع التحقق من عدم بقاء عمليات أو خدمات أو ملفات تثبيت غير متوقعة.
 - التحقق من SHA256SUMS ووجود SBOM صالح.
 
-يوجد \`tools/Test-LayalInstaller.ps1\` لاختبار دورة المثبّت في بيئة CI/VM؛ لا تشغله على جهاز استخدام يومي لأنه يختبر مسار التثبيت الفعلي.
+يوجد `tools/Test-LayalInstaller.ps1` لاختبار دورة المثبّت في بيئة CI/VM؛ لا تشغله على جهاز استخدام يومي لأنه يختبر مسار التثبيت الفعلي.
 
 ## قبول التوقيع
 
 يجب أن يحتوي دليل الإصدار على نتائج التحقق الفعلية لكل من:
-- \`Layal.exe\`.
-- \`Layal-Setup-<version>-win-x64.exe\`.
+- `Layal.exe`.
+- `Layal-Setup-<version>-win-x64.exe`.
 
-لكل ملف، سجل SHA-256، وكون Authenticode \`Valid\`، والتحقق من timestamp، وسلسلة ثقة Windows، وبصمة شهادة الناشر. يجب أن تكون البصمة من شهادة Code Signing المعتمدة وأن يتطابق ختم الزمن. لا يكفي وجود اسم ناشر داخل ملف أو نجاح فحص SHA-256.
+لكل ملف، سجل SHA-256، وكون Authenticode `Valid`، والتحقق من timestamp، وسلسلة ثقة Windows، وبصمة شهادة الناشر. يجب أن تكون البصمة من شهادة Code Signing المعتمدة وأن يتطابق ختم الزمن. لا يكفي وجود اسم ناشر داخل ملف أو نجاح فحص SHA-256.
 
 ## حماية الأسرار
 
@@ -30,10 +30,10 @@
 
 ## التقرير
 
-استخدم \`tools/evaluation/validate_release_acceptance.py\` للتحقق من حزمة \`release-lifecycle-acceptance.json\`. يتطلب PASS لدورة حياة التثبيت، وسجل توقيع موثوق لملفين، وأدلة محلية في \`evidence/\`. لا يحتوي التقرير على المفتاح الخاص أو كلمة المرور.
+استخدم `tools/evaluation/validate_release_acceptance.py` للتحقق من حزمة `release-lifecycle-acceptance.json`. يتطلب PASS لدورة حياة التثبيت، وسجل توقيع موثوق لملفين، وأدلة محلية في `evidence/`. لا يحتوي التقرير على المفتاح الخاص أو كلمة المرور.
 
-\`\`\`powershell
+```powershell
 python tools/evaluation/validate_release_acceptance.py path/to/release-lifecycle-acceptance.json
-\`\`\`
+```
 
 نجاح المدقق يتحقق من هيكل التقرير والقيم المسجلة؛ لا يوقع الملفات ولا يتصل بسلطات الشهادات ولا يثبت أن الاختبار اليدوي جرى فعلًا. احتفظ بالأدلة الفعلية وبسجل GitHub Actions للتوقيع/tag release.
