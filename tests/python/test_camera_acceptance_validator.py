@@ -62,6 +62,12 @@ class CameraAcceptanceValidatorTests(unittest.TestCase):
         errors = MODULE.validate_report(payload, self.report)
         self.assertTrue(any("exactly the documented camera acceptance fields" in error for error in errors))
 
+    def test_rejects_non_string_camera_kind_without_crashing(self):
+        payload = self.create_payload("usb")
+        payload["cameraKind"] = []
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("cameraKind must be usb or onvif" in error for error in errors))
+
     def test_rejects_traversal_and_missing_evidence(self):
         payload = self.create_payload()
         payload["evidence"] = ["evidence/../../secret.txt"]
