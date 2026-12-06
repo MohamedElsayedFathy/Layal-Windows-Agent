@@ -69,8 +69,8 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
     }
     if set(payload) != required_root:
         errors.append("Report must contain exactly the documented camera acceptance fields.")
-    if payload.get("schemaVersion") != 1:
-        errors.append("schemaVersion must be 1.")
+    if type(payload.get("schemaVersion")) is not int or payload["schemaVersion"] != 1:
+        errors.append("schemaVersion must be integer 1.")
     if not isinstance(payload.get("appCommit"), str) or not COMMIT_SHA.fullmatch(payload["appCommit"]):
         errors.append("appCommit must be a full 40-character commit SHA.")
     if not isinstance(payload.get("windowsVersion"), str) or not payload["windowsVersion"].strip():
