@@ -88,8 +88,10 @@ public partial class VisionCameraWindow : System.Windows.Window
             ? (_isArabic ? "نطق الملاحظات بالصوت المحلي" : "Speak observations with local voice")
             : (_isArabic ? "النطق التلقائي غير متاح؛ جهّز الصوت المحلي" : "Automatic speech unavailable; set up local speech");
         ScanSurroundingsButton.Content = _isArabic ? "وصف المكان محليًا" : "Describe surroundings locally";
+        AnalyzeSceneSignalsButton.Content = _isArabic ? "تحليل بنية المشهد" : "Analyze scene structure";
         ContinuousObservationCheckBox.IsEnabled = _localVisionAvailable;
         AnalyzeCurrentFrameButton.IsEnabled = false;
+        AnalyzeSceneSignalsButton.IsEnabled = false;
         ScanSurroundingsButton.IsEnabled = false;
         SpeakCameraObservationsCheckBox.IsEnabled = _localVisionAvailable && _localSpeechAvailable;
         AutomationProperties.SetName(SpeakCameraObservationsCheckBox, _isArabic
@@ -102,6 +104,10 @@ public partial class VisionCameraWindow : System.Windows.Window
             : (_isArabic
                 ? "جهّز موارد الصوت المحلي لتفعيل نطق الملاحظات."
                 : "Set up local speech resources to enable spoken observations."));
+        AutomationProperties.SetName(AnalyzeSceneSignalsButton, _isArabic ? "تحليل بنية المشهد محليًا" : "Analyze scene structure locally");
+        AutomationProperties.SetHelpText(AnalyzeSceneSignalsButton, _isArabic
+            ? "يقيس السطوع والتباين والحدة والحواف ومناطق التباين على هذا الجهاز فقط. لا يصنف الأشياء أو الأشخاص ولا يحفظ الصورة أو يرسلها."
+            : "Measures brightness, contrast, sharpness, edges and contrast regions on this device only. It does not label objects or people, save the image or send it anywhere.");
         AutomationProperties.SetName(ScanSurroundingsButton, _isArabic ? "وصف المكان باستخدام النموذج المحلي" : "Describe surroundings with local model");
         AutomationProperties.SetHelpText(ScanSurroundingsButton, _isArabic
             ? "يرسل لقطة ثابتة واحدة إلى النموذج المحلي فقط بعد موافقة صريحة؛ لا يوجد fallback سحابي."
@@ -388,6 +394,7 @@ public partial class VisionCameraWindow : System.Windows.Window
             bitmap.Freeze();
             CameraPreview.Source = bitmap;
             AnalyzeCurrentFrameButton.IsEnabled = _localVisionAvailable;
+            AnalyzeSceneSignalsButton.IsEnabled = true;
             ScanSurroundingsButton.IsEnabled = _localVisionAvailable;
             UpdateCameraRecordingControls();
         }
@@ -790,6 +797,8 @@ public partial class VisionCameraWindow : System.Windows.Window
             CameraPreview.Source = null;
         if (AnalyzeCurrentFrameButton is not null)
             AnalyzeCurrentFrameButton.IsEnabled = false;
+        if (AnalyzeSceneSignalsButton is not null)
+            AnalyzeSceneSignalsButton.IsEnabled = false;
         if (ScanSurroundingsButton is not null)
             ScanSurroundingsButton.IsEnabled = false;
     }
@@ -910,6 +919,78 @@ public partial class VisionCameraWindow : System.Windows.Window
         }
 
         AnalyzeRequested?.Invoke(_latestJpeg.ToArray());
+    }
+
+    private async void AnalyzeSceneSignalsButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+        {
+            StopForPrivacyShield();
+            return;
+        }
+
+        if (!_captureReady || _latestJpeg is not { Length: > 0 })
+        {
+            CameraStatusText.Text = _isArabic ? "لا توجد لقطة متاحة للتحليل." : "No frame is available for analysis.";
+            return;
+        }
+
+        var consent = LayalDialogService.Show(this,
+            _isArabic
+                ? "سيحلل التطبيق اللقطة الحالية محليًا باستخدام OpenCV لقياس السطوع والتباين والحدة والحواف ومناطق التباين فقط. لن تُحفظ الصورة أو تُرسل إلى نموذج أو شبكة. هذا التحليل لا يتعرف على الأشياء أو الأشخاص ولا يحدد هويتهم. هل توافق؟"
+                : "Layal will analyze the current still locally with OpenCV, measuring brightness, contrast, sharpness, edges and contrast regions only. The image will not be saved or sent to a model or network. This does not recognize objects or people or identify anyone. Do you consent?",
+            _isArabic ? "موافقة تحليل بصري محلي" : "Local visual analysis consent");
+        if (consent != MessageBoxResult.Yes)
+        {
+            CameraStatusText.Text = _isArabic ? "لم يُحلل الإطار؛ لم تُمنح الموافقة." : "Frame not analyzed; consent was not granted.";
+            return;
+        }
+
+        if (!PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting) ||
+            !_captureReady || _latestJpeg is not { Length: > 0 })
+        {
+            StopForPrivacyShield();
+            return;
+        }
+
+        var frame = _latestJpeg.ToArray();
+        AnalyzeSceneSignalsButton.IsEnabled = false;
+        CameraStatusText.Text = _isArabic ? "جارٍ قياس الإشارات البصرية محليًا..." : "Measuring local visual signals...";
+        try
+        {
+            var report = await Task.Run(() => LocalVisualSignalAnalyzer.Analyze(frame), _lifetimeToken);
+            _lifetimeToken.ThrowIfCancellationRequested();
+            if (_isClosing || !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+                return;
+
+            var regions = report.ContrastRegions.Count == 0
+                ? (_isArabic ? "لا توجد مناطق تباين كبيرة واضحة." : "No large contrast regions were detected.")
+                : string.Join("؛ ", report.ContrastRegions.Select((region, index) =>
+                    _isArabic
+                        ? $"منطقة {index + 1}: يسار {region.LeftPercent:F0}%، أعلى {region.TopPercent:F0}%، عرض {region.WidthPercent:F0}%، ارتفاع {region.HeightPercent:F0}%"
+                        : $"Region {index + 1}: left {region.LeftPercent:F0}%, top {region.TopPercent:F0}%, width {region.WidthPercent:F0}%, height {region.HeightPercent:F0}%"));
+
+            CameraStatusText.Text = _isArabic
+                ? $"تحليل بنيوي محلي فقط — {report.ImageWidth}×{report.ImageHeight}. السطوع {report.MeanBrightnessPercent:F1}%، التباين {report.LuminanceContrastPercent:F1}%، مؤشر الحدة {report.LaplacianVariance:F1}، كثافة الحواف {report.EdgeDensityPercent:F1}%. {regions} لا تمثل المناطق أسماء أشياء أو تعرفًا على أشخاص."
+                : $"Model-free local analysis only — {report.ImageWidth}×{report.ImageHeight}. Brightness {report.MeanBrightnessPercent:F1}%, contrast {report.LuminanceContrastPercent:F1}%, Laplacian sharpness indicator {report.LaplacianVariance:F1}, edge density {report.EdgeDensityPercent:F1}%. {regions} Regions are not object labels or person recognition.";
+        }
+        catch (OperationCanceledException)
+        {
+            if (!_isClosing)
+                CameraStatusText.Text = _isArabic ? "تم إلغاء التحليل المحلي." : "Local analysis was cancelled.";
+        }
+        catch (Exception ex)
+        {
+            if (!_isClosing)
+                CameraStatusText.Text = (_isArabic ? "تعذر تحليل الإطار محليًا: " : "Local frame analysis failed: ") + SafeCameraError(ex);
+        }
+        finally
+        {
+            PrivacyShieldPolicy.ClearCapturedBuffer(frame);
+            if (!_isClosing)
+                AnalyzeSceneSignalsButton.IsEnabled = _captureReady &&
+                    PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting);
+        }
     }
 
     private void ScanSurroundingsButton_Click(object sender, RoutedEventArgs e)
