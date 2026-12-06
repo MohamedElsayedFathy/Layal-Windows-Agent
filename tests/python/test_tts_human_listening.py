@@ -64,11 +64,7 @@ class TtsHumanListeningTests(unittest.TestCase):
         }), encoding="utf-8")
 
     def test_manifest_rejects_boolean_schema_version(self):
-        payload = json.loads({
-            "schemaVersion": 1,
-            "evaluationPurpose": "internal-tts-quality-evaluation",
-            "samples": self.samples,
-        }.__class__.__name__) if False else {
+        payload = {
             "schemaVersion": True,
             "evaluationPurpose": "internal-tts-quality-evaluation",
             "samples": self.samples,
