@@ -12,8 +12,8 @@ public sealed class LocalVisualSignalAnalyzerTests
     [TestMethod]
     public void AnalyzeRejectsEmptyOversizedAndUndecodableImages()
     {
-        Assert.ThrowsException<ArgumentException>(() => LocalVisualSignalAnalyzer.Analyze(Array.Empty<byte>()));
-        Assert.ThrowsException<InvalidDataException>(() =>
+        Assert.ThrowsExactly<ArgumentException>(() => LocalVisualSignalAnalyzer.Analyze(Array.Empty<byte>()));
+        Assert.ThrowsExactly<InvalidDataException>(() =>
             LocalVisualSignalAnalyzer.Analyze(new byte[LocalVisualSignalAnalyzer.MaximumEncodedImageBytes + 1]));
         Assert.ThrowsExactly<InvalidDataException>(() => LocalVisualSignalAnalyzer.Analyze([1, 2, 3, 4]));
     }
