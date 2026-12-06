@@ -172,7 +172,7 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
         case["referenceReview"]["reviewedAt"] = "2026-11-17T11:00:00"
         errors = MODULE.validate_manifest({"schemaVersion": 1, "cases": [case]})
         self.assertTrue(any("consent.recordedAt must be an ISO-8601 timestamp" in error for error in errors))
-        self.assertTrue(any("reviewedAt must be an ISO-8601 timestamp" in error for error in errors))
+        self.assertTrue(any("approved reference requires an ISO-8601 reviewedAt timestamp" in error for error in errors))
 
     def test_recorded_case_accepts_pseudonymous_consent_and_approved_reference(self):
         errors = MODULE.validate_manifest({"schemaVersion": 1, "cases": [self.recorded_case()]})
