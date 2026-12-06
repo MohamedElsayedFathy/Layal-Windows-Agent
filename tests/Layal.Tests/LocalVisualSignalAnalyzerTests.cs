@@ -12,8 +12,8 @@ public sealed class LocalVisualSignalAnalyzerTests
     [TestMethod]
     public void AnalyzeRejectsEmptyOversizedAndUndecodableImages()
     {
-        Assert.ThrowsExactly<ArgumentException>(() => LocalVisualSignalAnalyzer.Analyze(Array.Empty<byte>()));
-        Assert.ThrowsExactly<InvalidDataException>(() =>
+        Assert.ThrowsException<ArgumentException>(() => LocalVisualSignalAnalyzer.Analyze(Array.Empty<byte>()));
+        Assert.ThrowsException<InvalidDataException>(() =>
             LocalVisualSignalAnalyzer.Analyze(new byte[LocalVisualSignalAnalyzer.MaximumEncodedImageBytes + 1]));
         Assert.ThrowsExactly<InvalidDataException>(() => LocalVisualSignalAnalyzer.Analyze([1, 2, 3, 4]));
     }
@@ -21,8 +21,8 @@ public sealed class LocalVisualSignalAnalyzerTests
     [TestMethod]
     public void AnalyzeMeasuresImageStructureWithoutSemanticObjectLabels()
     {
-        using var image = new Mat(160, 220, MatType.CV_8UC3, Scalar.Black);
-        Cv2.Rectangle(image, new Rect(55, 35, 105, 90), Scalar.White, -1);
+        using var image = new Mat(160, 220, MatType.CV_8UC3, new Scalar(0, 0, 0));
+        Cv2.Rectangle(image, new Rect(55, 35, 105, 90), new Scalar(255, 255, 255), -1);
         Cv2.Line(image, new Point(8, 145), new Point(210, 12), new Scalar(150, 150, 150), 3);
         Cv2.ImEncode(".png", image, out var encoded);
 
