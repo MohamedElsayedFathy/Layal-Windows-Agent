@@ -113,7 +113,7 @@ def load_samples(manifest_path: Path) -> list[dict[str, object]]:
             raise TtsEvaluationError(f"Duplicate sampleId: {sample_id}.")
         seen_ids.add(sample_id)
         locale = record.get("locale")
-        if locale not in LOCALES:
+        if not isinstance(locale, str) or locale not in LOCALES:
             raise TtsEvaluationError(f"{prefix}.locale must be one of {sorted(LOCALES)}.")
         engine = _valid_label(record.get("engine"), prefix + ".engine")
         text_case_id = _valid_label(record.get("textCaseId"), prefix + ".textCaseId", 80)
