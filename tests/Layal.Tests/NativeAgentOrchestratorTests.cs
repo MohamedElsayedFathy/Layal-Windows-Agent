@@ -40,9 +40,41 @@ public sealed class NativeAgentOrchestratorTests
         Assert.IsFalse(approvalCalled, "An unknown intent must not reach any tool approval or execution.");
         Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
         StringAssert.Contains(task.Result, "No tool action was executed");
+        StringAssert.Contains(task.Result, "action, target, and expected result");
         Assert.IsTrue(events.Any(item => item.Contains("no model fallback", StringComparison.OrdinalIgnoreCase)));
         Assert.IsTrue(learning.GetRecentExperiences().Any(item =>
             item.Intent == NativeIntent.Unknown.ToString() && !item.Verified));
+    }
+
+    [TestMethod]
+    public async Task UnknownArabicGoalAsksForActionTargetAndExpectedResultWithoutExecutingTools()
+    {
+        EnsureWindowsDpapi();
+
+        using var temp = new TestTempDirectory();
+        var workspace = Path.Combine(temp.Path, "workspace");
+        Directory.CreateDirectory(workspace);
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        var orchestrator = new NativeAgentOrchestrator(
+            new NativeLanguageParser(learning),
+            learning,
+            new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
+            new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
+        var approvalCalled = false;
+
+        var task = await orchestrator.RunTaskAsync(
+            "عايزك تتصرف في الموضوع ده",
+            (_, _, _) => { approvalCalled = true; return Task.FromResult(true); },
+            _ => { },
+            CancellationToken.None,
+            "ar");
+
+        Assert.AreEqual("Failed", task.Status);
+        Assert.IsFalse(approvalCalled);
+        Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
+        StringAssert.Contains(task.Result, "الفعل المطلوب");
+        StringAssert.Contains(task.Result, "النتيجة المتوقعة");
+        StringAssert.Contains(task.Result, "لم يُنفذ أي إجراء");
     }
 
     [TestMethod]
@@ -292,6 +324,7 @@ public sealed class NativeAgentOrchestratorTests
         Assert.IsFalse(approvalCalled, "All commands must be parsed before the first approval or side effect.");
         Assert.IsFalse(File.Exists(Path.Combine(workspace, "first.txt")));
         Assert.AreEqual(0, task.Artifacts.Count);
+        StringAssert.Contains(task.Result, "one or more steps are unclear or unsupported");
     }
 
     [TestMethod]

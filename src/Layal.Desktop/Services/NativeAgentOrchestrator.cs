@@ -129,7 +129,7 @@ public sealed class NativeAgentOrchestrator
             if (plan.Count == 0)
             {
                 task.Status = "Failed";
-                task.Result = UnsupportedIntentMessage(interfaceLanguage);
+                task.Result = UnsupportedIntentMessage(interfaceLanguage, commands.Count > 1);
                 Log("At least one command has no verified native plan. The complete request was rejected before execution; no tool action was started and no model fallback was attempted for this explicit command sequence.");
                 _learning.RecordExperience(intentName, task.Status, verified: false);
                 _history.Upsert(task);
@@ -582,10 +582,19 @@ public sealed class NativeAgentOrchestrator
         return string.Equals(actual, expected, StringComparison.Ordinal);
     }
 
-    private static string UnsupportedIntentMessage(string language) =>
-        string.Equals(language, "en", StringComparison.OrdinalIgnoreCase)
-            ? "I could not map this request to a complete verified native plan. No tool action was executed. Configure an approved loopback-only local model to propose bounded commands, or phrase the task as a supported operation such as listing workspace files, reading/creating a file, web search, dedicated Edge navigation/reading, explicit browser selectors, a named UI Automation control, a configured API connection, launching an allow-listed app, or building/testing a workspace project."
-            : "لم أستطع تحويل الطلب إلى خطة محلية كاملة ومتحققة. لم يُنفذ أي إجراء أو أداة. يمكنك تجهيز نموذج محلي معتمد على loopback لاقتراح أوامر محدودة، أو صياغة المهمة كعملية مدعومة مثل عرض ملفات مساحة العمل أو قراءتها/إنشائها أو البحث أو استخدام Edge المخصص أو عنصر UI Automation محدد أو اتصال API مُعدّ أو تشغيل برنامج مسموح أو بناء/اختبار مشروع.";
+    private static string UnsupportedIntentMessage(string language, bool partialSequence)
+    {
+        if (string.Equals(language, "en", StringComparison.OrdinalIgnoreCase))
+        {
+            return partialSequence
+                ? "I understood part of the request, but one or more steps are unclear or unsupported. No tool action was executed. Please clarify the missing step, or split the request into smaller actions and state the target for each one."
+                : "I could not determine the requested action, target, and expected result. No tool action was executed. Please restate the goal in one sentence and specify what should be changed or produced, and where.";
+        }
+
+        return partialSequence
+            ? "فهمت جزءًا من الطلب، لكن توجد خطوة أو أكثر غير واضحة أو غير مدعومة. لم يُنفذ أي إجراء. وضّح الخطوة الناقصة، أو قسّم الطلب إلى مهام أصغر وحدد الهدف في كل مهمة."
+            : "لم يتضح لي الفعل المطلوب ولا الهدف أو النتيجة المتوقعة. لم يُنفذ أي إجراء. أعد صياغة الهدف في جملة واحدة، وحدد ما الذي تريد تغييره أو إنتاجه وأين.";
+    }
 
     private sealed record NativePlanStep(
         string Description,
