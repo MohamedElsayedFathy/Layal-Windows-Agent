@@ -78,7 +78,7 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
     if not isinstance(payload.get("runId"), str) or not RUN_ID.fullmatch(payload["runId"]):
         errors.append("runId must be a lowercase pseudonymous slug.")
     kind = payload.get("cameraKind")
-    if kind not in {"usb", "onvif"}:
+    if not isinstance(kind, str) or kind not in {"usb", "onvif"}:
         errors.append("cameraKind must be usb or onvif.")
     if payload.get("authorizationConfirmed") is not True:
         errors.append("authorizationConfirmed must be true for hardware owned by or explicitly authorized to the tester.")
