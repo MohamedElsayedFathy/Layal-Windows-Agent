@@ -24,7 +24,8 @@ class AccessibilityAcceptanceValidatorTests(unittest.TestCase):
             for scale in MODULE.SCALES:
                 for reader in MODULE.SCREEN_READERS:
                     session_id = f"{language}-{scale}-{reader.lower()}"
-                    evidence = f"evidence/{session_id}.txt"
+                    evidence = f"evidence/{session_id}/session.txt"
+                    (self.root / evidence).parent.mkdir(parents=True, exist_ok=True)
                     (self.root / evidence).write_text("manual result reviewed", encoding="utf-8")
                     session = {
                         "id": session_id,
@@ -72,13 +73,27 @@ class AccessibilityAcceptanceValidatorTests(unittest.TestCase):
         self.assertTrue(any("screenReaderOutput must be PASS" in error for error in errors))
 
     def test_rejects_missing_and_traversing_evidence(self):
-        self.payload["sessions"][0]["evidence"] = ["evidence/missing.txt"]
+        session_id = self.payload["sessions"][0]["id"]
+        self.payload["sessions"][0]["evidence"] = [f"evidence/{session_id}/missing.txt"]
         errors = MODULE.validate_report(self.payload, self.report)
         self.assertTrue(any("missing or unreadable" in error for error in errors))
 
         self.payload["sessions"][0]["evidence"] = ["evidence/../../outside.txt"]
         errors = MODULE.validate_report(self.payload, self.report)
         self.assertTrue(any("stay inside" in error for error in errors))
+
+    def test_rejects_boolean_schema_version(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["schemaVersion"] = True
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("schemaVersion must be integer 1" in error for error in errors))
+
+    def test_rejects_reused_evidence_for_multiple_sessions(self):
+        payload = json.loads(json.dumps(self.payload))
+        shared = payload["sessions"][0]["evidence"][0]
+        payload["sessions"][1]["evidence"] = [shared]
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("reuses an evidence path" in error for error in errors))
 
     def test_rejects_symlink_evidence(self):
         target = self.root / "evidence" / "target.txt"
