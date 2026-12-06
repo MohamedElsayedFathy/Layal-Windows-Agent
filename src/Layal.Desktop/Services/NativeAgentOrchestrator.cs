@@ -145,12 +145,50 @@ public sealed class NativeAgentOrchestrator
             foreach (var step in plan)
                 Log("Planned: " + step.Description);
 
-            foreach (var step in plan)
+            var completedSideEffects = 0;
+            var replanAttempts = 0;
+            for (var stepIndex = 0; stepIndex < plan.Count; stepIndex++)
             {
+                var step = plan[stepIndex];
                 cancellationToken.ThrowIfCancellationRequested();
                 Log("Starting native action: " + step.Description);
-                var output = await _tools.ExecuteAsync(
-                    step.ToolName, step.ArgumentsJson, confirm, Log, cancellationToken, keepReadDataLocal: true);
+                string output;
+                try
+                {
+                    output = await _tools.ExecuteAsync(
+                        step.ToolName, step.ArgumentsJson, confirm, Log, cancellationToken, keepReadDataLocal: true);
+                }
+                catch (Exception exception) when (
+                    NativePlanReplanningPolicy.IsRecoverableFailure(exception) &&
+                    NativePlanReplanningPolicy.CanReplanAfterFailure(
+                        step.ToolName,
+                        completedSideEffects,
+                        replanAttempts,
+                        proposeLocalPlan is not null))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    replanAttempts++;
+                    Log("A read-only planning/precondition step failed before any side effect. Requesting one bounded local replan; no tool calls or raw tool arguments are accepted directly from the model.");
+                    var recoveryRequest =
+                        "Original user goal:\n" + goal.Trim() +
+                        "\n\nA read-only planning/precondition step could not be completed: " + step.Description +
+                        "\nPropose a revised bounded list of command text using only details already present in the original goal. Do not invent targets or values.";
+                    var revisedTexts = await proposeLocalPlan(recoveryRequest, cancellationToken).ConfigureAwait(false);
+                    var revisedCommands = ValidateProposedCommands(revisedTexts, goal);
+                    var revisedPlan = BuildCompleteVerifiedPlan(revisedCommands);
+                    if (revisedPlan.Count == 0 || revisedPlan.Count > MaximumPlanSteps)
+                        throw new InvalidOperationException(
+                            "The revised local plan did not map completely to bounded verified capabilities. No revised action was started.");
+
+                    commands = revisedCommands;
+                    plan = revisedPlan;
+                    usedLocalPlanProposal = true;
+                    intentName = "ModelAssistedPlanRecovery";
+                    Log($"A revised plan passed the native parser and allow-list validation ({plan.Count} bounded step(s)).");
+                    stepIndex = -1;
+                    continue;
+                }
+
                 outputs.Add(output);
                 Log($"Native action returned: {step.ToolName}.");
 
@@ -197,6 +235,9 @@ public sealed class NativeAgentOrchestrator
                     outputs.Add(verification);
                     Log("Local verification passed.");
                 }
+
+                if (!NativePlanReplanningPolicy.IsReadOnlyTool(step.ToolName))
+                    completedSideEffects++;
 
                 // Verification is a property of every planned step, not merely the last step.
                 // Use an explicit plan flag rather than comparing user-facing English prose.
