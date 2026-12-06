@@ -49,6 +49,11 @@ class MicrophoneAcceptanceValidatorTests(unittest.TestCase):
         self.assertTrue(any("languages must cover exactly" in error for error in errors))
         self.assertTrue(any("PCM16 mono 16 kHz" in error for error in errors))
 
+    def test_rejects_malformed_language_values_without_crashing(self):
+        self.payload["languages"] = ["ar-EG", [], "en", "mixed"]
+        errors = MODULE.validate_report(self.payload, self.report)
+        self.assertTrue(any("languages must cover exactly" in error for error in errors))
+
     def test_rejects_capture_without_consent_or_manual_fallback(self):
         payload = json.loads(json.dumps(self.payload))
         payload["tests"]["permissionDeniedNoCapture"] = "FAIL"
