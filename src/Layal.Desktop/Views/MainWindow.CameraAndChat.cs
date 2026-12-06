@@ -635,6 +635,8 @@ public partial class MainWindow
             {
                 if (_localVoiceReady)
                 {
+                    _assistantSpeechActive = true;
+                    UpdateVoiceConversationControls();
                     try
                     {
                         await _speechLanguageRuntime.SpeakAsync(
@@ -653,6 +655,11 @@ public partial class MainWindow
                         completionStatus += (IsArabic
                             ? " تعذر النطق المحلي: "
                             : " Local speech playback failed: ") + speechError.Message;
+                    }
+                    finally
+                    {
+                        _assistantSpeechActive = false;
+                        UpdateVoiceConversationControls();
                     }
                 }
                 else
@@ -690,11 +697,31 @@ public partial class MainWindow
                 SaveCurrentChatMessages();
             _chatCancellation?.Dispose();
             _chatCancellation = null;
+            _assistantSpeechActive = false;
             SendButton.IsEnabled = true;
             CancelResponseButton.IsEnabled = false;
             if (writesVisibleChat)
                 ChatMessagesList.ScrollIntoView(ChatMessages.LastOrDefault());
             RefreshProviderStatus();
+
+            var beginConsentedVoiceTurn =
+                Layal.SpeechLanguage.VoiceTurnInterruptionPolicy.ShouldStartConsentFlowAfterCancellation(
+                    _startVoiceConversationAfterSpeechCancellation,
+                    IsVisible,
+                    AppRuntime.IsExiting,
+                    AppRuntime.Settings.PrivacyShieldEnabled);
+            var resumeContinuousVoiceSession = voiceChannel &&
+                Layal.SpeechLanguage.VoiceConversationSessionPolicy.ShouldResumeAfterTurn(
+                    _continuousVoiceSessionActive,
+                    IsVisible,
+                    AppRuntime.IsExiting,
+                    AppRuntime.Settings.PrivacyShieldEnabled);
+            _startVoiceConversationAfterSpeechCancellation = false;
+            UpdateVoiceConversationControls();
+            if (resumeContinuousVoiceSession)
+                await StartLocalVoiceCaptureAsync();
+            else if (beginConsentedVoiceTurn)
+                await LocalVoiceConversationButton_ClickAsync();
         }
     }
 
