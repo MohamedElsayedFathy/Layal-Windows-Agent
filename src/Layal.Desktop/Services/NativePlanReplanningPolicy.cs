@@ -27,6 +27,13 @@ public static class NativePlanReplanningPolicy
     public static bool IsReadOnlyTool(string? toolName) =>
         !string.IsNullOrWhiteSpace(toolName) && ReadOnlyTools.Contains(toolName);
 
+    public static bool IsRecoverableFailure(Exception exception) =>
+        exception is InvalidOperationException or
+            System.IO.IOException or
+            UnauthorizedAccessException or
+            TimeoutException or
+            System.Net.Http.HttpRequestException;
+
     public static bool CanReplanAfterFailure(
         string? failedToolName,
         int completedSideEffects,
