@@ -102,6 +102,12 @@ class TtsHumanListeningTests(unittest.TestCase):
         with self.assertRaisesRegex(MODULE.TtsEvaluationError, "scores from 1 to 5"):
             MODULE.load_samples(self.manifest)
 
+    def test_rejects_non_string_locale_without_crashing(self):
+        self.samples[0]["locale"] = []
+        self.write_manifest()
+        with self.assertRaisesRegex(MODULE.TtsEvaluationError, "locale must be one of"):
+            MODULE.load_samples(self.manifest)
+
     def test_requires_audio_under_audio_directory_and_owner_authorization(self):
         self.samples[0]["audioPath"] = "../outside.wav"
         self.write_manifest()
