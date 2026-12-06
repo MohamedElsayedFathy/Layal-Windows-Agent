@@ -52,6 +52,12 @@ jobs:
           & .\tools\Install-LayalOcrRuntime.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Validate field performance collector calculations
+        shell: pwsh
+        run: |
+          & .\tools\Collect-LayalFieldPerformance.ps1 -Scenario Idle -SelfTest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Run the PowerShell final acceptance orchestrator
         shell: pwsh
         run: |
