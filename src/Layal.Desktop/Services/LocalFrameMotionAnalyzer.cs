@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Buffers.Binary;
 using System.IO;
 using System.Linq;
 using OpenCvSharp;
@@ -28,6 +29,7 @@ public static class LocalFrameMotionAnalyzer
 {
     public const int MaximumEncodedImageBytes = 10 * 1024 * 1024;
     public const int MaximumAnalysisDimension = 640;
+    public const long MaximumSourcePixels = 16L * 1024L * 1024L;
     private const double PixelDifferenceThreshold = 24d;
     private const double MinimumRegionBoundingAreaPercent = 0.20d;
     private const int MaximumReportedRegions = 8;
@@ -36,6 +38,8 @@ public static class LocalFrameMotionAnalyzer
     {
         ValidateEncodedImage(previousEncodedImage, nameof(previousEncodedImage));
         ValidateEncodedImage(currentEncodedImage, nameof(currentEncodedImage));
+        ValidateEncodedImageDimensions(previousEncodedImage, nameof(previousEncodedImage));
+        ValidateEncodedImageDimensions(currentEncodedImage, nameof(currentEncodedImage));
 
         using var previousSource = Cv2.ImDecode(previousEncodedImage, ImreadModes.Color);
         using var currentSource = Cv2.ImDecode(currentEncodedImage, ImreadModes.Color);
@@ -95,6 +99,82 @@ public static class LocalFrameMotionAnalyzer
             sourceHeight,
             changedPercent,
             regions);
+    }
+
+    private static void ValidateEncodedImageDimensions(byte[] encodedImage, string parameterName)
+    {
+        var dimensions = TryReadPngDimensions(encodedImage) ?? TryReadJpegDimensions(encodedImage);
+        if (dimensions is null)
+            throw new InvalidDataException("Only PNG and JPEG image frames with readable dimensions are supported.");
+
+        var (width, height) = dimensions.Value;
+        if (width <= 0 || height <= 0 ||
+            (long)width * height > MaximumSourcePixels)
+            throw new InvalidDataException(
+                $"The encoded image dimensions exceed the {MaximumSourcePixels:N0}-pixel safety limit ({parameterName}).");
+    }
+
+    private static (int Width, int Height)? TryReadPngDimensions(byte[] encodedImage)
+    {
+        ReadOnlySpan<byte> signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+        if (encodedImage.Length < 24 || !encodedImage.AsSpan(0, 8).SequenceEqual(signature))
+            return null;
+        if (!encodedImage.AsSpan(12, 4).SequenceEqual("IHDR"u8))
+            throw new InvalidDataException("PNG frame is missing its IHDR header.");
+
+        var widthValue = BinaryPrimitives.ReadUInt32BigEndian(encodedImage.AsSpan(16, 4));
+        var heightValue = BinaryPrimitives.ReadUInt32BigEndian(encodedImage.AsSpan(20, 4));
+        if (widthValue > int.MaxValue || heightValue > int.MaxValue)
+            throw new InvalidDataException("PNG frame dimensions exceed the supported integer range.");
+        return ((int)widthValue, (int)heightValue);
+    }
+
+    private static (int Width, int Height)? TryReadJpegDimensions(byte[] encodedImage)
+    {
+        if (encodedImage.Length < 4 || encodedImage[0] != 0xFF || encodedImage[1] != 0xD8)
+            return null;
+
+        var offset = 2;
+        while (offset < encodedImage.Length)
+        {
+            if (encodedImage[offset] != 0xFF)
+            {
+                offset++;
+                continue;
+            }
+
+            while (offset < encodedImage.Length && encodedImage[offset] == 0xFF)
+                offset++;
+            if (offset >= encodedImage.Length)
+                break;
+
+            var marker = encodedImage[offset++];
+            if (marker is 0xD9 or 0xDA)
+                break;
+            if (marker == 0x01 || marker is >= 0xD0 and <= 0xD7)
+                continue;
+            if (offset + 2 > encodedImage.Length)
+                break;
+
+            var segmentLength = BinaryPrimitives.ReadUInt16BigEndian(encodedImage.AsSpan(offset, 2));
+            if (segmentLength < 2 || offset + segmentLength > encodedImage.Length)
+                throw new InvalidDataException("JPEG frame contains an invalid segment length.");
+
+            if (marker is 0xC0 or 0xC1 or 0xC2 or 0xC3 or
+                0xC5 or 0xC6 or 0xC7 or 0xC9 or 0xCA or 0xCB or
+                0xCD or 0xCE or 0xCF)
+            {
+                if (segmentLength < 7)
+                    throw new InvalidDataException("JPEG frame contains an incomplete frame header.");
+                var height = BinaryPrimitives.ReadUInt16BigEndian(encodedImage.AsSpan(offset + 3, 2));
+                var width = BinaryPrimitives.ReadUInt16BigEndian(encodedImage.AsSpan(offset + 5, 2));
+                return (width, height);
+            }
+
+            offset += segmentLength;
+        }
+
+        throw new InvalidDataException("JPEG frame is missing a supported start-of-frame marker.");
     }
 
     private static void ValidateEncodedImage(byte[] encodedImage, string parameterName)
