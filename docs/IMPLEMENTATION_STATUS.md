@@ -1,59 +1,53 @@
 # Layal implementation status register
-## Current source audit — 3 December 2026
+## Current source audit — 6 December 2026
 
-**Authoritative main baseline:** 846ea0f9ea2084a67bb2637ef75760e2a0d268f9 (includes merged PRs #310, #312, #313, #315, #316, #319 and #325).
+**Authoritative main baseline:** \`4fdf7802a5513775cc60b64e9de4c05a388997f9\`.
 **Current status:** internal development / public release NO-GO.
-**Current audit:** IMPLEMENTATION_AUDIT_2026-12-03_AR.md.
+**Current audit:** \`IMPLEMENTATION_AUDIT_2026-12-03_AR.md\` (updated 6 December 2026).
+**Open PR:** #324 only; it is the documentation reconciliation PR and must be merged last after fresh-head validation.
 
-### Confirmed merges on the current main
+### Confirmed implementation merges
 
-- PR #293: Ctrl+8 static validator coverage and keyboard acceptance alignment.
-- PR #294: linguistic reference 2.2.0 and expanded speech-language regression coverage.
-- PR #296: bounded native planner wiring for approved Windows UI Automation, Edge browser, REST/JSON and MCP actions.
+- PR #293: Ctrl+1..Ctrl+8 static validator coverage.
+- PR #296: bounded native planner wiring for approved Windows UI Automation, Edge, REST/JSON and MCP actions.
 - PR #297: DPAPI-protected SQLite migration for memory/task-history stores.
-- PR #298: local-only image analysis through an explicitly configured loopback multimodal chat model; this is not a standalone computer-vision engine.
+- PR #298: consented local-only image analysis through a loopback multimodal model; not a standalone CV engine.
 - PR #299: loopback-only MCP Streamable HTTP client, tool discovery and per-call approvals.
-- PR #300: bounded local redacted diagnostics and explicit JSON report export. Main remains plaintext; Draft PR #327 proposes DPAPI-protected per-user log persistence and legacy-log migration.
-- PR #308: deterministic model capability routing policy with fresh evidence checks, local-only constraints and explicit fallback behavior; no live capability discovery/profile UI or full task wiring.
-- PR #306: opt-in bounded lexical knowledge retrieval for ordinary local text chat only; private/incognito/voice/cloud paths are excluded, and no embeddings/vector RAG is introduced.
-- PR #307: evidence-bounded deterministic self-evaluation proposals requiring human review; no automatic policy changes or model-weight training.
-- PR #309: adaptive camera capture/analysis cadence bounded by Layal process CPU and private memory; no full-device/GPU benchmark.
-- PR #319: curated multilingual speech-language reference 2.4.0 for Egyptian Arabic, MSA and English (merged); no audio quality benchmark is implied.
-- PR #316: required legacy commit-status contexts are now published by the build/security workflows; branch protection settings are unchanged.
-- PR #310: current implementation audit, requirement traceability and roadmap update; its original baseline was subsequently superseded by #312 and #313.
-- PR #312: opt-in Windows Sandbox skill runtime merged; live isolation acceptance remains required.
-- PR #313: workspace backup/restore UI merged; real Windows user-profile round-trip remains required.
-- PR #325: Windows microphone and VoiceTut acceptance guide merged; physical hardware acceptance remains open.
+- PR #300: bounded redacted diagnostics and explicit JSON export; PR #342 later adds DPAPI-protected record persistence and legacy migration.
+- PR #306: opt-in lexical memory retrieval for ordinary local text chat only; no embeddings/vector RAG.
+- PR #307: evidence-bounded deterministic self-evaluation proposals requiring human review; no automatic policy changes or weight training.
+- PR #308: deterministic model capability routing policy; no complete live capability discovery/profile UI.
+- PR #309: adaptive camera capture cadence bounded by Layal process CPU/private memory.
+- PR #312 and #341: opt-in Windows Sandbox skill runtime and deterministic package-alias test; live isolation acceptance remains required.
+- PR #313: workspace backup/restore UI; real Windows profile round-trip remains required.
+- PR #314: bounded local plan proposals for unknown free-form requests; maximum six commands and native revalidation; not general adaptive planning.
+- PR #315 and #326: manual interruption and consented local half-duplex voice sessions; no full-duplex/VAD/AEC acceptance.
+- PR #316: required legacy status contexts for protected main.
+- PR #319 and #344: curated multilingual language reference through version 2.5.0; not an audio benchmark.
+- PR #325: Windows microphone/VoiceTut acceptance guide; physical hardware acceptance remains open.
+- PR #342: DPAPI-protected diagnostic records with legacy-log migration; real-profile migration test remains open.
+- PR #343: consented local silent camera recording with per-clip and total-storage bounds; real camera/codec/playback acceptance remains open.
+- PR #345: privacy-scoped Windows field-performance collector; low/mid/high-device measurements remain open.
 
-### Independent implementation PRs currently open
+### Current CI and acceptance boundary
 
-| PR | Scope | Status boundary |
-|---|---|---|
-| [#314](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/314) | Bounded local plan proposals | Draft; head `2e5da4e`; security/NuGet passed; Windows build and PowerShell acceptance running. Loopback model acceptance and general planning remain open. |
-| [#315](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/315) | Manual interruption of spoken replies | Merged at `846ea0f`; physical microphone/speaker acceptance remains open. |
-| [#319](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/319) | Multilingual linguistic reference 2.4.0 | Merged; text reference only, not an audio-quality benchmark. |
-| [#324](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/324) | Roadmap/status/traceability reconciliation | Draft; must be refreshed to the final post-feature-merge main SHA and merged last. |
-| [#326](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/326) | Continuous consented half-duplex voice sessions | Draft; now targets main after #315; security and Qwen lifecycle passed, build/PowerShell acceptance running. |
-| [#327](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/327) | DPAPI-protected diagnostics log | Draft; security and PowerShell passed, build running; current-user migration acceptance remains open. |
-| [#328](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/328) | Consented local silent camera recording | Draft; prior Windows build failed in the shared Sandbox test; sync/retest after #330 required. Camera/codec/playback acceptance remains open. |
-| [#330](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/330) | Deterministic Windows Sandbox alias unit test | Draft; injects trusted package identity and fixes case-sensitive assertion; Windows build and PowerShell acceptance running. |
-PRs #310, #312, #313, #315, #316, #319 and #325 are merged. PR #329 was closed as a no-op because its files were already identical on main. Device acceptance, legal approval and independent feature gaps remain open.
+The final heads of PRs #342, #343, #344 and #345 each passed Windows build, PowerShell final acceptance and Security/supply-chain checks before merge. Those CI runs do not constitute manual acceptance of camera, audio, accessibility, Sandbox, MCP, release signing or legal rights.
 
 ### Remaining product gates
 
-- Speech: Whisper.cpp and VoiceTut are present; linguistic reference 2.4.0 is now in main via PR #319. There are no consented golden WAV recordings with human-approved transcripts, so no measured WER/CER/MOS result exists. Draft PR #326 (now based on main after #315) proposes a consented half-duplex session; full-duplex voice is not implemented or accepted. Merged PR #315 adds manual push-to-interrupt while TTS is active; after speech cancellation a fresh microphone-consent dialog is required. No simultaneous mic capture, VAD, or acoustic echo cancellation is claimed.
-- Planning: NativeLanguageParser/NativeAgentOrchestrator remain deterministic and bounded. Draft PR #314 adds optional loopback-only text proposals for a single unknown request, then strictly re-parses and allow-lists every command; high-impact intents remain explicit-user-command paths. It is not a general adaptive planner or open-ended cognition.
-- Vision: images can be analyzed only through an explicitly configured loopback local multimodal model after consent. Draft PR #328 adds consented silent local video recording; it must be synchronized and retested after the shared Sandbox unit-test fix in #330; a separate Layal-owned CV engine, video understanding/tracking and 3D scene reconstruction remain unimplemented.
-- Skills: ZIP/GitHub import and validation exist; opt-in Windows Sandbox execution was merged through PR #312. Do not promote the runtime until live Windows Sandbox isolation acceptance passes.
-- Storage: DPAPI-protected SQLite stores, WorkspaceSnapshotService and the end-user backup/restore UI are in main after PR #313. A real-profile round-trip on Windows remains to be verified.
-- Performance: the current-process metrics service exists; adaptive camera policy was merged in PR #309; physical CPU/RAM/VRAM/latency measurements remain open.
-- Accessibility: the validator checks Ctrl+1..Ctrl+8. Main-window manual acceptance with Narrator/NVDA (Arabic/English), High Contrast, RTL/LTR and 100%/150%/200% scaling remains NOT TESTED.
-- Legal/release: NuGet advisories/license inventory and SBOM automation do not approve redistribution rights. Project license is unselected; asset-rights review, trusted Authenticode signing, clean-device install/upgrade/rollback and human release approval remain open.
+- **Speech:** Whisper.cpp and VoiceTut exist; text reference 2.5.0 is in main. No consented golden WAV set with human-approved transcripts exists, so no measured WER/CER/MOS result is available. #315/#326 provide manual interruption and half-duplex turns only; no full-duplex/VAD/AEC.
+- **Planning:** NativeLanguageParser/NativeAgentOrchestrator plus #314 bounded loopback proposals are in main. General adaptive planning, broad unknown-intent handling and independent re-planning remain incomplete.
+- **Vision:** consented image/frame analysis and local silent recording are in main. A standalone Layal-owned CV engine, object tracking, continuous semantic video understanding and 3D reconstruction remain incomplete.
+- **Skills:** import/validation and opt-in Windows Sandbox execution are in main. Do not promote the runtime before live isolation acceptance.
+- **Storage/security:** DPAPI SQLite, workspace backup/restore UI and DPAPI diagnostics are in main. Current-user migration and restore acceptance on Windows remain open.
+- **Browser/UIA/MCP/REST:** bounded integrations and per-action approvals are present; live integration acceptance and proof of no side effect after rejection remain open.
+- **Performance:** adaptive current-process monitoring and a local CSV/JSON field collector are in main. Actual runs on low/mid/high devices are absent; the collector does not measure per-process VRAM, GPU utilization, temperature, latency or speech metrics.
+- **Accessibility:** Ctrl+1..Ctrl+8 static validator coverage is present. Narrator/NVDA (Arabic/English), full keyboard-only journey, High Contrast, RTL/LTR and 100/150/200% scaling remain NOT TESTED on the main window.
+- **Legal/release:** NuGet/SBOM automation is not legal redistribution approval. Project license selection, asset/model rights, trusted Authenticode signing and clean-device install/upgrade/rollback remain open.
 
-The dated sections below are historical evidence snapshots. They remain for traceability but do not override the 3 December 2026 source audit above.
+The dated sections below are historical evidence snapshots; they do not override this 6 December 2026 current-source audit.
 
 ---
-
 
 ## A/B/C final hardening — 19 November 2026
 
