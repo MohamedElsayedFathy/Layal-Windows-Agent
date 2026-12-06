@@ -31,7 +31,7 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetectorTests
     public void SpeechAboveMeasuredAmbientNoiseStartsAfterMinimumDuration()
     {
         var detector = new NoiseAdaptiveVoiceActivityEndpointDetector();
-        var ambient = CreatePcmFrame(520, 1600);
+        var ambient = CreatePcmFrame(260, 1600);
         var speech = CreatePcmFrame(4200, 1600);
 
         for (var index = 0; index < 5; index++)
@@ -67,7 +67,7 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetectorTests
     public void EndsSpeechAfterNineHundredMillisecondsBelowAdaptiveContinueThreshold()
     {
         var detector = new NoiseAdaptiveVoiceActivityEndpointDetector();
-        var ambient = CreatePcmFrame(520, 1600);
+        var ambient = CreatePcmFrame(260, 1600);
         var speech = CreatePcmFrame(4200, 1600);
         var silence = CreatePcmFrame(0, 1600);
         for (var index = 0; index < 5; index++)
@@ -83,10 +83,30 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetectorTests
     }
 
     [TestMethod]
+    public void SpeechDuringInitialCalibrationIsExcludedAndFallsBackToManualStop()
+    {
+        var detector = new NoiseAdaptiveVoiceActivityEndpointDetector();
+        var openingSpeech = CreatePcmFrame(4200, 1600);
+
+        for (var index = 0; index < 5; index++)
+            detector.Process(openingSpeech);
+
+        Assert.IsTrue(detector.IsCalibrated);
+        Assert.IsFalse(detector.CanDetectSpeech);
+
+        for (var index = 0; index < 20; index++)
+        {
+            var result = detector.Process(openingSpeech);
+            Assert.IsFalse(result.SpeechStarted);
+            Assert.IsFalse(result.EndOfSpeechDetected);
+        }
+    }
+
+    [TestMethod]
     public void ResetRestartsCalibrationAndClearsTheNoiseFloor()
     {
         var detector = new NoiseAdaptiveVoiceActivityEndpointDetector();
-        var ambient = CreatePcmFrame(520, 1600);
+        var ambient = CreatePcmFrame(260, 1600);
         for (var index = 0; index < 5; index++)
             detector.Process(ambient);
         Assert.IsTrue(detector.IsCalibrated);
