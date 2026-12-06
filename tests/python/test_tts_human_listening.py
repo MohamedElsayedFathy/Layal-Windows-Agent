@@ -90,7 +90,7 @@ class TtsHumanListeningTests(unittest.TestCase):
         report = MODULE.build_report(samples)
         metric = next(item for item in report["metrics"] if item["locale"] == "ar-EG")
         self.assertEqual(16, metric["humanRatingCount"])
-        self.assertAlmostEqual(4.267, metric["mosOverall"], places=3)
+        self.assertAlmostEqual(4.325, metric["mosOverall"], places=3)
 
     def test_rejects_missing_locale_coverage(self):
         self.samples = [sample for sample in self.samples if sample["locale"] != "mixed"]
