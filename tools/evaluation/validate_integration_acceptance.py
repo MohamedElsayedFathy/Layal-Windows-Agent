@@ -111,6 +111,13 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
             error = validate_evidence(item, root)
             if error:
                 errors.append(f"{domain} evidence: {error}")
+                continue
+            relative_evidence = PurePosixPath(item)
+            if (
+                len(relative_evidence.parts) < 3
+                or relative_evidence.parts[1].casefold() != domain.casefold()
+            ):
+                errors.append(f"{domain} evidence must be stored under evidence/{domain}/.")
 
     # Strict schema intentionally excludes raw endpoints, URLs, API keys, auth headers,
     # browser cookies, MCP server config, local workspace paths, and personal identifiers.
