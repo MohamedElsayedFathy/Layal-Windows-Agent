@@ -69,4 +69,30 @@ public sealed class NativePlanProposalParserTests
             NativePlanProposalParser.ParseCommands(
                 new string(' ', NativePlanProposalParser.MaximumResponseBytes + 1)));
     }
+    [TestMethod]
+    public void RejectsInvisibleFormattingControlsButPreservesArabicJoiningCharacters()
+    {
+        var unsafeCommands = new[]
+        {
+            "open file\\u202Etxt",
+            "open\\u2066file",
+            "open\\u200Bfile",
+            "open\\uFEFFfile"
+        };
+
+        foreach (var command in unsafeCommands)
+        {
+            var response = "{\\\"commands\\\":[" +
+                System.Text.Json.JsonSerializer.Serialize(command) + "]}";
+            Assert.ThrowsExactly<InvalidOperationException>(() =>
+                NativePlanProposalParser.ParseCommands(response));
+        }
+
+        var arabicCommand = "اقرأ\\u200Cالنص وميّز\\u200Dالكلمات";
+        var arabicResponse = "{\\\"commands\\\":[" +
+            System.Text.Json.JsonSerializer.Serialize(arabicCommand) + "]}";
+        var parsed = NativePlanProposalParser.ParseCommands(arabicResponse);
+        Assert.AreEqual(arabicCommand, parsed[0]);
+    }
+
 }
