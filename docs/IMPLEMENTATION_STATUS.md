@@ -1,9 +1,9 @@
 # Layal implementation status register
 ## Current source audit — 6 December 2026
 
-**Authoritative main baseline:** \`4fdf7802a5513775cc60b64e9de4c05a388997f9\`.
+**Authoritative main baseline:** `4fdf7802a5513775cc60b64e9de4c05a388997f9`.
 **Current status:** internal development / public release NO-GO.
-**Current audit:** \`IMPLEMENTATION_AUDIT_2026-12-03_AR.md\` (updated 6 December 2026).
+**Current audit:** `IMPLEMENTATION_AUDIT_2026-12-03_AR.md` (updated 6 December 2026).
 **Open PR:** #324 only; it is the documentation reconciliation PR and must be merged last after fresh-head validation.
 
 ### Confirmed implementation merges
