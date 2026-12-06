@@ -31,7 +31,7 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetectorTests
     public void SpeechAboveMeasuredAmbientNoiseStartsAfterMinimumDuration()
     {
         var detector = new NoiseAdaptiveVoiceActivityEndpointDetector();
-        var ambient = CreatePcmFrame(260, 1600);
+        var ambient = CreatePcmFrame(80, 1600);
         var speech = CreatePcmFrame(4200, 1600);
 
         for (var index = 0; index < 5; index++)
@@ -67,7 +67,7 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetectorTests
     public void EndsSpeechAfterNineHundredMillisecondsBelowAdaptiveContinueThreshold()
     {
         var detector = new NoiseAdaptiveVoiceActivityEndpointDetector();
-        var ambient = CreatePcmFrame(260, 1600);
+        var ambient = CreatePcmFrame(80, 1600);
         var speech = CreatePcmFrame(4200, 1600);
         var silence = CreatePcmFrame(0, 1600);
         for (var index = 0; index < 5; index++)
@@ -103,10 +103,23 @@ public sealed class NoiseAdaptiveVoiceActivityEndpointDetectorTests
     }
 
     [TestMethod]
+    public void LowVolumeOpeningSpeechIsNotLearnedAsAmbientNoise()
+    {
+        var detector = new NoiseAdaptiveVoiceActivityEndpointDetector();
+        var lowVolumeSpeech = CreatePcmFrame(150, 1600);
+
+        for (var index = 0; index < 5; index++)
+            detector.Process(lowVolumeSpeech);
+
+        Assert.IsTrue(detector.IsCalibrated);
+        Assert.IsFalse(detector.CanDetectSpeech);
+    }
+
+    [TestMethod]
     public void ResetRestartsCalibrationAndClearsTheNoiseFloor()
     {
         var detector = new NoiseAdaptiveVoiceActivityEndpointDetector();
-        var ambient = CreatePcmFrame(260, 1600);
+        var ambient = CreatePcmFrame(80, 1600);
         for (var index = 0; index < 5; index++)
             detector.Process(ambient);
         Assert.IsTrue(detector.IsCalibrated);
