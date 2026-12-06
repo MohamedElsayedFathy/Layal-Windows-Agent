@@ -10,7 +10,6 @@ import sys
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 
-SPDX_EXPRESSION = re.compile(r"^[A-Za-z0-9.+() \-]+$")
 APPROVAL_REFERENCE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/#-]{2,199}$")
 ASSET_DECISION_KEYS = {"assetPath", "decision", "reviewer", "reviewedAtUtc", "approvalReference"}
 PROJECT_LICENSE_KEYS = {
