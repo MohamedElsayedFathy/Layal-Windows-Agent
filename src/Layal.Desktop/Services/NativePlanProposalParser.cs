@@ -86,7 +86,7 @@ public static class NativePlanProposalParser
             // ZWNJ and ZWJ are retained because they are meaningful in Arabic/Persian
             // shaping. Other invisible format controls can reorder or conceal command
             // text in approval previews, so model-proposed commands reject them.
-            if (value[index] is '\\u200C' or '\\u200D')
+            if (value[index] is '\u200C' or '\u200D')
                 continue;
 
             return true;
