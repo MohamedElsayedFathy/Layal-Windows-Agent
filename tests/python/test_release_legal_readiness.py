@@ -33,7 +33,7 @@ class ReleaseLegalReadinessTests(unittest.TestCase):
             "schemaVersion": 1,
             "projectLicense": {
                 "status": "APPROVED",
-                "spdxIdentifier": "MIT",
+                "licenseDesignation": "MIT",
                 "licenseFile": "LICENSE",
                 "approvedBy": "rights-holder",
                 "approvedAtUtc": "2026-12-06T10:00:00Z",
@@ -56,6 +56,21 @@ class ReleaseLegalReadinessTests(unittest.TestCase):
 
     def test_accepts_owner_approved_project_license_and_all_assets(self):
         self.assertEqual([], MODULE.validate_decision(self.payload, self.asset_paths, self.root))
+
+    def test_requires_a_bounded_printable_owner_approved_license_label(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["projectLicense"]["licenseDesignation"] = "   "
+        errors = MODULE.validate_decision(payload, self.asset_paths, self.root)
+        self.assertTrue(any("licenseDesignation must be a non-empty" in error for error in errors))
+
+        payload["projectLicense"]["licenseDesignation"] = "Owner-approved proprietary designation"
+        self.assertEqual([], MODULE.validate_decision(payload, self.asset_paths, self.root))
+
+    def test_rejects_boolean_schema_version(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["schemaVersion"] = True
+        errors = MODULE.validate_decision(payload, self.asset_paths, self.root)
+        self.assertTrue(any("schemaVersion must be integer 1" in error for error in errors))
 
     def test_rejects_pending_project_license_and_missing_license_file(self):
         payload = json.loads(json.dumps(self.payload))
