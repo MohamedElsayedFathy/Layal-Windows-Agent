@@ -22,6 +22,29 @@ public sealed class LocalFrameMotionAnalyzerTests
     }
 
     [TestMethod]
+    public void AnalyzeRejectsOversizedPngDimensionsBeforeImageDecode()
+    {
+        var encoded = new byte[24];
+        new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }.CopyTo(encoded, 0);
+        System.Text.Encoding.ASCII.GetBytes("IHDR").CopyTo(encoded, 12);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(
+            encoded.AsSpan(16, 4), 100_000);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32BigEndian(
+            encoded.AsSpan(20, 4), 100_000);
+
+        Assert.ThrowsExactly<InvalidDataException>(() =>
+            LocalFrameMotionAnalyzer.Analyze(encoded, encoded));
+    }
+
+    [TestMethod]
+    public void AnalyzeRejectsUnknownImageHeadersBeforeNativeDecode()
+    {
+        var unsupported = new byte[] { 1, 2, 3, 4, 5 };
+        Assert.ThrowsExactly<InvalidDataException>(() =>
+            LocalFrameMotionAnalyzer.Analyze(unsupported, unsupported));
+    }
+
+    [TestMethod]
     public void AnalyzeRejectsFramesWithDifferentDimensions()
     {
         using var first = new Mat(80, 100, MatType.CV_8UC3, Scalar.Black);
