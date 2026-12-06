@@ -80,7 +80,8 @@ class TtsHumanListeningTests(unittest.TestCase):
 
     def test_mos_weights_samples_equally_when_rater_counts_differ(self):
         samples = MODULE.load_samples(self.manifest)
-        samples[0]["ratings"].append({
+        egyptian_sample = next(sample for sample in samples if sample["locale"] == "ar-EG")
+        egyptian_sample["ratings"].append({
             "raterId": "additional-reviewer",
             "naturalness": 1,
             "intelligibility": 1,
