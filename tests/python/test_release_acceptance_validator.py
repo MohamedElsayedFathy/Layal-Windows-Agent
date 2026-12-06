@@ -22,7 +22,7 @@ class ReleaseAcceptanceValidatorTests(unittest.TestCase):
         (self.root / "evidence" / "install.txt").write_text("install lifecycle evidence", encoding="utf-8")
         self.report = self.root / "release-lifecycle-acceptance.json"
         signed = []
-        for name, digit in (("Layal.exe", "1"), ("Layal-Setup-0.5.8-win-x64.exe", "2")):
+        for name, digit in (("Layal.exe", "1"), ("Layal.dll", "2"), ("Layal-Setup-0.5.8-win-x64.exe", "3")):
             signed.append({
                 "name": name,
                 "sha256": digit * 64,
@@ -46,6 +46,20 @@ class ReleaseAcceptanceValidatorTests(unittest.TestCase):
 
     def test_accepts_complete_signed_release_bundle(self):
         self.assertEqual([], MODULE.validate_report(self.payload, self.report))
+
+    def test_rejects_bundle_missing_layal_dll_signature(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["signedArtifacts"] = [
+            item for item in payload["signedArtifacts"] if item["name"] != "Layal.dll"
+        ]
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("Layal.exe, Layal.dll, and a versioned" in error for error in errors))
+
+    def test_rejects_boolean_schema_version(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["schemaVersion"] = True
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("schemaVersion must be integer 1" in error for error in errors))
 
     def test_rejects_unsigned_or_untrusted_signatures(self):
         payload = json.loads(json.dumps(self.payload))
