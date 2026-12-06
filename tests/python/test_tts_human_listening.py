@@ -63,6 +63,20 @@ class TtsHumanListeningTests(unittest.TestCase):
             "samples": self.samples,
         }), encoding="utf-8")
 
+    def test_manifest_rejects_boolean_schema_version(self):
+        payload = json.loads({
+            "schemaVersion": 1,
+            "evaluationPurpose": "internal-tts-quality-evaluation",
+            "samples": self.samples,
+        }.__class__.__name__) if False else {
+            "schemaVersion": True,
+            "evaluationPurpose": "internal-tts-quality-evaluation",
+            "samples": self.samples,
+        }
+        self.manifest.write_text(json.dumps(payload), encoding="utf-8")
+        with self.assertRaisesRegex(MODULE.TtsEvaluationError, "schemaVersion must be integer 1"):
+            MODULE.load_samples(self.manifest)
+
     def test_scores_mos_and_real_wav_rtf_for_each_locale(self):
         samples = MODULE.load_samples(self.manifest)
         report = MODULE.build_report(samples)
