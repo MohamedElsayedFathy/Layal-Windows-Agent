@@ -4,6 +4,7 @@ import sys
 import tempfile
 import wave
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -85,6 +86,24 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
     def test_metrics_report_rejects_empty_metric_denominators(self):
         with self.assertRaisesRegex(ValueError, "non-empty reference"):
             MODULE.build_metrics_report({("ar", "engine"): [0, 0, 0, 0, 1, 0, 0]})
+
+    def test_empty_hypothesis_report_write_failure_returns_error_code(self):
+        payload = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        for case in payload["cases"]:
+            case["hypotheses"] = {}
+
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest = Path(temporary) / "manifest.json"
+            output = Path(temporary) / "metrics.json"
+            manifest.write_text(json.dumps(payload), encoding="utf-8")
+            arguments = [
+                "score_speech_transcripts.py",
+                "--manifest", str(manifest),
+                "--json-output", str(output),
+            ]
+            with mock.patch.object(sys, "argv", arguments), \
+                 mock.patch.object(MODULE, "write_metrics_report", side_effect=OSError("read-only output")):
+                self.assertEqual(2, MODULE.main())
 
     def test_invalid_locale_shape_is_reported_without_crashing(self):
         payload = {
