@@ -88,8 +88,8 @@ def load_samples(manifest_path: Path) -> list[dict[str, object]]:
         raise TtsEvaluationError(f"Could not read TTS evaluation manifest: {error}") from error
     if not isinstance(payload, dict) or set(payload) != {"schemaVersion", "evaluationPurpose", "samples"}:
         raise TtsEvaluationError("Manifest must contain exactly schemaVersion, evaluationPurpose, and samples.")
-    if payload.get("schemaVersion") != 1:
-        raise TtsEvaluationError("schemaVersion must be 1.")
+    if type(payload.get("schemaVersion")) is not int or payload["schemaVersion"] != 1:
+        raise TtsEvaluationError("schemaVersion must be integer 1.")
     if payload.get("evaluationPurpose") != "internal-tts-quality-evaluation":
         raise TtsEvaluationError("evaluationPurpose must be internal-tts-quality-evaluation.")
     samples_payload = payload.get("samples")
