@@ -96,14 +96,17 @@ class AccessibilityAcceptanceValidatorTests(unittest.TestCase):
         self.assertTrue(any("reuses an evidence path" in error for error in errors))
 
     def test_rejects_symlink_evidence(self):
-        target = self.root / "evidence" / "target.txt"
+        session_id = self.payload["sessions"][0]["id"]
+        session_root = self.root / "evidence" / session_id
+        session_root.mkdir(parents=True, exist_ok=True)
+        target = session_root / "target.txt"
         target.write_text("evidence", encoding="utf-8")
-        link = self.root / "evidence" / "link.txt"
+        link = session_root / "link.txt"
         try:
             link.symlink_to(target)
         except (OSError, NotImplementedError):
             self.skipTest("Symlink creation is unavailable in this environment.")
-        self.payload["sessions"][0]["evidence"] = ["evidence/link.txt"]
+        self.payload["sessions"][0]["evidence"] = [f"evidence/{session_id}/link.txt"]
         errors = MODULE.validate_report(self.payload, self.report)
         self.assertTrue(any("symlinks" in error for error in errors))
 
