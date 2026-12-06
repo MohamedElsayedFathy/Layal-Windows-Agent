@@ -105,7 +105,7 @@ public sealed class LocalVisionResponseParserTests
         var bidiOverride = JsonSerializer.Serialize(new
         {
             observations = Array.Empty<object>(),
-            visibleText = new[] { "safe\\u202Ehidden" },
+            visibleText = new[] { "safe\u202Ehidden" },
             uncertainties = Array.Empty<string>()
         });
         Assert.ThrowsExactly<InvalidOperationException>(() => LocalVisionResponseParser.Parse(bidiOverride));
@@ -113,7 +113,7 @@ public sealed class LocalVisionResponseParserTests
         var bidiIsolate = JsonSerializer.Serialize(new
         {
             observations = Array.Empty<object>(),
-            visibleText = new[] { "safe\\u2066hidden\\u2069" },
+            visibleText = new[] { "safe\u2066hidden\u2069" },
             uncertainties = Array.Empty<string>()
         });
         Assert.ThrowsExactly<InvalidOperationException>(() => LocalVisionResponseParser.Parse(bidiIsolate));
@@ -121,7 +121,7 @@ public sealed class LocalVisionResponseParserTests
         var lineSeparator = JsonSerializer.Serialize(new
         {
             observations = Array.Empty<object>(),
-            visibleText = new[] { "first\\u2028second" },
+            visibleText = new[] { "first\u2028second" },
             uncertainties = Array.Empty<string>()
         });
         Assert.ThrowsExactly<InvalidOperationException>(() => LocalVisionResponseParser.Parse(lineSeparator));
@@ -129,7 +129,7 @@ public sealed class LocalVisionResponseParserTests
         var paragraphSeparator = JsonSerializer.Serialize(new
         {
             observations = Array.Empty<object>(),
-            visibleText = new[] { "first\\u2029second" },
+            visibleText = new[] { "first\u2029second" },
             uncertainties = Array.Empty<string>()
         });
         Assert.ThrowsExactly<InvalidOperationException>(() => LocalVisionResponseParser.Parse(paragraphSeparator));
@@ -137,7 +137,7 @@ public sealed class LocalVisionResponseParserTests
         var arabicJoiner = JsonSerializer.Serialize(new
         {
             observations = Array.Empty<object>(),
-            visibleText = new[] { "می\\u200Cشود", "لا\\u200D" },
+            visibleText = new[] { "می\u200Cشود", "لا\u200D" },
             uncertainties = Array.Empty<string>()
         });
         var parsed = LocalVisionResponseParser.Parse(arabicJoiner);
