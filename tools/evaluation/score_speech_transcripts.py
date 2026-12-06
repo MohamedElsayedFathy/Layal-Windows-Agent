@@ -409,7 +409,11 @@ def main() -> int:
             "Collect consented recordings, approve human-reviewed transcripts, then add engine hypotheses."
         )
         if args.json_output:
-            write_metrics_report(build_metrics_report({}), args.json_output)
+            try:
+                write_metrics_report(build_metrics_report({}), args.json_output)
+            except OSError as error:
+                print(f"Could not write JSON metrics report: {error}", file=sys.stderr)
+                return 2
         return 0
 
     totals: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0])
