@@ -26,8 +26,7 @@ REQUIRED_TESTS = {
     "noAudioNetworkTransfer",
 }
 LANGUAGES = {"ar-EG", "ar-MSA", "en", "mixed"}
-LANGUAGE_TESTS = {"speechStartsInQuietRoom", "endOfSpeechAfterSilence"}
-REQUIRED_SESSION_TESTS = REQUIRED_TESTS - LANGUAGE_TESTS
+LANGUAGE_TESTS = REQUIRED_TESTS
 EVIDENCE_EXTENSIONS = {".png", ".txt", ".csv", ".json"}
 
 
@@ -66,7 +65,7 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
     expected = {
         "schemaVersion", "appCommit", "windowsVersion", "runId",
         "microphoneClass", "sampleRateHz", "channels", "bitsPerSample",
-        "languageResults", "tests", "evidence",
+        "languageResults", "evidence",
     }
     if set(payload) != expected:
         errors.append("Report must contain exactly the documented microphone acceptance fields.")
@@ -86,14 +85,6 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
         or type(payload.get("bitsPerSample")) is not int or payload["bitsPerSample"] != 16
     ):
         errors.append("Microphone input must be verified as PCM16 mono 16 kHz using integer format values.")
-    tests = payload.get("tests")
-    if not isinstance(tests, dict) or set(tests) != REQUIRED_SESSION_TESTS:
-        errors.append("tests must contain exactly the required session-wide microphone acceptance checks.")
-        tests = {}
-    for name in sorted(REQUIRED_SESSION_TESTS):
-        if tests.get(name) != "PASS":
-            errors.append(f"{name} must be PASS; NOT TESTED/FAIL does not close this gate.")
-
     language_results = payload.get("languageResults")
     if not isinstance(language_results, dict) or set(language_results) != LANGUAGES:
         errors.append("languageResults must contain exactly ar-EG, ar-MSA, en, and mixed.")
@@ -108,7 +99,7 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
 
         locale_tests = result.get("tests")
         if not isinstance(locale_tests, dict) or set(locale_tests) != LANGUAGE_TESTS:
-            errors.append(f"{prefix}.tests must contain exactly the language-specific speech checks.")
+            errors.append(f"{prefix}.tests must contain exactly all required acceptance checks for this locale.")
             locale_tests = {}
         for name in sorted(LANGUAGE_TESTS):
             if locale_tests.get(name) != "PASS":
