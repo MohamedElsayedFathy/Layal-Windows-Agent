@@ -17,7 +17,7 @@ public sealed class MicrophoneCaptureService : IDisposable
     private bool _isRecording;
     private bool _maximumDurationReached;
     private int _recordedPcmBytes;
-    private EnergyVoiceActivityEndpointDetector? _voiceActivityEndpointDetector;
+    private NoiseAdaptiveVoiceActivityEndpointDetector? _voiceActivityEndpointDetector;
     private bool _voiceActivityEndpointReported;
 
     public MicrophoneCaptureService() { }
@@ -62,7 +62,7 @@ public sealed class MicrophoneCaptureService : IDisposable
             _recordedPcmBytes = 0;
             _maximumDurationReached = false;
             _voiceActivityEndpointDetector = enableVoiceActivityEndpointing
-                ? new EnergyVoiceActivityEndpointDetector()
+                ? new NoiseAdaptiveVoiceActivityEndpointDetector()
                 : null;
             _voiceActivityEndpointReported = false;
             _isRecording = true;
