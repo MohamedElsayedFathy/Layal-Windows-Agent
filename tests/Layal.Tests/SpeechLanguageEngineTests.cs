@@ -489,7 +489,7 @@ public sealed class SpeechLanguageEngineTests
         Assert.AreEqual(reference.VerbParadigms.Count,
             reference.VerbParadigms.Select(verb => verb.Id).Distinct(StringComparer.Ordinal).Count());
         var coverage = reference.GetCoverage();
-        Assert.AreEqual(85, coverage.GrammarRules);
+        Assert.AreEqual(95, coverage.GrammarRules);
         Assert.AreEqual(87, coverage.DialoguePatterns);
         Assert.AreEqual(51, coverage.VerbParadigms);
     }
@@ -499,7 +499,7 @@ public sealed class SpeechLanguageEngineTests
     public void Reference24AddsWorkTechnologySafetyAndPracticalTopicsAcrossLanguages()
     {
         var reference = _engine.Reference;
-        Assert.AreEqual("2.4.0", reference.ReferenceVersion);
+        Assert.AreEqual("2.5.0", reference.ReferenceVersion);
         Assert.AreEqual(347, reference.Entries.Count);
         Assert.AreEqual(41, reference.Topics.Count);
         Assert.AreEqual(85, reference.GrammarRules.Count);
