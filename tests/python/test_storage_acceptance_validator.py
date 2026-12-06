@@ -37,6 +37,12 @@ class StorageAcceptanceValidatorTests(unittest.TestCase):
     def test_accepts_complete_storage_migration_report(self):
         self.assertEqual([], MODULE.validate_report(self.payload, self.report))
 
+    def test_rejects_boolean_schema_version(self):
+        payload = json.loads(json.dumps(self.payload))
+        payload["schemaVersion"] = True
+        errors = MODULE.validate_report(payload, self.report)
+        self.assertTrue(any("schemaVersion must be integer 1" in error for error in errors))
+
     def test_rejects_unverified_separate_windows_account(self):
         self.payload["testAccountIsolationConfirmed"] = False
         self.payload["tests"]["differentWindowsAccountCannotDecrypt"] = "NOT TESTED"
