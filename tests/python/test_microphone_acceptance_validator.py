@@ -41,7 +41,6 @@ class MicrophoneAcceptanceValidatorTests(unittest.TestCase):
                 }
                 for locale in MODULE.LANGUAGES
             },
-            "tests": {name: "PASS" for name in MODULE.REQUIRED_SESSION_TESTS},
             "evidence": ["evidence/mic.txt"],
         }
 
@@ -65,7 +64,7 @@ class MicrophoneAcceptanceValidatorTests(unittest.TestCase):
             "evidence": ["evidence/ar-MSA.txt"],
         }
         errors = MODULE.validate_report(self.payload, self.report)
-        self.assertTrue(any("languageResults[ar-MSA].tests must contain exactly" in error for error in errors))
+        self.assertTrue(any("languageResults[ar-MSA].tests must contain exactly all required" in error for error in errors))
 
     def test_rejects_failed_speech_check_or_missing_evidence_for_one_locale(self):
         payload = json.loads(json.dumps(self.payload))
@@ -85,11 +84,12 @@ class MicrophoneAcceptanceValidatorTests(unittest.TestCase):
 
     def test_rejects_capture_without_consent_or_manual_fallback(self):
         payload = json.loads(json.dumps(self.payload))
-        payload["tests"]["permissionDeniedNoCapture"] = "FAIL"
-        payload["tests"]["manualStopWorksInHighNoise"] = "NOT TESTED"
+        for locale in MODULE.LANGUAGES:
+            payload["languageResults"][locale]["tests"]["permissionDeniedNoCapture"] = "FAIL"
+            payload["languageResults"][locale]["tests"]["manualStopWorksInHighNoise"] = "NOT TESTED"
         errors = MODULE.validate_report(payload, self.report)
-        self.assertTrue(any("permissionDeniedNoCapture must be PASS" in error for error in errors))
-        self.assertTrue(any("manualStopWorksInHighNoise must be PASS" in error for error in errors))
+        self.assertTrue(any("languageResults[ar-EG].permissionDeniedNoCapture must be PASS" in error for error in errors))
+        self.assertTrue(any("languageResults[ar-EG].manualStopWorksInHighNoise must be PASS" in error for error in errors))
 
     def test_rejects_raw_audio_paths_and_private_fields(self):
         payload = json.loads(json.dumps(self.payload))
