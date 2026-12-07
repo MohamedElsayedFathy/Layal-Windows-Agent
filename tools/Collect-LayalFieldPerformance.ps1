@@ -10,11 +10,19 @@ param(
     [ValidateRange(1, 10)]
     [int]$IntervalSeconds = 1,
     [string]$OutputDirectory,
+    [string]$AppCommitSha = $env:GITHUB_SHA,
     [switch]$SelfTest
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+if (-not $SelfTest -and ($null -eq $AppCommitSha -or $AppCommitSha.Length -ne 40 -or $AppCommitSha -match '[^0-9a-fA-F]')) {
+    throw "A full 40-character AppCommitSha is required for real captures. Pass -AppCommitSha from git rev-parse HEAD or use GITHUB_SHA in CI."
+}
+if (-not $SelfTest) {
+    $AppCommitSha = $AppCommitSha.ToLowerInvariant()
+}
 
 function Get-LayalCpuPercent {
     param(
@@ -146,6 +154,7 @@ $maxPrivateBytes = [int64](($samples | Measure-Object -Property privateBytes -Ma
 $maxThreads = [int](($samples | Measure-Object -Property threadCount -Maximum).Maximum)
 
 $manifest = [pscustomobject]@{
+    appCommitSha = $AppCommitSha
     schemaVersion = 1
     captureStatus = 'complete'
     scenario = $Scenario
