@@ -82,6 +82,13 @@ class AccessibilityAcceptanceValidatorTests(unittest.TestCase):
         errors = MODULE.validate_report(self.payload, self.report)
         self.assertTrue(any("stay inside" in error for error in errors))
 
+    def test_rejects_non_integer_scale_percent(self):
+        for invalid_scale in (100.0, True):
+            payload = json.loads(json.dumps(self.payload))
+            payload["sessions"][0]["scalePercent"] = invalid_scale
+            errors = MODULE.validate_report(payload, self.report)
+            self.assertTrue(any("scalePercent must be 100, 150, or 200" in error for error in errors))
+
     def test_rejects_boolean_schema_version(self):
         payload = json.loads(json.dumps(self.payload))
         payload["schemaVersion"] = True
