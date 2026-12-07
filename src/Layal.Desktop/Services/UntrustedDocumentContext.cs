@@ -20,9 +20,10 @@ public static class UntrustedDocumentContext
     public static string Wrap(string documentText, bool isArabic)
     {
         ArgumentNullException.ThrowIfNull(documentText);
-        var bounded = documentText.Length <= MaximumCharacters
-            ? documentText
-            : documentText[..MaximumCharacters] + Environment.NewLine + "[document context truncated]";
+        var sanitized = UntrustedTextSanitizer.EscapeInvisibleFormatting(documentText);
+        var bounded = sanitized.Length <= MaximumCharacters
+            ? sanitized
+            : sanitized[..MaximumCharacters] + Environment.NewLine + "[document context truncated]";
         bounded = FenceLookalike.Replace(bounded, "[fence removed]");
 
         var header = isArabic
