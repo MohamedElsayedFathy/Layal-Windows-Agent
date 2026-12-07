@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "appCommit": "",
+  "windowsVersion": "",
+  "runId": "release-run-2026",
+  "lifecycleTests": {
+    "cleanInstall": "PENDING",
+    "firstLaunch": "PENDING",
+    "upgradeFromPrevious": "PENDING",
+    "upgradePreservesUserData": "PENDING",
+    "rollbackToPrevious": "PENDING",
+    "uninstall": "PENDING",
+    "noUnexpectedServicesOrProcesses": "PENDING",
+    "noUnexpectedFilesAfterUninstall": "PENDING",
+    "hashManifestVerified": "PENDING",
+    "sbomPresentAndValid": "PENDING"
+  },
+  "signedArtifacts": [
+    {
+      "name": "Layal.exe",
+      "sha256": "",
+      "signatureValid": false,
+      "timestampValid": false,
+      "trustedChainValid": false,
+      "signerThumbprint": ""
+    },
+    {
+      "name": "Layal.dll",
+      "sha256": "",
+      "signatureValid": false,
+      "timestampValid": false,
+      "trustedChainValid": false,
+      "signerThumbprint": ""
+    },
+    {
+      "name": "Layal-Setup-REPLACE_VERSION-win-x64.exe",
+      "sha256": "",
+      "signatureValid": false,
+      "timestampValid": false,
+      "trustedChainValid": false,
+      "signerThumbprint": ""
+    }
+  ],
+  "evidence": []
+}
