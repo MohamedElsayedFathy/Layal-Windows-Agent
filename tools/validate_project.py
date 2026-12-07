@@ -897,6 +897,56 @@ for required in (
 ):
     if required not in camera_code_text:
         ERRORS.append(f"Camera still-frame behavior is missing: {required}")
+
+# Consented, geometric motion-region tracking is connected to the manual camera analysis action.
+motion_analyzer_path = ROOT / "src/Layal.Desktop/Services/LocalFrameMotionAnalyzer.cs"
+motion_tracker_path = ROOT / "src/Layal.Desktop/Services/LocalMotionRegionTracker.cs"
+motion_analyzer_test_path = ROOT / "tests/Layal.Tests/LocalFrameMotionAnalyzerTests.cs"
+motion_tracker_test_path = ROOT / "tests/Layal.Tests/LocalMotionRegionTrackerTests.cs"
+motion_analyzer_text = motion_analyzer_path.read_text(encoding="utf-8") if motion_analyzer_path.is_file() else ""
+motion_tracker_text = motion_tracker_path.read_text(encoding="utf-8") if motion_tracker_path.is_file() else ""
+motion_analyzer_test_text = motion_analyzer_test_path.read_text(encoding="utf-8") if motion_analyzer_test_path.is_file() else ""
+motion_tracker_test_text = motion_tracker_test_path.read_text(encoding="utf-8") if motion_tracker_test_path.is_file() else ""
+for required in (
+    "public static LocalFrameMotionReport Analyze(",
+    "MaximumAnalysisDimension = 640",
+    "MaximumSourcePixels = 16L * 1024L * 1024L",
+    "MaximumEncodedImageBytes = 10 * 1024 * 1024",
+):
+    if required not in motion_analyzer_text:
+        ERRORS.append(f"Bounded local frame-motion analysis is missing: {required}")
+for required in (
+    "public IReadOnlyList<TrackedMotionRegion> Update(",
+    "MaximumRegionsPerFrame = 8",
+    "MaximumMissedFrames = 2",
+    "public void Reset()",
+):
+    if required not in motion_tracker_text:
+        ERRORS.append(f"Bounded local motion-region tracker behavior is missing: {required}")
+for required in (
+    "IdenticalFramesReportNoMotion",
+    "MovedRectangleCreatesBoundedChangedRegions",
+    "AnalyzeRejectsFramesWithDifferentDimensions",
+):
+    if required not in motion_analyzer_test_text:
+        ERRORS.append(f"Local frame-motion regression test is missing: {required}")
+for required in (
+    "KeepsTrackIdWhenARegionMovesSlightlyAcrossFrames",
+    "RetainsTrackAcrossTwoMissedFramesThenExpiresIt",
+    "ResetClearsTracksAndRestartsSessionLocalIds",
+):
+    if required not in motion_tracker_test_text:
+        ERRORS.append(f"Local motion-region tracker regression test is missing: {required}")
+for required in (
+    "LocalMotionRegionTracker _motionRegionTracker",
+    "LocalFrameMotionAnalyzer.Analyze(previousFrame, frame)",
+    "_motionRegionTracker.Update(normalizedRegions)",
+    "PrivacyShieldPolicy.ClearCapturedBuffer(_lastApprovedMotionFrame)",
+    "ClearLatestFrame(resetMotionHistory: false)",
+    "ReferenceEquals(cameraSource, _capture)",
+):
+    if required not in camera_code_text:
+        ERRORS.append(f"Consented camera motion-tracking integration is missing: {required}")
 if not vision_docs_path.is_file():
     ERRORS.append("Image/camera vision privacy and acceptance guide is missing: docs/VISION_AR.md")
 for required in ("OpenCvSharp4", "OpenCvSharp4.runtime.win"):
