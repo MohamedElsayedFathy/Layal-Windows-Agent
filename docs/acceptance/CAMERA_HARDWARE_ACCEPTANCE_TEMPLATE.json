@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "appCommit": "",
+  "windowsVersion": "",
+  "runId": "camera-run-2026",
+  "cameraKind": "usb",
+  "authorizationConfirmed": false,
+  "tests": {
+    "cameraOpens": "PENDING",
+    "cameraCloses": "PENDING",
+    "consentDeniedStopsCapture": "PENDING",
+    "consentGrantedLocalRecording": "PENDING",
+    "recordingPlaybackCodec": "PENDING",
+    "clipDurationLimit": "PENDING",
+    "clipSizeLimit": "PENDING",
+    "totalStorageLimit": "PENDING",
+    "privacyShieldStops": "PENDING",
+    "manualExportDelete": "PENDING",
+    "noCredentialPersistence": "PENDING",
+    "noNetworkUpload": "PENDING"
+  },
+  "evidence": []
+}
