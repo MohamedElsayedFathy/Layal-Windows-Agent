@@ -105,14 +105,41 @@ class FullProductAcceptanceTests(unittest.TestCase):
             "scenario": "idle",
             "productVersion": "0.5.8",
             "tiers": {
-                "low": {"captureCount": 3},
-                "mid": {"captureCount": 2},
-                "high": {"captureCount": 3},
+                "low": {"captureCount": 3, "cpuPercentP95Median": 10.0, "cpuPercentP95Worst": 20.0, "workingSetMaximumBytesMedian": 100, "workingSetMaximumBytesWorst": 200, "privateBytesMaximumMedian": 300, "privateBytesMaximumWorst": 400},
+                "mid": {"captureCount": 2, "cpuPercentP95Median": 10.0, "cpuPercentP95Worst": 20.0, "workingSetMaximumBytesMedian": 100, "workingSetMaximumBytesWorst": 200, "privateBytesMaximumMedian": 300, "privateBytesMaximumWorst": 400},
+                "high": {"captureCount": 3, "cpuPercentP95Median": 10.0, "cpuPercentP95Worst": 20.0, "workingSetMaximumBytesMedian": 100, "workingSetMaximumBytesWorst": 200, "privateBytesMaximumMedian": 300, "privateBytesMaximumWorst": 400},
             },
         }
         errors = MODULE.validate_performance_comparison(payload)
         self.assertEqual(1, len(errors))
         self.assertIn("mid", errors[0])
+
+    def test_performance_gate_rejects_missing_or_inconsistent_metrics(self):
+        payload = {
+            "schemaVersion": 1,
+            "comparisonStatus": "complete",
+            "scenario": "idle",
+            "productVersion": "0.5.8",
+            "tiers": {
+                tier: {
+                    "captureCount": 3,
+                    "cpuPercentP95Median": 10.0,
+                    "cpuPercentP95Worst": 20.0,
+                    "workingSetMaximumBytesMedian": 100,
+                    "workingSetMaximumBytesWorst": 200,
+                    "privateBytesMaximumMedian": 300,
+                    "privateBytesMaximumWorst": 400,
+                }
+                for tier in ("low", "mid", "high")
+            },
+        }
+        self.assertEqual([], MODULE.validate_performance_comparison(payload))
+        payload["tiers"]["mid"]["privateBytesMaximumWorst"] = 200
+        errors = MODULE.validate_performance_comparison(payload)
+        self.assertTrue(any("cannot be below its median" in error for error in errors))
+        payload["tiers"]["mid"]["cpuPercentP95Median"] = float("nan")
+        errors = MODULE.validate_performance_comparison(payload)
+        self.assertTrue(any("must be a finite number" in error for error in errors))
 
 
 if __name__ == "__main__":
