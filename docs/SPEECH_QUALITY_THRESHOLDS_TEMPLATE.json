@@ -12,7 +12,7 @@
       "maxCriticalTokenErrorRate": null,
       "maximumRtf": null
     },
-    "ar": {
+    "ar-MSA": {
       "engine": "",
       "maxWer": null,
       "maxCer": null,
