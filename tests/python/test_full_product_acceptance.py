@@ -63,6 +63,12 @@ class FullProductAcceptanceTests(unittest.TestCase):
         policy["status"] = "PENDING"
         self.assertTrue(any("APPROVED" in error for error in MODULE.validate_threshold_policy(policy)))
         policy["status"] = "APPROVED"
+        policy["asr"]["en"]["engine"] = "different-asr-engine"
+        self.assertTrue(any(
+            "must select whisper_cpp_base" in error
+            for error in MODULE.validate_threshold_policy(policy)
+        ))
+        policy["asr"]["en"]["engine"] = "whisper_cpp_base"
         policy["tts"].pop("mixed")
         self.assertTrue(any("ar-EG, ar-MSA, en, and mixed" in error for error in MODULE.validate_threshold_policy(policy)))
 
