@@ -32,8 +32,8 @@ public static class LinguisticReferenceIntegrityValidator
         var dialogueItems = dialoguePatterns?.ToArray() ?? Array.Empty<DialoguePattern>();
         var verbItems = verbParadigms?.ToArray() ?? Array.Empty<VerbParadigm>();
 
-        var entryIds = CollectIds(entryItems, "entries", item => item?.Id, errors);
-        var topicIds = CollectIds(topicItems, "topics", item => item?.Id, errors);
+        CollectIds(entryItems, "entries", item => item.Id, errors);
+        var topicIds = CollectIds(topicItems, "topics", item => item.Id, errors);
         CollectIds(grammarItems, "grammarRules", item => item?.Id, errors);
         CollectIds(dialogueItems, "dialoguePatterns", item => item?.Id, errors);
         CollectIds(verbItems, "verbParadigms", item => item?.Id, errors);
@@ -134,6 +134,7 @@ public static class LinguisticReferenceIntegrityValidator
         string collectionName,
         Func<T, string?> getId,
         ICollection<string> errors)
+        where T : class
     {
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in items)
