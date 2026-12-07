@@ -57,6 +57,11 @@
         </Border>
         <DockPanel Grid.Row="3" Margin="0,12,0,0" LastChildFill="True">
             <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <CheckBox x:Name="MotionTrackingCheckBox" Content="تتبع الحركة محليًا"
+                          Click="MotionTrackingCheckBox_Click"
+                          VerticalAlignment="Center" Margin="8,0"
+                          AutomationProperties.Name="تتبع مناطق الحركة هندسيًا داخل إطارات الكاميرا"
+                          AutomationProperties.HelpText="يتطلب موافقة مستقلة؛ يقارن إطارات محلية ولا يحفظها أو يرسلها، ولا يحدد هوية أشخاص أو أشياء."/>
                 <CheckBox x:Name="ContinuousObservationCheckBox" Content="التحليل التلقائي المحلي"
                           VerticalAlignment="Center" Margin="8,0"
                           AutomationProperties.Name="التحليل البصري التلقائي غير متاح"
