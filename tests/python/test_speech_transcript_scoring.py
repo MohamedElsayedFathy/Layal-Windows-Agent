@@ -4,6 +4,7 @@ import sys
 import tempfile
 import wave
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,6 +18,12 @@ SPEC.loader.exec_module(MODULE)
 
 
 class SpeechTranscriptScoringTests(unittest.TestCase):
+    def test_manifest_rejects_boolean_schema_version(self):
+        payload = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        payload["schemaVersion"] = True
+        errors = MODULE.validate_manifest(payload)
+        self.assertTrue(any("schemaVersion must be integer 1" in error for error in errors))
+
     def test_reference_manifest_is_valid_and_has_expected_language_coverage(self):
         payload = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         self.assertEqual([], MODULE.validate_manifest(payload))
@@ -55,6 +62,54 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
 
     def test_critical_token_metric_counts_missing_negation_and_number(self):
         self.assertEqual((2, 2), MODULE.score_critical_tokens("Do not upload file 12", "Upload file"))
+
+    def test_builds_structured_locale_metrics_without_private_data(self):
+        totals = {
+            ("ar-EG", "whisper-test"): [1, 10, 2, 40, 3, 1, 2],
+            ("en", "whisper-test"): [0, 8, 0, 32, 2, 0, 0],
+        }
+        report = MODULE.build_metrics_report(totals)
+        self.assertEqual(1, report["schemaVersion"])
+        self.assertEqual("layal-asr-transcript-metrics", report["reportType"])
+        self.assertEqual(2, len(report["metrics"]))
+        egyptian = report["metrics"][0]
+        self.assertEqual("ar-EG", egyptian["locale"])
+        self.assertEqual(3, egyptian["cases"])
+        self.assertAlmostEqual(0.1, egyptian["wer"])
+        self.assertAlmostEqual(0.05, egyptian["cer"])
+        self.assertAlmostEqual(0.5, egyptian["criticalTokenErrorRate"])
+        serialized = json.dumps(report, ensure_ascii=False)
+        self.assertNotIn("audioAsset", serialized)
+        self.assertNotIn("speakerId", serialized)
+        self.assertNotIn("referenceText", serialized)
+        self.assertIn("No target threshold", serialized)
+
+    def test_empty_metrics_report_is_explicitly_empty(self):
+        report = MODULE.build_metrics_report({})
+        self.assertEqual([], report["metrics"])
+        self.assertIn("release targets require", report["limitations"][-1])
+
+    def test_metrics_report_rejects_empty_metric_denominators(self):
+        with self.assertRaisesRegex(ValueError, "non-empty reference"):
+            MODULE.build_metrics_report({("ar", "engine"): [0, 0, 0, 0, 1, 0, 0]})
+
+    def test_empty_hypothesis_report_write_failure_returns_error_code(self):
+        payload = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        for case in payload["cases"]:
+            case["hypotheses"] = {}
+
+        with tempfile.TemporaryDirectory() as temporary:
+            manifest = Path(temporary) / "manifest.json"
+            output = Path(temporary) / "metrics.json"
+            manifest.write_text(json.dumps(payload), encoding="utf-8")
+            arguments = [
+                "score_speech_transcripts.py",
+                "--manifest", str(manifest),
+                "--json-output", str(output),
+            ]
+            with mock.patch.object(sys, "argv", arguments), \
+                 mock.patch.object(MODULE, "write_metrics_report", side_effect=OSError("read-only output")):
+                self.assertEqual(2, MODULE.main())
 
     def test_invalid_locale_shape_is_reported_without_crashing(self):
         payload = {
@@ -110,6 +165,14 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
         errors = MODULE.validate_manifest({"schemaVersion": 1, "cases": [case]})
         self.assertTrue(any("consent.granted=true" in error for error in errors))
         self.assertTrue(any("cannot contain ASR hypotheses" in error for error in errors))
+
+    def test_recorded_case_rejects_timezone_naive_consent_and_review_timestamps(self):
+        case = self.recorded_case()
+        case["consent"]["recordedAt"] = "2026-11-17T10:00:00"
+        case["referenceReview"]["reviewedAt"] = "2026-11-17T11:00:00"
+        errors = MODULE.validate_manifest({"schemaVersion": 1, "cases": [case]})
+        self.assertTrue(any("consent.recordedAt must be an ISO-8601 timestamp" in error for error in errors))
+        self.assertTrue(any("approved reference requires an ISO-8601 reviewedAt timestamp" in error for error in errors))
 
     def test_recorded_case_accepts_pseudonymous_consent_and_approved_reference(self):
         errors = MODULE.validate_manifest({"schemaVersion": 1, "cases": [self.recorded_case()]})

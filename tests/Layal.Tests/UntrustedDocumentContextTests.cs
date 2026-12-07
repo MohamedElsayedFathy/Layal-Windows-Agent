@@ -23,6 +23,21 @@ public sealed class UntrustedDocumentContextTests
     }
 
     [TestMethod]
+    public void WrapEscapesInvisibleBidiControlsButPreservesArabicJoiners()
+    {
+        const string source = "عربي\u200Cنص\u200D وا\u202Eختبار\u2066اتجاه\u2069\u200B";
+        var wrapped = UntrustedDocumentContext.Wrap(source, isArabic: true);
+
+        StringAssert.Contains(wrapped, "[U+202E]");
+        StringAssert.Contains(wrapped, "[U+2066]");
+        StringAssert.Contains(wrapped, "[U+2069]");
+        StringAssert.Contains(wrapped, "[U+200B]");
+        Assert.IsTrue(wrapped.Contains('\u200C'));
+        Assert.IsTrue(wrapped.Contains('\u200D'));
+        Assert.IsFalse(wrapped.Contains('\u202E'));
+    }
+
+    [TestMethod]
     public void WrapKeepsTheExistingTwelveThousandCharacterLimit()
     {
         var wrapped = UntrustedDocumentContext.Wrap(new string('z', 20000), false);
