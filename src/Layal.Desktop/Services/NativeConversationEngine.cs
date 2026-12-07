@@ -17,6 +17,10 @@ public sealed class NativeConversationEngine
     private readonly NativeLearningService _learning;
     private readonly MemoryService _memory;
     private readonly SpeechLanguageReferenceResponder _speechLanguageReferenceResponder;
+    private readonly object _dialogueSessionsSync = new();
+    private readonly Dictionary<string, DialogueSession> _dialogueSessions = new(StringComparer.Ordinal);
+    private readonly Queue<string> _dialogueSessionOrder = new();
+    private const int MaximumDialogueSessions = 50;
 
     public NativeConversationEngine(NativeLanguageParser parser, NativeLearningService learning, MemoryService memory)
     {
@@ -35,7 +39,72 @@ public sealed class NativeConversationEngine
         string language,
         string? documentText = null,
         string? documentName = null,
-        bool privateChat = false)
+        bool privateChat = false,
+        string? conversationId = null)
+    {
+        // Topic continuity is ephemeral and scoped to one saved conversation. It is disabled
+        // for Incognito/private chat, document attachments, and non-visible voice turns.
+        DialogueSession? dialogueSession = null;
+        if (!privateChat && string.IsNullOrWhiteSpace(documentText) &&
+            !string.IsNullOrWhiteSpace(conversationId) && conversationId.Length <= 128)
+        {
+            dialogueSession = GetDialogueSession(conversationId);
+            dialogueSession.AddUserTurn(input);
+        }
+
+        var response = RespondCore(
+            input,
+            language,
+            documentText,
+            documentName,
+            privateChat,
+            dialogueSession);
+        dialogueSession?.AddAssistantTurn(response);
+        return response;
+    }
+
+    public void ResetConversationContext(string? conversationId)
+    {
+        if (string.IsNullOrWhiteSpace(conversationId))
+            return;
+        lock (_dialogueSessionsSync)
+            _dialogueSessions.Remove(conversationId);
+    }
+
+    public void ClearConversationContexts()
+    {
+        lock (_dialogueSessionsSync)
+        {
+            _dialogueSessions.Clear();
+            _dialogueSessionOrder.Clear();
+        }
+    }
+
+    private DialogueSession GetDialogueSession(string conversationId)
+    {
+        lock (_dialogueSessionsSync)
+        {
+            if (_dialogueSessions.TryGetValue(conversationId, out var existing))
+                return existing;
+
+            while (_dialogueSessions.Count >= MaximumDialogueSessions &&
+                   _dialogueSessionOrder.Count > 0)
+                _dialogueSessions.Remove(_dialogueSessionOrder.Dequeue());
+
+            var session = new DialogueSession(SpeechLanguageEngine.CreateDefault());
+            _dialogueSessions.Add(conversationId, session);
+            _dialogueSessionOrder.Enqueue(conversationId);
+            return session;
+        }
+    }
+
+    private string RespondCore(
+        string input,
+        string language,
+        string? documentText,
+        string? documentName,
+        bool privateChat,
+        DialogueSession? dialogueSession)
     {
         var isArabic = !string.Equals(language, "en", StringComparison.OrdinalIgnoreCase);
         if (!privateChat && _learning.TryTeachFromUtterance(input, out var learningMessage, language))
@@ -45,7 +114,7 @@ public sealed class NativeConversationEngine
 
         var command = _parser.Parse(input);
         if (command.Intent == NativeIntent.Unknown &&
-            _speechLanguageReferenceResponder.TryRespond(input, isArabic, out var referenceResponse))
+            _speechLanguageReferenceResponder.TryRespond(input, isArabic, dialogueSession, out var referenceResponse))
             return referenceResponse;
 
         return command.Intent switch
