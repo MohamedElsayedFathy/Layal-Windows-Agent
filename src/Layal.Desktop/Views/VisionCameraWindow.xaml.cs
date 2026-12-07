@@ -289,7 +289,7 @@ public partial class VisionCameraWindow : System.Windows.Window
                 },
                 duration: measurement.SamplingDuration);
         }
-        catch (OperationCanceledException) when (motionToken.IsCancellationRequested || _lifetimeToken.IsCancellationRequested || _isClosing)
+        catch (OperationCanceledException) when (_lifetimeToken.IsCancellationRequested || _isClosing)
         {
             // Closing the camera or enabling Privacy Shield cancels the in-flight sample.
         }
@@ -1038,7 +1038,7 @@ public partial class VisionCameraWindow : System.Windows.Window
                 ? $"تتبع حركة هندسي محلي — تغير البكسلات {report.ChangedPixelPercent:F1}%، المناطق النشطة {report.Regions.Count}. {regions} هذه مناطق مؤقتة وليست أسماء أشياء أو أشخاص."
                 : $"Local geometric motion tracking — changed pixels {report.ChangedPixelPercent:F1}%, active regions {report.Regions.Count}. {regions} These temporary regions are not object or person labels.";
         }
-        catch (OperationCanceledException) when (_lifetimeToken.IsCancellationRequested || _isClosing)
+        catch (OperationCanceledException) when (motionToken.IsCancellationRequested || _lifetimeToken.IsCancellationRequested || _isClosing)
         {
             // The lifetime shutdown path clears the temporary frame and tracker state.
         }
