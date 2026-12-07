@@ -961,6 +961,9 @@ public partial class VisionCameraWindow : System.Windows.Window
             return;
         }
 
+        var cameraSource = _capture;
+        if (cameraSource is null)
+            return;
         var frame = _latestJpeg.ToArray();
         var previousFrame = _lastApprovedMotionFrame?.ToArray();
         AnalyzeSceneSignalsButton.IsEnabled = false;
@@ -969,7 +972,8 @@ public partial class VisionCameraWindow : System.Windows.Window
         {
             var report = await Task.Run(() => LocalVisualSignalAnalyzer.Analyze(frame), _lifetimeToken);
             _lifetimeToken.ThrowIfCancellationRequested();
-            if (_isClosing || !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+            if (_isClosing || !_captureReady || !ReferenceEquals(cameraSource, _capture) ||
+                !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
                 return;
 
             LocalFrameMotionReport? motionReport = null;
@@ -979,6 +983,9 @@ public partial class VisionCameraWindow : System.Windows.Window
                 motionReport = await Task.Run(
                     () => LocalFrameMotionAnalyzer.Analyze(previousFrame, frame), _lifetimeToken);
                 _lifetimeToken.ThrowIfCancellationRequested();
+                if (_isClosing || !_captureReady || !ReferenceEquals(cameraSource, _capture) ||
+                    !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+                    return;
                 var normalizedRegions = motionReport.MotionRegions.Select(region => new MotionRegionBox(
                     region.LeftPercent / 100d,
                     region.TopPercent / 100d,
