@@ -455,10 +455,18 @@ def validate_quality_results(
     return errors
 
 
-def validate_performance_comparison(payload: object) -> list[str]:
+def validate_performance_comparison(
+    payload: object,
+    expected_commit_sha: str | None = None,
+) -> list[str]:
     if not isinstance(payload, dict):
         return ["Performance comparison must be a JSON object."]
     errors: list[str] = []
+    comparison_sha = payload.get("testedCommitSha")
+    if not isinstance(comparison_sha, str) or not COMMIT_SHA.fullmatch(comparison_sha):
+        errors.append("Performance comparison must identify testedCommitSha as a full Git SHA.")
+    elif expected_commit_sha is not None and comparison_sha.lower() != expected_commit_sha.lower():
+        errors.append("Performance comparison testedCommitSha must equal the acceptance bundle testedCommitSha.")
     if type(payload.get("schemaVersion")) is not int or payload["schemaVersion"] != 1:
         errors.append("Performance comparison schemaVersion must be integer 1.")
     if payload.get("comparisonStatus") != "complete":
@@ -613,7 +621,7 @@ def validate_bundle(manifest: object, manifest_path: Path) -> tuple[dict[str, An
 
     try:
         performance = load_json(paths["performanceComparison"], "field performance comparison")
-        performance_errors = validate_performance_comparison(performance)
+        performance_errors = validate_performance_comparison(performance, tested_sha)
         if performance_errors:
             errors.extend(f"performance: {item}" for item in performance_errors)
             summary["gates"]["performance"] = "FAIL"
