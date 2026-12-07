@@ -100,7 +100,7 @@ public partial class MainWindow
                 };
             }
 
-            var record = await AppRuntime.NativeAgentOrchestrator.RunTaskWithPlanProposalAsync(
+            var record = await AppRuntime.NativeAgentOrchestrator.RunTaskAsync(
                 goal,
                 ConfirmToolActionAsync,
                 AddTaskEvent,
