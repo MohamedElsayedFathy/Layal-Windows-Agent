@@ -61,7 +61,7 @@ public sealed class NativeAgentOrchestrator
         Action<string> onEvent,
         CancellationToken cancellationToken,
         string interfaceLanguage,
-        Func<string, CancellationToken, Task<NativePlanProposal>>? proposeLocalPlan = null) =>
+        Func<string, CancellationToken, Task<NativePlanProposal>>? proposeLocalPlan) =>
         RunTaskCoreAsync(goal, confirm, onEvent, cancellationToken, interfaceLanguage, proposeLocalPlan);
 
     private async Task<AgentTaskRecord> RunTaskCoreAsync(
