@@ -47,6 +47,7 @@ required = [
     "docs/THIRD_PARTY_NOTICES.md",
     "docs/PROJECT_LICENSE_STATUS_AR.md",
     "docs/SECURITY_SUPPLY_CHAIN_AR.md",
+    "docs/TTS_HUMAN_LISTENING_MANIFEST_TEMPLATE.json",
     "Directory.Build.props",
     ".github/dependabot.yml",
     ".github/workflows/security-supply-chain.yml",

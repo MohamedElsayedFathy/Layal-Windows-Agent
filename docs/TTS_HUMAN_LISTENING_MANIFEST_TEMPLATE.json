@@ -1,0 +1,666 @@
+{
+  "schemaVersion": 1,
+  "evaluationPurpose": "internal-tts-quality-evaluation",
+  "samples": [
+    {
+      "sampleId": "ar_eg-01",
+      "locale": "ar-EG",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/ar_eg-01.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "ar_eg-02",
+      "locale": "ar-EG",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/ar_eg-02.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "ar_eg-03",
+      "locale": "ar-EG",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/ar_eg-03.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "ar_eg-04",
+      "locale": "ar-EG",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/ar_eg-04.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "ar_eg-05",
+      "locale": "ar-EG",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/ar_eg-05.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "ar_msa-01",
+      "locale": "ar-MSA",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/ar_msa-01.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "ar_msa-02",
+      "locale": "ar-MSA",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/ar_msa-02.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "ar_msa-03",
+      "locale": "ar-MSA",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/ar_msa-03.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "ar_msa-04",
+      "locale": "ar-MSA",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/ar_msa-04.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "ar_msa-05",
+      "locale": "ar-MSA",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/ar_msa-05.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "en-01",
+      "locale": "en",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/en-01.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "en-02",
+      "locale": "en",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/en-02.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "en-03",
+      "locale": "en",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/en-03.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "en-04",
+      "locale": "en",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/en-04.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "en-05",
+      "locale": "en",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/en-05.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "mixed-01",
+      "locale": "mixed",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/mixed-01.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "mixed-02",
+      "locale": "mixed",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/mixed-02.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "mixed-03",
+      "locale": "mixed",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/mixed-03.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "mixed-04",
+      "locale": "mixed",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/mixed-04.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    },
+    {
+      "sampleId": "mixed-05",
+      "locale": "mixed",
+      "engine": "REPLACE_WITH_TESTED_TTS_ENGINE_ID",
+      "textCaseId": "REPLACE_WITH_APPROVED_SPEECH_CASE_ID",
+      "evaluationAuthorization": "PENDING",
+      "modelRightsReviewed": false,
+      "generationWallSeconds": null,
+      "audioPath": "audio/mixed-05.wav",
+      "ratings": [
+        {
+          "raterId": "rater-001",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-002",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        },
+        {
+          "raterId": "rater-003",
+          "naturalness": null,
+          "intelligibility": null,
+          "pronunciation": null,
+          "dialectFit": null
+        }
+      ]
+    }
+  ]
+}
