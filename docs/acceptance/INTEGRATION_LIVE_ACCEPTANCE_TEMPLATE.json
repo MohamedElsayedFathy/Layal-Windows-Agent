@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "appCommit": "",
+  "windowsVersion": "",
+  "runId": "integration-run-2026",
+  "authorizationConfirmed": false,
+  "domains": {
+    "mcp": {
+      "tests": {
+        "loopbackOnly": "PENDING",
+        "serverDiscovery": "PENDING",
+        "schemaReviewed": "PENDING",
+        "approvedToolCall": "PENDING",
+        "declinedCallNoEffect": "PENDING",
+        "timeout": "PENDING",
+        "cancellation": "PENDING",
+        "untrustedResultHandling": "PENDING"
+      },
+      "evidence": []
+    },
+    "browser": {
+      "tests": {
+        "approvedNavigation": "PENDING",
+        "deniedNavigationNoEffect": "PENDING",
+        "pageReadConsent": "PENDING",
+        "approvedClick": "PENDING",
+        "approvedFormSubmit": "PENDING",
+        "downloadApproved": "PENDING",
+        "uploadApproved": "PENDING",
+        "uploadDeclineNoEffect": "PENDING",
+        "postconditionVerified": "PENDING"
+      },
+      "evidence": []
+    },
+    "api": {
+      "tests": {
+        "approvedRequest": "PENDING",
+        "declinedRequestNoEffect": "PENDING",
+        "invalidCredentialsFailClosed": "PENDING",
+        "timeout": "PENDING",
+        "payloadLimit": "PENDING",
+        "secretRedaction": "PENDING",
+        "postconditionVerified": "PENDING"
+      },
+      "evidence": []
+    },
+    "sandbox": {
+      "tests": {
+        "identityValidated": "PENDING",
+        "fileBoundary": "PENDING",
+        "networkPolicyEnforced": "PENDING",
+        "resourceLimits": "PENDING",
+        "cancellationKillsProcessTree": "PENDING",
+        "hostIsolation": "PENDING",
+        "untrustedOutputHandling": "PENDING"
+      },
+      "evidence": []
+    }
+  }
+}
