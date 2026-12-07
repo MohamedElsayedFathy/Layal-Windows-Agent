@@ -38,6 +38,7 @@ public partial class VisionCameraWindow : System.Windows.Window
     private readonly CancellationToken _lifetimeToken;
     private byte[]? _latestJpeg;
     private readonly LocalMotionTrackingSession _motionTrackingSession = new();
+    private CancellationTokenSource _motionTrackingCancellation = new();
     private Task? _motionTrackingTask;
     private bool _motionTrackingInProgress;
     private DateTimeOffset _nextMotionAnalysisUtc;
@@ -288,7 +289,7 @@ public partial class VisionCameraWindow : System.Windows.Window
                 },
                 duration: measurement.SamplingDuration);
         }
-        catch (OperationCanceledException) when (_lifetimeToken.IsCancellationRequested || _isClosing)
+        catch (OperationCanceledException) when (motionToken.IsCancellationRequested || _lifetimeToken.IsCancellationRequested || _isClosing)
         {
             // Closing the camera or enabling Privacy Shield cancels the in-flight sample.
         }
@@ -977,6 +978,8 @@ public partial class VisionCameraWindow : System.Windows.Window
             return;
         }
 
+        _motionTrackingCancellation.Dispose();
+        _motionTrackingCancellation = new CancellationTokenSource();
         _motionTrackingSession.Reset();
         _nextMotionAnalysisUtc = DateTimeOffset.MinValue;
         CameraStatusText.Text = _isArabic
@@ -988,6 +991,7 @@ public partial class VisionCameraWindow : System.Windows.Window
     {
         if (resetCheckbox && MotionTrackingCheckBox is not null)
             MotionTrackingCheckBox.IsChecked = false;
+        _motionTrackingCancellation.Cancel();
         _motionTrackingSession.Reset();
         _nextMotionAnalysisUtc = DateTimeOffset.MinValue;
     }
@@ -1006,11 +1010,12 @@ public partial class VisionCameraWindow : System.Windows.Window
         _nextMotionAnalysisUtc = now.AddMilliseconds(500);
         _motionTrackingInProgress = true;
         var frameCopy = encodedFrame.ToArray();
+        var motionToken = _motionTrackingCancellation.Token;
         try
         {
             var report = await Task.Run(
-                () => _motionTrackingSession.ProcessFrame(frameCopy),
-                _lifetimeToken);
+                () => _motionTrackingSession.ProcessFrame(frameCopy, motionToken),
+                motionToken);
             if (_isClosing || MotionTrackingCheckBox.IsChecked != true ||
                 !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
                 return;
@@ -1284,6 +1289,7 @@ public partial class VisionCameraWindow : System.Windows.Window
             try { await motionTask; } catch { }
         }
         _motionTrackingSession.Dispose();
+        _motionTrackingCancellation.Dispose();
         var currentRead = _frameReadTask;
         if (currentRead is not null)
         {
