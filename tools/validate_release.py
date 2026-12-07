@@ -68,6 +68,9 @@ required = [
     "docs/RELEASE_READINESS_GATE_AR.md",
     "tools/validate_release_readiness.py",
     "tests/python/test_manual_release_gate.py",
+    "tools/evaluation/validate_full_product_acceptance.py",
+    "tests/python/test_full_product_acceptance.py",
+    "docs/FULL_PRODUCT_ACCEPTANCE_RUNBOOK_AR.md",
 ]
 for rel in required:
     if not (ROOT / rel).is_file():
