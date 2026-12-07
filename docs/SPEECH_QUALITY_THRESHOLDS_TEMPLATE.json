@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "status": "PENDING",
+  "approvedBy": "",
+  "approvedAtUtc": "",
+  "approvalReference": "",
+  "asr": {
+    "ar-EG": {
+      "engine": "",
+      "maxWer": null,
+      "maxCer": null,
+      "maxCriticalTokenErrorRate": null
+    },
+    "ar": {
+      "engine": "",
+      "maxWer": null,
+      "maxCer": null,
+      "maxCriticalTokenErrorRate": null
+    },
+    "en": {
+      "engine": "",
+      "maxWer": null,
+      "maxCer": null,
+      "maxCriticalTokenErrorRate": null
+    },
+    "mixed": {
+      "engine": "",
+      "maxWer": null,
+      "maxCer": null,
+      "maxCriticalTokenErrorRate": null
+    }
+  },
+  "tts": {
+    "ar-EG": {
+      "engine": "",
+      "minimumMosOverall": null,
+      "maximumRtf": null
+    },
+    "ar-MSA": {
+      "engine": "",
+      "minimumMosOverall": null,
+      "maximumRtf": null
+    },
+    "en": {
+      "engine": "",
+      "minimumMosOverall": null,
+      "maximumRtf": null
+    },
+    "mixed": {
+      "engine": "",
+      "minimumMosOverall": null,
+      "maximumRtf": null
+    }
+  }
+}
