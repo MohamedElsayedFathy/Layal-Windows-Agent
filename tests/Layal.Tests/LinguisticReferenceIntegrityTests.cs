@@ -48,8 +48,7 @@ public sealed class LinguisticReferenceIntegrityTests
     [TestMethod]
     public void ValidatorRejectsMissingLocaleCoverageAndIncompleteDialogueRecords()
     {
-        var pattern = CreateDialoguePattern();
-        pattern.Intent = "Unknown";
+        var pattern = CreateDialoguePattern("Unknown");
 
         var topic = CreateTopic("conversation");
         topic.PromptsEgyptian.Clear();
@@ -104,10 +103,10 @@ public sealed class LinguisticReferenceIntegrityTests
         Examples = new List<string> { "I am ready." }
     };
 
-    private static DialoguePattern CreateDialoguePattern() => new()
+    private static DialoguePattern CreateDialoguePattern(string intent = "Greeting") => new()
     {
         Id = "dialogue",
-        Intent = "Greeting",
+        Intent = intent,
         Language = "en",
         Dialect = "general",
         SituationArabic = "التحية",
