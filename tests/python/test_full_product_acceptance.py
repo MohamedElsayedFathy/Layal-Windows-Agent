@@ -194,6 +194,7 @@ class FullProductAcceptanceTests(unittest.TestCase):
         payload = {
             "schemaVersion": 1,
             "comparisonStatus": "complete",
+            "testedCommitSha": "a" * 40,
             "scenario": "idle",
             "productVersion": "0.5.8",
             "tiers": {
@@ -202,7 +203,7 @@ class FullProductAcceptanceTests(unittest.TestCase):
                 "high": {"captureCount": 3, "cpuPercentP95Median": 10.0, "cpuPercentP95Worst": 20.0, "workingSetMaximumBytesMedian": 100, "workingSetMaximumBytesWorst": 200, "privateBytesMaximumMedian": 300, "privateBytesMaximumWorst": 400},
             },
         }
-        errors = MODULE.validate_performance_comparison(payload)
+        errors = MODULE.validate_performance_comparison(payload, "a" * 40)
         self.assertEqual(1, len(errors))
         self.assertIn("mid", errors[0])
 
@@ -210,6 +211,7 @@ class FullProductAcceptanceTests(unittest.TestCase):
         payload = {
             "schemaVersion": 1,
             "comparisonStatus": "complete",
+            "testedCommitSha": "a" * 40,
             "scenario": "idle",
             "productVersion": "0.5.8",
             "tiers": {
@@ -225,12 +227,15 @@ class FullProductAcceptanceTests(unittest.TestCase):
                 for tier in ("low", "mid", "high")
             },
         }
-        self.assertEqual([], MODULE.validate_performance_comparison(payload))
+        self.assertEqual([], MODULE.validate_performance_comparison(payload, "a" * 40))
+        payload["testedCommitSha"] = "b" * 40
+        self.assertTrue(any("must equal the acceptance bundle testedCommitSha" in error for error in MODULE.validate_performance_comparison(payload, "a" * 40)))
+        payload["testedCommitSha"] = "a" * 40
         payload["tiers"]["mid"]["privateBytesMaximumWorst"] = 200
-        errors = MODULE.validate_performance_comparison(payload)
+        errors = MODULE.validate_performance_comparison(payload, "a" * 40)
         self.assertTrue(any("cannot be below its median" in error for error in errors))
         payload["tiers"]["mid"]["cpuPercentP95Median"] = float("nan")
-        errors = MODULE.validate_performance_comparison(payload)
+        errors = MODULE.validate_performance_comparison(payload, "a" * 40)
         self.assertTrue(any("must be between 0.0 and 100.0" in error for error in errors))
 
 
