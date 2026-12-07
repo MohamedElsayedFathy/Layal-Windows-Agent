@@ -77,16 +77,26 @@ class FullProductAcceptanceTests(unittest.TestCase):
             },
         }
         asr = {"metrics": [
-            {"locale": locale, "engine": "asr", "wer": 0.1, "cer": 0.05, "criticalTokenErrorRate": 0.0}
+            {"locale": locale, "engine": "asr", "cases": 30, "wer": 0.1, "cer": 0.05, "criticalTokenErrorRate": 0.0}
             for locale in MODULE.ASR_LOCALES
         ]}
         tts = {"metrics": [
             {"locale": locale, "engine": "tts", "mosOverall": 4.5, "rtfWorst": 0.8}
             for locale in MODULE.TTS_LOCALES
         ]}
-        self.assertEqual([], MODULE.validate_quality_results(thresholds, asr, tts))
+        expected_counts = {locale: 30 for locale in MODULE.ASR_LOCALES}
+        self.assertEqual([], MODULE.validate_quality_results(thresholds, asr, tts, expected_counts))
+        asr["metrics"][0]["cases"] = 29
+        self.assertTrue(any(
+            "Every approved case must have a hypothesis" in error
+            for error in MODULE.validate_quality_results(thresholds, asr, tts, expected_counts)
+        ))
+        asr["metrics"][0]["cases"] = 30
         asr["metrics"][0]["wer"] = 0.8
-        self.assertTrue(any("exceeds approved maximum" in error for error in MODULE.validate_quality_results(thresholds, asr, tts)))
+        self.assertTrue(any(
+            "exceeds approved maximum" in error
+            for error in MODULE.validate_quality_results(thresholds, asr, tts, expected_counts)
+        ))
 
     def test_performance_gate_requires_three_captures_per_tier(self):
         payload = {
