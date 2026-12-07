@@ -16,6 +16,7 @@ public sealed class NativeConversationEngine
     private readonly NativeLanguageParser _parser;
     private readonly NativeLearningService _learning;
     private readonly MemoryService _memory;
+    private readonly SpeechLanguageEngine _speechLanguageEngine;
     private readonly SpeechLanguageReferenceResponder _speechLanguageReferenceResponder;
     private readonly object _dialogueSessionsSync = new();
     private readonly Dictionary<string, DialogueSession> _dialogueSessions = new(StringComparer.Ordinal);
@@ -27,7 +28,8 @@ public sealed class NativeConversationEngine
         _parser = parser ?? throw new ArgumentNullException(nameof(parser));
         _learning = learning ?? throw new ArgumentNullException(nameof(learning));
         _memory = memory ?? throw new ArgumentNullException(nameof(memory));
-        _speechLanguageReferenceResponder = new SpeechLanguageReferenceResponder(SpeechLanguageEngine.CreateDefault());
+        _speechLanguageEngine = SpeechLanguageEngine.CreateDefault();
+        _speechLanguageReferenceResponder = new SpeechLanguageReferenceResponder(_speechLanguageEngine);
     }
 
     /// <param name="privateChat">
@@ -91,7 +93,7 @@ public sealed class NativeConversationEngine
                    _dialogueSessionOrder.Count > 0)
                 _dialogueSessions.Remove(_dialogueSessionOrder.Dequeue());
 
-            var session = new DialogueSession(SpeechLanguageEngine.CreateDefault());
+            var session = new DialogueSession(_speechLanguageEngine);
             _dialogueSessions.Add(conversationId, session);
             _dialogueSessionOrder.Enqueue(conversationId);
             return session;
