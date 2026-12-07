@@ -7,10 +7,12 @@ captures hardware, signs binaries, changes legal decisions, or marks human tests
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import math
 import re
+import statistics
 import sys
 from collections import defaultdict
 from datetime import datetime
@@ -28,6 +30,7 @@ REQUIRED_REPORTS = {
     "storage",
     "release",
     "asrManifest",
+    "asrBenchmark",
     "ttsManifest",
     "performanceComparison",
     "legalDecision",
@@ -36,7 +39,7 @@ REQUIRED_REPORTS = {
 ASR_LOCALES = {"ar-EG", "ar", "en", "mixed"}
 MINIMUM_ASR_RECORDED_CASES_PER_LOCALE = 30
 TTS_LOCALES = {"ar-EG", "ar-MSA", "en", "mixed"}
-ASR_THRESHOLDS = {"engine", "maxWer", "maxCer", "maxCriticalTokenErrorRate"}
+ASR_THRESHOLDS = {"engine", "maxWer", "maxCer", "maxCriticalTokenErrorRate", "maximumRtf"}
 TTS_THRESHOLDS = {"engine", "minimumMosOverall", "maximumRtf"}
 THRESHOLD_KEYS = {
     "schemaVersion", "status", "approvedBy", "approvedAtUtc",
@@ -135,6 +138,10 @@ def validate_threshold_policy(payload: object) -> list[str]:
                 _finite_number(record.get(field), f"ASR {locale} {field}", 0.0, 1.0)
             except ValueError as error:
                 errors.append(str(error))
+        try:
+            _finite_number(record.get("maximumRtf"), f"ASR {locale} maximumRtf", 0.000001, 3600.0)
+        except ValueError as error:
+            errors.append(str(error))
 
     tts = payload.get("tts")
     if not isinstance(tts, dict) or set(tts) != TTS_LOCALES:
@@ -206,11 +213,178 @@ def build_asr_metrics(manifest_path: Path) -> tuple[dict[str, Any] | None, list[
     return module.build_metrics_report(dict(totals)), []
 
 
+
+def validate_asr_benchmark(
+    payload: object,
+    manifest_path: Path,
+    manifest_payload: object,
+) -> tuple[dict[str, float], list[str]]:
+    """Verify real Whisper RTF evidence against the exact consented WAV manifest."""
+    errors: list[str] = []
+    if not isinstance(payload, dict):
+        return {}, ["Whisper benchmark report must be a JSON object."]
+    required_root = {
+        "schemaVersion", "runId", "createdAt", "engine", "device",
+        "policy", "summary", "samples", "failures",
+    }
+    if set(payload) != required_root:
+        errors.append("Whisper benchmark report must contain exactly the documented root fields.")
+    if type(payload.get("schemaVersion")) is not int or payload["schemaVersion"] != 1:
+        errors.append("Whisper benchmark report schemaVersion must be integer 1.")
+    if not isinstance(payload.get("runId"), str) or not payload["runId"].strip():
+        errors.append("Whisper benchmark report runId is required.")
+    created_at = payload.get("createdAt")
+    if not isinstance(created_at, str) or not created_at.strip():
+        errors.append("Whisper benchmark report createdAt is required.")
+    else:
+        try:
+            created = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+            if created.tzinfo is None or created.utcoffset() is None:
+                errors.append("Whisper benchmark createdAt must include a timezone.")
+        except ValueError:
+            errors.append("Whisper benchmark createdAt must be valid ISO-8601.")
+
+    engine = payload.get("engine")
+    if not isinstance(engine, dict):
+        errors.append("Whisper benchmark engine identity is missing.")
+        engine = {}
+    if engine.get("id") != "whisper_cpp_base":
+        errors.append("The ASR benchmark must use the pinned production engine id whisper_cpp_base.")
+    for field in ("runtimeArchiveSha256", "executableSha256", "modelSha256"):
+        value = engine.get(field)
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", value):
+            errors.append(f"Whisper benchmark engine.{field} must be a SHA-256 digest.")
+
+    policy = payload.get("policy")
+    if not isinstance(policy, dict):
+        errors.append("Whisper benchmark policy record is missing.")
+        policy = {}
+    for field in (
+        "localOnly", "networkAccess", "audioUploaded",
+        "sourceManifestModified", "humanReferenceRequired",
+        "wallClockIncludesProcessStartup",
+    ):
+        expected = field not in {"networkAccess", "audioUploaded", "sourceManifestModified"}
+        if policy.get(field) is not expected:
+            errors.append(f"Whisper benchmark policy.{field} must be {str(expected).lower()}.")
+
+    if not isinstance(manifest_payload, dict) or not isinstance(manifest_payload.get("cases"), list):
+        return {}, errors + ["ASR source manifest must contain a cases array."]
+
+    scorer = _load_module(
+        "layal_full_acceptance_asr_benchmark_scorer",
+        REPO_ROOT / "tools" / "evaluation" / "score_speech_transcripts.py",
+    )
+    expected_cases = {
+        case["id"]: case
+        for case in manifest_payload["cases"]
+        if isinstance(case, dict) and scorer._is_scoring_eligible(case)
+    }
+    summary = payload.get("summary")
+    if not isinstance(summary, dict):
+        errors.append("Whisper benchmark summary is missing.")
+        summary = {}
+    if type(summary.get("eligibleSamples")) is not int or summary["eligibleSamples"] != len(expected_cases):
+        errors.append("Whisper benchmark eligibleSamples must equal the count of consented, human-approved WAV cases.")
+    if type(summary.get("passedSamples")) is not int or summary["passedSamples"] != len(expected_cases):
+        errors.append("Every consented, human-approved WAV case must pass the Whisper benchmark.")
+    if type(summary.get("failedSamples")) is not int or summary["failedSamples"] != 0:
+        errors.append("Whisper benchmark failedSamples must be integer zero.")
+    failures = payload.get("failures")
+    if not isinstance(failures, list) or failures:
+        errors.append("Whisper benchmark failures must be an empty array; partial benchmark reports cannot pass.")
+
+    samples = payload.get("samples")
+    if not isinstance(samples, list):
+        errors.append("Whisper benchmark samples must be an array.")
+        samples = []
+    observed_ids: set[str] = set()
+    rtfs_by_locale: dict[str, list[float]] = defaultdict(list)
+    for index, sample in enumerate(samples, start=1):
+        prefix = f"Whisper benchmark samples[{index}]"
+        if not isinstance(sample, dict):
+            errors.append(f"{prefix} must be an object.")
+            continue
+        case_id = sample.get("caseId")
+        if not isinstance(case_id, str) or case_id not in expected_cases:
+            errors.append(f"{prefix}.caseId does not identify an eligible source-manifest case.")
+            continue
+        if case_id in observed_ids:
+            errors.append(f"Whisper benchmark duplicates caseId {case_id}.")
+            continue
+        observed_ids.add(case_id)
+        source_case = expected_cases[case_id]
+        locale = sample.get("locale")
+        if locale != source_case.get("locale") or locale not in ASR_LOCALES:
+            errors.append(f"Whisper benchmark locale does not match source manifest for case {case_id}.")
+        if sample.get("status") != "passed":
+            errors.append(f"Whisper benchmark case {case_id} is not marked passed.")
+        transcript = sample.get("transcript")
+        if not isinstance(transcript, str) or not transcript.strip():
+            errors.append(f"Whisper benchmark case {case_id} has an empty transcript.")
+        hypotheses = source_case.get("hypotheses")
+        if not isinstance(hypotheses, dict) or hypotheses.get("whisper_cpp_base") != transcript:
+            errors.append(f"Whisper benchmark transcript does not match the scored ASR manifest for case {case_id}.")
+        audio_digest = sample.get("audioSha256")
+        if not isinstance(audio_digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", audio_digest):
+            errors.append(f"Whisper benchmark case {case_id} has no valid audio SHA-256.")
+        else:
+            relative_audio = PurePosixPath(source_case["audioAsset"])
+            audio_path = manifest_path.parent.joinpath(*relative_audio.parts)
+            try:
+                actual_digest = hashlib.sha256(audio_path.read_bytes()).hexdigest()
+            except OSError as error:
+                errors.append(f"Cannot hash source WAV for case {case_id}: {error}.")
+            else:
+                if actual_digest.lower() != audio_digest.lower():
+                    errors.append(f"Whisper benchmark audio SHA-256 does not match source WAV for case {case_id}.")
+        try:
+            duration = _finite_number(sample.get("audioDurationSeconds"), f"{prefix}.audioDurationSeconds", 0.000001, 120.0)
+            wall_clock = _finite_number(sample.get("wallClockMs"), f"{prefix}.wallClockMs", 0.000001, 300000.0)
+            rtf = _finite_number(sample.get("realTimeFactor"), f"{prefix}.realTimeFactor", 0.000001, 3600.0)
+            calculated_rtf = (wall_clock / 1000.0) / duration
+            if not math.isclose(rtf, calculated_rtf, rel_tol=0.02, abs_tol=0.00001):
+                errors.append(f"Whisper benchmark case {case_id} RTF does not match measured wall-clock time and WAV duration.")
+            if isinstance(locale, str) and locale in ASR_LOCALES:
+                rtfs_by_locale[locale].append(rtf)
+        except ValueError as error:
+            errors.append(str(error))
+
+    missing_ids = sorted(set(expected_cases) - observed_ids)
+    if missing_ids:
+        errors.append(f"Whisper benchmark is missing {len(missing_ids)} eligible source case(s).")
+    if len(observed_ids) != len(expected_cases):
+        errors.append("Whisper benchmark sample count must equal the eligible source-manifest case count.")
+
+    for locale in sorted(ASR_LOCALES):
+        if len(rtfs_by_locale.get(locale, [])) < MINIMUM_ASR_RECORDED_CASES_PER_LOCALE:
+            errors.append(
+                f"Whisper benchmark has {len(rtfs_by_locale.get(locale, []))} measured RTF sample(s) for {locale}; "
+                f"at least {MINIMUM_ASR_RECORDED_CASES_PER_LOCALE} are required."
+            )
+
+    all_rtfs = [sample.get("realTimeFactor") for sample in samples if isinstance(sample, dict)]
+    if all_rtfs and all(isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(float(value)) for value in all_rtfs):
+        reported_median = summary.get("medianRealTimeFactor")
+        actual_median = statistics.median(float(value) for value in all_rtfs)
+        if not isinstance(reported_median, (int, float)) or isinstance(reported_median, bool) or not math.isclose(
+            float(reported_median), actual_median, rel_tol=0.02, abs_tol=0.00001
+        ):
+            errors.append("Whisper benchmark medianRealTimeFactor does not match the sample measurements.")
+
+    return {
+        locale: max(values)
+        for locale, values in rtfs_by_locale.items()
+        if values
+    }, errors
+
+
 def validate_quality_results(
     thresholds: dict[str, Any],
     asr_report: dict[str, Any],
     tts_report: dict[str, Any],
     expected_asr_case_counts: dict[str, int] | None = None,
+    asr_worst_rtf_by_locale: dict[str, float] | None = None,
 ) -> list[str]:
     errors: list[str] = []
     asr_metrics = {
@@ -248,6 +422,13 @@ def validate_quality_results(
                 errors.append(
                     f"ASR {locale}/{spec['engine']} {metric}={float(observed):.4f} exceeds approved maximum {float(spec[limit_key]):.4f}."
                 )
+        if asr_worst_rtf_by_locale is None or locale not in asr_worst_rtf_by_locale:
+            errors.append(f"ASR {locale}/{spec['engine']} has no measured Whisper RTF evidence.")
+        elif asr_worst_rtf_by_locale[locale] > float(spec["maximumRtf"]):
+            errors.append(
+                f"ASR {locale}/{spec['engine']} worst RTF={asr_worst_rtf_by_locale[locale]:.4f} "
+                f"exceeds approved maximum {float(spec['maximumRtf']):.4f}."
+            )
 
     for locale in sorted(TTS_LOCALES):
         spec = thresholds["tts"][locale]
@@ -387,7 +568,10 @@ def validate_bundle(manifest: object, manifest_path: Path) -> tuple[dict[str, An
             summary["gates"][key] = "FAIL"
 
     asr_report = None
+    asr_manifest_payload = None
+    asr_benchmark_rtf: dict[str, float] = {}
     try:
+        asr_manifest_payload = load_json(paths["asrManifest"], "ASR corpus manifest")
         asr_report, asr_errors = build_asr_metrics(paths["asrManifest"])
         if asr_errors:
             errors.extend(f"asr: {item}" for item in asr_errors)
@@ -397,6 +581,20 @@ def validate_bundle(manifest: object, manifest_path: Path) -> tuple[dict[str, An
     except Exception as error:
         errors.append(f"asr: {error}")
         summary["gates"]["asr"] = "FAIL"
+
+    try:
+        benchmark_payload = load_json(paths["asrBenchmark"], "Whisper ASR runtime benchmark")
+        asr_benchmark_rtf, benchmark_errors = validate_asr_benchmark(
+            benchmark_payload, paths["asrManifest"], asr_manifest_payload
+        )
+        if benchmark_errors:
+            errors.extend(f"asr-benchmark: {item}" for item in benchmark_errors)
+            summary["gates"]["asr-benchmark"] = "FAIL"
+        else:
+            summary["gates"]["asr-benchmark"] = "PASS"
+    except Exception as error:
+        errors.append(f"asr-benchmark: {error}")
+        summary["gates"]["asr-benchmark"] = "FAIL"
 
     tts_report = None
     try:
@@ -434,13 +632,13 @@ def validate_bundle(manifest: object, manifest_path: Path) -> tuple[dict[str, An
                 "layal_full_acceptance_asr_coverage",
                 REPO_ROOT / "tools" / "evaluation" / "score_speech_transcripts.py",
             )
-            asr_manifest_payload = load_json(paths["asrManifest"], "ASR corpus manifest")
             expected_asr_case_counts: dict[str, int] = defaultdict(int)
             for case in asr_manifest_payload.get("cases", []):
                 if isinstance(case, dict) and asr_module._is_scoring_eligible(case):
                     expected_asr_case_counts[case["locale"]] += 1
             quality_errors = validate_quality_results(
-                threshold_payload, asr_report, tts_report, dict(expected_asr_case_counts)
+                threshold_payload, asr_report, tts_report,
+                dict(expected_asr_case_counts), asr_benchmark_rtf
             )
             if quality_errors:
                 errors.extend(f"speech-quality: {item}" for item in quality_errors)
