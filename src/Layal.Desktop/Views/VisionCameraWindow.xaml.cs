@@ -61,6 +61,10 @@ public partial class VisionCameraWindow : System.Windows.Window
         InitializeComponent();
         LayalWindowChrome.ApplyGlass(this, isArabic);
         ApplyLanguage();
+        // These buttons are intentionally wired in code-behind so their click paths remain
+        // paired with the explicit-consent handlers and main-window local-model subscribers.
+        AnalyzeCurrentFrameButton.Click += AnalyzeCurrentFrameButton_Click;
+        ScanSurroundingsButton.Click += ScanSurroundingsButton_Click;
         DiscoveredCamerasSelector.ItemsSource = _discoveredCameras;
         _previewTimer.Tick += PreviewTimer_Tick;
         _observationTimer.Tick += ObservationTimer_Tick;
