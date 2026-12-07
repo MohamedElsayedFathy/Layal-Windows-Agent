@@ -76,6 +76,21 @@ public sealed class LocalMotionTrackingSessionTests
     }
 
     [TestMethod]
+    public void CancellationIsCheckedBeforeAFrameCanReplaceTheBaseline()
+    {
+        using var image = new Mat(80, 100, MatType.CV_8UC3, Scalar.Black);
+        Cv2.ImEncode(".jpg", image, out var encoded);
+        using var session = new LocalMotionTrackingSession();
+        session.ProcessFrame(encoded);
+        using var cancellation = new System.Threading.CancellationTokenSource();
+        cancellation.Cancel();
+
+        Assert.ThrowsExactly<OperationCanceledException>(() =>
+            session.ProcessFrame(encoded, cancellation.Token));
+        Assert.IsTrue(session.HasBaseline);
+    }
+
+    [TestMethod]
     public void DisposeClearsSessionAndRejectsFurtherFrames()
     {
         using var image = new Mat(80, 100, MatType.CV_8UC3, Scalar.Black);
