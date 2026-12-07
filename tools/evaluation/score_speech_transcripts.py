@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import tempfile
 import unicodedata
 import wave
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 SUPPORTED_LOCALES = {"ar-EG", "ar", "en", "mixed"}
@@ -121,8 +123,8 @@ def _valid_timestamp(value: object) -> bool:
     if not isinstance(value, str) or not value.strip():
         return False
     try:
-        datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return True
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed.tzinfo is not None and parsed.utcoffset() is not None
     except ValueError:
         return False
 
@@ -203,8 +205,8 @@ def validate_manifest(payload: object) -> list[str]:
     errors: list[str] = []
     if not isinstance(payload, dict):
         return ["The manifest root must be a JSON object."]
-    if payload.get("schemaVersion") != 1:
-        errors.append("Unsupported manifest schemaVersion; expected 1.")
+    if type(payload.get("schemaVersion")) is not int or payload["schemaVersion"] != 1:
+        errors.append("Manifest schemaVersion must be integer 1.")
     cases = payload.get("cases")
     if not isinstance(cases, list):
         errors.append("'cases' must be a JSON array.")
@@ -279,6 +281,67 @@ def validate_audio_files(payload: dict, manifest_path: Path) -> list[str]:
     return errors
 
 
+
+def build_metrics_report(totals: dict[tuple[str, str], list[int]]) -> dict:
+    """Build aggregate ASR metrics without copying audio, transcripts, or speaker metadata."""
+    metrics = []
+    for (locale, engine), values in sorted(totals.items()):
+        word_errors, words, char_errors, characters, count, critical_errors, critical_count = values
+        if words <= 0 or characters <= 0 or count <= 0:
+            raise ValueError("ASR metrics require non-empty reference words, characters, and scored cases.")
+        metrics.append({
+            "locale": locale,
+            "engine": engine,
+            "cases": count,
+            "wordErrors": word_errors,
+            "wordCount": words,
+            "wer": word_errors / words,
+            "characterErrors": char_errors,
+            "characterCount": characters,
+            "cer": char_errors / characters,
+            "criticalTokenCount": critical_count,
+            "criticalTokenErrors": critical_errors,
+            "criticalTokenErrorRate": critical_errors / critical_count if critical_count else None,
+        })
+
+    return {
+        "schemaVersion": 1,
+        "reportType": "layal-asr-transcript-metrics",
+        "generatedAtUtc": datetime.now(timezone.utc).isoformat(),
+        "methodology": {
+            "normalization": "NFKC, lowercase, Arabic diacritics/tatweel removal, documented Arabic letter folding, punctuation-to-space",
+            "wer": "corpus-weighted word edit distance by locale and engine",
+            "cer": "corpus-weighted Unicode character edit distance excluding spaces by locale and engine",
+            "criticalTokens": "reference negations and numeric tokens; substitutions and deletions are counted",
+        },
+        "metrics": metrics,
+        "limitations": [
+            "Only consented recorded WAV cases with human-approved reference transcripts are scored.",
+            "The report does not include audio, transcripts, speaker identifiers, reviewer identifiers, or local paths.",
+            "ASR metrics do not measure TTS MOS, latency, or listening quality.",
+            "No target threshold is asserted by this tool; release targets require an explicit owner-approved policy.",
+        ],
+    }
+
+
+def write_metrics_report(report: dict, output_path: Path) -> None:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_name = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=output_path.parent,
+            prefix=output_path.name + ".", suffix=".tmp", delete=False
+        ) as temporary:
+            temporary.write(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+            temporary.flush()
+            os.fsync(temporary.fileno())
+            temporary_name = temporary.name
+        os.replace(temporary_name, output_path)
+    finally:
+        if temporary_name and os.path.exists(temporary_name):
+            os.unlink(temporary_name)
+
+
 def main() -> int:
     default_manifest = (
         Path(__file__).resolve().parents[2]
@@ -290,6 +353,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=default_manifest)
     parser.add_argument("--engine", help="Score one engine key; defaults to all observed engine keys.")
+    parser.add_argument("--json-output", type=Path, help="Write structured aggregate metrics to this JSON file.")
     parser.add_argument(
         "--validate-only",
         action="store_true",
@@ -344,6 +408,12 @@ def main() -> int:
             f"Manifest valid: {len(cases)} reference cases; no ASR hypotheses are recorded yet. "
             "Collect consented recordings, approve human-reviewed transcripts, then add engine hypotheses."
         )
+        if args.json_output:
+            try:
+                write_metrics_report(build_metrics_report({}), args.json_output)
+            except OSError as error:
+                print(f"Could not write JSON metrics report: {error}", file=sys.stderr)
+                return 2
         return 0
 
     totals: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0])
@@ -373,14 +443,27 @@ def main() -> int:
         print(f"No hypotheses found for the requested engine(s): {', '.join(engines)}.", file=sys.stderr)
         return 2
 
+    report = build_metrics_report(totals)
+    if args.json_output:
+        try:
+            write_metrics_report(report, args.json_output)
+        except OSError as error:
+            print(f"Could not write JSON metrics report: {error}", file=sys.stderr)
+            return 2
+
     print("locale\tengine\tcases\tWER\tCER\tcritical_tokens\tcritical_errors\tcritical_error_rate")
-    for (locale, engine), values in sorted(totals.items()):
-        word_errors, words, char_errors, characters, count, critical_errors, critical_count = values
-        wer = word_errors / words
-        cer = char_errors / characters
-        critical_rate = critical_errors / critical_count if critical_count else 0.0
-        print(f"{locale}\t{engine}\t{count}\t{wer:.4f}\t{cer:.4f}\t{critical_count}\t{critical_errors}\t{critical_rate:.4f}")
+    for item in report["metrics"]:
+        critical_rate = item["criticalTokenErrorRate"]
+        critical_rate_text = "n/a" if critical_rate is None else f"{critical_rate:.4f}"
+        print(
+            f"{item['locale']}\t{item['engine']}\t{item['cases']}\t"
+            f"{item['wer']:.4f}\t{item['cer']:.4f}\t"
+            f"{item['criticalTokenCount']}\t{item['criticalTokenErrors']}\t"
+            f"{critical_rate_text}"
+        )
     print("WER/CER are corpus-weighted within each locale. Critical-token error rate tracks substitutions/deletions of negations and numeric tokens; inspect names and file paths manually.")
+    if args.json_output:
+        print(f"Structured metrics report: {args.json_output}")
     return 0
 
 
