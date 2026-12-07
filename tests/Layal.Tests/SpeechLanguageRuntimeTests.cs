@@ -20,31 +20,37 @@ public sealed class SpeechLanguageRuntimeTests
         var result = await runtime.RecognizeAsync(CreateWave());
 
         Assert.IsTrue(provider.WasCalled);
-        Assert.AreEqual("hello Layal", result.NormalizedText);
+        Assert.AreEqual("hello Layal", result.Analysis.NormalizedText);
         Assert.AreEqual(SpeechLanguageKind.English, result.Analysis.Language.PrimaryLanguage);
     }
 
-    [DataTestMethod]
-    [DataRow((ushort)3, (ushort)1, 16000u, (ushort)16, "IEEE float is not PCM")]
-    [DataRow((ushort)1, (ushort)2, 16000u, (ushort)16, "stereo is not accepted")]
-    [DataRow((ushort)1, (ushort)1, 8000u, (ushort)16, "8 kHz is not accepted")]
-    [DataRow((ushort)1, (ushort)1, 48000u, (ushort)16, "48 kHz is not accepted")]
-    [DataRow((ushort)1, (ushort)1, 16000u, (ushort)8, "8-bit PCM is not accepted")]
-    [DataRow((ushort)1, (ushort)1, 16000u, (ushort)24, "24-bit PCM is not accepted")]
-    public async Task RecognizeAsyncRejectsUnsupportedAudioFormats(
-        ushort format,
-        ushort channels,
-        uint sampleRate,
-        ushort bitsPerSample,
-        string reason)
+    [TestMethod]
+    public async Task RecognizeAsyncRejectsUnsupportedAudioFormats()
     {
-        var provider = new StubRecognitionProvider("must not be called");
-        var runtime = new SpeechLanguageRuntime(SpeechLanguageEngine.CreateDefault(), provider);
+        var unsupportedFormats = new[]
+        {
+            (Format: (ushort)3, Channels: (ushort)1, SampleRate: 16000u, BitsPerSample: (ushort)16, Reason: "IEEE float is not PCM"),
+            (Format: (ushort)1, Channels: (ushort)2, SampleRate: 16000u, BitsPerSample: (ushort)16, Reason: "stereo is not accepted"),
+            (Format: (ushort)1, Channels: (ushort)1, SampleRate: 8000u, BitsPerSample: (ushort)16, Reason: "8 kHz is not accepted"),
+            (Format: (ushort)1, Channels: (ushort)1, SampleRate: 48000u, BitsPerSample: (ushort)16, Reason: "48 kHz is not accepted"),
+            (Format: (ushort)1, Channels: (ushort)1, SampleRate: 16000u, BitsPerSample: (ushort)8, Reason: "8-bit PCM is not accepted"),
+            (Format: (ushort)1, Channels: (ushort)1, SampleRate: 16000u, BitsPerSample: (ushort)24, Reason: "24-bit PCM is not accepted")
+        };
 
-        await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(
-            () => runtime.RecognizeAsync(CreateWave(format, channels, sampleRate, bitsPerSample)));
+        foreach (var audioFormat in unsupportedFormats)
+        {
+            var provider = new StubRecognitionProvider("must not be called");
+            var runtime = new SpeechLanguageRuntime(SpeechLanguageEngine.CreateDefault(), provider);
 
-        Assert.IsFalse(provider.WasCalled, reason);
+            await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(
+                () => runtime.RecognizeAsync(CreateWave(
+                    audioFormat.Format,
+                    audioFormat.Channels,
+                    audioFormat.SampleRate,
+                    audioFormat.BitsPerSample)));
+
+            Assert.IsFalse(provider.WasCalled, audioFormat.Reason);
+        }
     }
 
     [TestMethod]
