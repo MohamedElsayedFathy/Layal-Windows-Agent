@@ -37,13 +37,40 @@ public sealed class NativeAgentOrchestrator
         _history = history ?? throw new ArgumentNullException(nameof(history));
     }
 
-    public async Task<AgentTaskRecord> RunTaskAsync(
+    public Task<AgentTaskRecord> RunTaskAsync(
         string goal,
         Func<string, string, CancellationToken, Task<bool>> confirm,
         Action<string> onEvent,
         CancellationToken cancellationToken,
         string interfaceLanguage = "ar",
-        Func<string, CancellationToken, Task<IReadOnlyList<string>>>? proposeLocalPlan = null)
+        Func<string, CancellationToken, Task<IReadOnlyList<string>>>? proposeLocalPlan = null) =>
+        RunTaskCoreAsync(
+            goal,
+            confirm,
+            onEvent,
+            cancellationToken,
+            interfaceLanguage,
+            proposeLocalPlan is null
+                ? null
+                : async (request, token) => NativePlanProposalParser.CreateSequential(
+                    await proposeLocalPlan(request, token).ConfigureAwait(false)));
+
+    public Task<AgentTaskRecord> RunTaskWithPlanProposalAsync(
+        string goal,
+        Func<string, string, CancellationToken, Task<bool>> confirm,
+        Action<string> onEvent,
+        CancellationToken cancellationToken,
+        string interfaceLanguage,
+        Func<string, CancellationToken, Task<NativePlanProposal>>? proposeLocalPlan = null) =>
+        RunTaskCoreAsync(goal, confirm, onEvent, cancellationToken, interfaceLanguage, proposeLocalPlan);
+
+    private async Task<AgentTaskRecord> RunTaskCoreAsync(
+        string goal,
+        Func<string, string, CancellationToken, Task<bool>> confirm,
+        Action<string> onEvent,
+        CancellationToken cancellationToken,
+        string interfaceLanguage,
+        Func<string, CancellationToken, Task<NativePlanProposal>>? proposeLocalPlan)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(goal);
         ArgumentNullException.ThrowIfNull(confirm);
@@ -111,9 +138,10 @@ public sealed class NativeAgentOrchestrator
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 Log("The request is not a known native phrase. Asking the configured loopback-only local model for command text; no tool calls or raw tool arguments are accepted.");
-                var proposedTexts = await proposeLocalPlan(goal.Trim(), cancellationToken).ConfigureAwait(false);
-                commands = ValidateProposedCommands(proposedTexts, goal);
-                plan = BuildCompleteVerifiedPlan(commands);
+                var proposedPlan = await proposeLocalPlan(goal.Trim(), cancellationToken).ConfigureAwait(false);
+                var validatedProposal = ValidateProposedCommands(proposedPlan, goal);
+                commands = validatedProposal.Select(item => item.Command).ToList();
+                plan = BuildProposedVerifiedPlan(validatedProposal);
                 if (plan.Count == 0)
                     throw new InvalidOperationException(
                         "The local model's proposed commands did not map completely to verified native capabilities. Nothing was executed.");
@@ -173,14 +201,14 @@ public sealed class NativeAgentOrchestrator
                         "Original user goal:\n" + goal.Trim() +
                         "\n\nA read-only planning/precondition step could not be completed: " + step.Description +
                         "\nPropose a revised bounded list of command text using only details already present in the original goal. Do not invent targets or values.";
-                    var revisedTexts = await proposeLocalPlan(recoveryRequest, cancellationToken).ConfigureAwait(false);
-                    var revisedCommands = ValidateProposedCommands(revisedTexts, goal);
-                    var revisedPlan = BuildCompleteVerifiedPlan(revisedCommands);
+                    var revisedProposal = await proposeLocalPlan(recoveryRequest, cancellationToken).ConfigureAwait(false);
+                    var revisedCommands = ValidateProposedCommands(revisedProposal, goal);
+                    var revisedPlan = BuildProposedVerifiedPlan(revisedCommands);
                     if (revisedPlan.Count == 0 || revisedPlan.Count > MaximumPlanSteps)
                         throw new InvalidOperationException(
                             "The revised local plan did not map completely to bounded verified capabilities. No revised action was started.");
 
-                    commands = revisedCommands;
+                    commands = revisedCommands.Select(item => item.Command).ToList();
                     plan = revisedPlan;
                     usedLocalPlanProposal = true;
                     intentName = "ModelAssistedPlanRecovery";
@@ -296,37 +324,102 @@ public sealed class NativeAgentOrchestrator
         }
     }
 
-    private List<NativeCommand> ValidateProposedCommands(IReadOnlyList<string>? proposedTexts, string originalGoal)
+    private List<ValidatedProposedCommand> ValidateProposedCommands(
+        NativePlanProposal? proposedPlan,
+        string originalGoal)
     {
-        if (proposedTexts is null ||
-            proposedTexts.Count is < 1 or > NativePlanProposalParser.MaximumCommands)
+        if (proposedPlan?.Commands is null ||
+            proposedPlan.Commands.Count is < 1 or > NativePlanProposalParser.MaximumCommands)
             throw new InvalidOperationException(
                 $"The local planner must return 1 to {NativePlanProposalParser.MaximumCommands} bounded commands.");
 
-        var commands = new List<NativeCommand>(proposedTexts.Count);
-        foreach (var text in proposedTexts)
+        var commands = new List<ValidatedProposedCommand>(proposedPlan.Commands.Count);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var totalSteps = 0;
+        foreach (var proposed in proposedPlan.Commands)
         {
+            if (proposed is null ||
+                string.IsNullOrWhiteSpace(proposed.Id) ||
+                proposed.Id.Length > 32 ||
+                proposed.Id.Any(character =>
+                    !(character is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '-')) ||
+                !ids.Add(proposed.Id))
+                throw new InvalidOperationException("Every proposed command must have a unique bounded id.");
+
+            var text = proposed.Command?.Trim();
             if (string.IsNullOrWhiteSpace(text) ||
                 text.Length > NativePlanProposalParser.MaximumCommandCharacters ||
                 text.Any(char.IsControl))
                 throw new InvalidOperationException("A proposed command is empty, multi-line, oversized, or contains control characters.");
 
+            if (proposed.DependsOn is null)
+                throw new InvalidOperationException($"Plan command '{proposed.Id}' has a null dependency list.");
+
             var command = _parser.Parse(text);
-            var plan = CreatePlan(command);
+            var commandPlan = CreatePlan(command);
             if (command.Intent == NativeIntent.Unknown ||
                 !IsAllowedInModelProposedPlan(command.Intent) ||
-                plan.Count == 0)
+                commandPlan.Count == 0)
                 throw new InvalidOperationException(
                     "The local planner proposed an unsupported, high-impact, or ambiguous command. The complete plan was rejected before execution.");
 
             EnsureProposedArgumentsAreGrounded(command, originalGoal);
-            commands.Add(command);
+            totalSteps += commandPlan.Count;
+            if (totalSteps > MaximumPlanSteps)
+                throw new InvalidOperationException($"The local planner exceeded the {MaximumPlanSteps}-step native execution limit.");
+
+            commands.Add(new ValidatedProposedCommand(proposed.Id, command, proposed.DependsOn.ToArray(), commandPlan));
         }
 
-        if (BuildCompleteVerifiedPlan(commands).Count > MaximumPlanSteps)
-            throw new InvalidOperationException($"The local planner exceeded the {MaximumPlanSteps}-step native execution limit.");
-
+        // Validate missing dependencies and cycles before any tool approval or side effect.
+        _ = BuildProposedVerifiedPlan(commands);
         return commands;
+    }
+
+    private static List<NativePlanStep> BuildProposedVerifiedPlan(
+        IReadOnlyList<ValidatedProposedCommand> commands)
+    {
+        if (commands.Count == 0 || commands.Sum(item => item.Steps.Count) > MaximumPlanSteps)
+            return new List<NativePlanStep>();
+
+        var finalStepIds = commands.ToDictionary(
+            item => item.Id,
+            item => $"{item.Id}-{item.Steps.Count}",
+            StringComparer.Ordinal);
+        var nodes = new List<NativePlanDependencyNode<NativePlanStep>>();
+
+        foreach (var command in commands)
+        {
+            for (var index = 0; index < command.Steps.Count; index++)
+            {
+                IReadOnlyList<string> dependencies;
+                if (index > 0)
+                {
+                    dependencies = new[] { $"{command.Id}-{index}" };
+                }
+                else
+                {
+                    var resolved = new List<string>();
+                    foreach (var dependency in command.DependsOn)
+                    {
+                        if (!finalStepIds.TryGetValue(dependency, out var finalStepId))
+                            throw new InvalidOperationException(
+                                $"Plan command '{command.Id}' depends on missing command '{dependency}'.");
+                        resolved.Add(finalStepId);
+                    }
+                    dependencies = resolved;
+                }
+
+                nodes.Add(new NativePlanDependencyNode<NativePlanStep>(
+                    $"{command.Id}-{index + 1}",
+                    command.Steps[index],
+                    dependencies));
+            }
+        }
+
+        return NativePlanDependencyGraph.Order(nodes, MaximumPlanSteps)
+            .Select(node => node.Value)
+            .ToList();
     }
 
     private static void EnsureProposedArgumentsAreGrounded(
@@ -650,6 +743,12 @@ public sealed class NativeAgentOrchestrator
             ? "فهمت جزءًا من الطلب، لكن توجد خطوة أو أكثر غير واضحة أو غير مدعومة. لم يُنفذ أي إجراء. وضّح الخطوة الناقصة، أو قسّم الطلب إلى مهام أصغر وحدد الهدف في كل مهمة."
             : "لم يتضح لي الفعل المطلوب ولا الهدف أو النتيجة المتوقعة. لم يُنفذ أي إجراء. أعد صياغة الهدف في جملة واحدة، وحدد ما الذي تريد تغييره أو إنتاجه وأين.";
     }
+
+    private sealed record ValidatedProposedCommand(
+        string Id,
+        NativeCommand Command,
+        IReadOnlyList<string> DependsOn,
+        IReadOnlyList<NativePlanStep> Steps);
 
     private sealed record NativePlanStep(
         string Description,
