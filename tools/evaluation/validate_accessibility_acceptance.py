@@ -127,7 +127,7 @@ def validate_report(payload: object, report_path: Path) -> list[str]:
         screen_reader = session.get("screenReader")
         if language not in LANGUAGES:
             errors.append(f"{prefix} language must be ar or en.")
-        if isinstance(scale, bool) or scale not in SCALES:
+        if type(scale) is not int or scale not in SCALES:
             errors.append(f"{prefix} scalePercent must be 100, 150, or 200.")
         if screen_reader not in SCREEN_READERS:
             errors.append(f"{prefix} screenReader must be Narrator or NVDA.")
