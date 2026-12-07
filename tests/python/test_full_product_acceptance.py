@@ -29,7 +29,7 @@ class FullProductAcceptanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "inside.json").write_text("{}", encoding="utf-8")
-            self.assertEqual(root / "inside.json", MODULE.resolve_bundle_file("inside.json", root))
+            self.assertEqual((root / "inside.json").resolve(), MODULE.resolve_bundle_file("inside.json", root))
             with self.assertRaises(ValueError):
                 MODULE.resolve_bundle_file("../outside.json", root)
             with self.assertRaises(ValueError):
