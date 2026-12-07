@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "appCommit": "",
+  "windowsVersion": "",
+  "runId": "storage-run-2026",
+  "testAccountIsolationConfirmed": false,
+  "tests": {
+    "legacyJsonMigration": "PENDING",
+    "preserveOriginalLegacySnapshot": "PENDING",
+    "migrationMarkerWrittenAfterCommit": "PENDING",
+    "invalidLegacyFileFailsClosed": "PENDING",
+    "sqliteIntegrityCheck": "PENDING",
+    "dpapiRecordCiphertextOnly": "PENDING",
+    "differentWindowsAccountCannotDecrypt": "PENDING",
+    "backupRestoreRoundTrip": "PENDING",
+    "partialFailureRecovery": "PENDING",
+    "explicitDeleteRemovesLegacyArtifacts": "PENDING",
+    "sameProfileReopenAfterRestart": "PENDING"
+  },
+  "evidence": []
+}
