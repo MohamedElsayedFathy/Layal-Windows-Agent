@@ -512,7 +512,7 @@ public sealed class NativeAgentOrchestratorTests
             new NativePlanProposalCommand("create", "create file planned.txt with content Plan output", Array.Empty<string>())
         });
 
-        var task = await orchestrator.RunTaskWithPlanProposalAsync(
+        var task = await orchestrator.RunTaskAsync(
             "Create planned.txt containing Plan output, then read planned.txt to inspect it",
             (_, _, _) => { approvals++; return Task.FromResult(true); },
             _ => { },
@@ -547,7 +547,7 @@ public sealed class NativeAgentOrchestratorTests
             new NativePlanProposalCommand("create", "create file planned.txt with content Plan output", new[] { "missing" })
         });
 
-        var task = await orchestrator.RunTaskWithPlanProposalAsync(
+        var task = await orchestrator.RunTaskAsync(
             "Create planned.txt containing Plan output",
             (_, _, _) => { approvals++; return Task.FromResult(true); },
             _ => { },
