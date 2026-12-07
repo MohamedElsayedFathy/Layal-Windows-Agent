@@ -139,7 +139,7 @@ class FullProductAcceptanceTests(unittest.TestCase):
         self.assertTrue(any("cannot be below its median" in error for error in errors))
         payload["tiers"]["mid"]["cpuPercentP95Median"] = float("nan")
         errors = MODULE.validate_performance_comparison(payload)
-        self.assertTrue(any("must be a finite number" in error for error in errors))
+        self.assertTrue(any("must be between 0.0 and 100.0" in error for error in errors))
 
 
 if __name__ == "__main__":
