@@ -8,6 +8,40 @@ namespace Layal.Tests;
 public sealed class NativePlanProposalParserTests
 {
     [TestMethod]
+    public void ParsesExplicitDependencyGraphForBoundedCommandText()
+    {
+        const string json = "{\"commands\":[" +
+            "{\"id\":\"read\",\"command\":\"read file plan.txt\",\"dependsOn\":[\"create\"]}," +
+            "{\"id\":\"create\",\"command\":\"create file plan.txt with content Plan output\",\"dependsOn\":[]}" +
+            "]}";
+
+        var plan = NativePlanProposalParser.ParsePlan(json);
+
+        Assert.AreEqual(2, plan.Commands.Count);
+        Assert.AreEqual("read", plan.Commands[0].Id);
+        CollectionAssert.AreEqual(new[] { "create" }, plan.Commands[0].DependsOn.ToArray());
+        Assert.AreEqual("create", plan.Commands[1].Id);
+        Assert.AreEqual(2, NativePlanDependencyGraph.Order(
+            plan.Commands.Select(command => new NativePlanDependencyNode<NativePlanProposalCommand>(
+                command.Id, command, command.DependsOn)).ToArray()).Count);
+    }
+
+    [TestMethod]
+    public void RejectsMissingCyclicDuplicateAndUnsafePlanDependencies()
+    {
+        var invalidPlans = new[]
+        {
+            "{\"commands\":[{\"id\":\"a\",\"command\":\"list files\",\"dependsOn\":[\"missing\"]}]}",
+            "{\"commands\":[{\"id\":\"a\",\"command\":\"list files\",\"dependsOn\":[\"b\"]},{\"id\":\"b\",\"command\":\"read file x.txt\",\"dependsOn\":[\"a\"]}]}",
+            "{\"commands\":[{\"id\":\"same\",\"command\":\"list files\",\"dependsOn\":[]},{\"id\":\"same\",\"command\":\"read file x.txt\",\"dependsOn\":[]}]}",
+            "{\"commands\":[{\"id\":\"bad.id\",\"command\":\"list files\",\"dependsOn\":[]}]}"
+        };
+
+        foreach (var json in invalidPlans)
+            Assert.ThrowsExactly<InvalidOperationException>(() => NativePlanProposalParser.ParsePlan(json));
+    }
+
+    [TestMethod]
     public void ParsesOneToSixCommandTextValuesFromStrictJson()
     {
         var commands = NativePlanProposalParser.ParseCommands(

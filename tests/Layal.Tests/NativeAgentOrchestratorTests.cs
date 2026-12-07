@@ -491,6 +491,76 @@ public sealed class NativeAgentOrchestratorTests
     }
 
     [TestMethod]
+    public async Task ModelProposedDependenciesAreValidatedAndOrderedBeforeExecution()
+    {
+        EnsureWindowsDpapi();
+
+        using var temp = new TestTempDirectory();
+        var workspace = Path.Combine(temp.Path, "workspace");
+        Directory.CreateDirectory(workspace);
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        var orchestrator = new NativeAgentOrchestrator(
+            new NativeLanguageParser(learning),
+            learning,
+            new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
+            new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
+        var approvals = 0;
+
+        var proposal = new NativePlanProposal(new[]
+        {
+            new NativePlanProposalCommand("read", "read file planned.txt", new[] { "create" }),
+            new NativePlanProposalCommand("create", "create file planned.txt with content Plan output", Array.Empty<string>())
+        });
+
+        var task = await orchestrator.RunTaskWithPlanProposalAsync(
+            "Create planned.txt containing Plan output, then read planned.txt to inspect it",
+            (_, _, _) => { approvals++; return Task.FromResult(true); },
+            _ => { },
+            CancellationToken.None,
+            "en",
+            (_, _) => Task.FromResult(proposal));
+
+        Assert.AreEqual("Completed", task.Status, task.Result);
+        Assert.AreEqual(3, approvals,
+            "The create action, its exact read-back, and the dependent read each require approval.");
+        Assert.AreEqual("Plan output", File.ReadAllText(Path.Combine(workspace, "planned.txt")));
+        Assert.IsTrue(learning.GetRecentExperiences(1).Single().Verified);
+    }
+
+    [TestMethod]
+    public async Task MissingProposedDependencyFailsBeforeApprovalOrSideEffect()
+    {
+        EnsureWindowsDpapi();
+
+        using var temp = new TestTempDirectory();
+        var workspace = Path.Combine(temp.Path, "workspace");
+        Directory.CreateDirectory(workspace);
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        var orchestrator = new NativeAgentOrchestrator(
+            new NativeLanguageParser(learning),
+            learning,
+            new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
+            new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
+        var approvals = 0;
+        var proposal = new NativePlanProposal(new[]
+        {
+            new NativePlanProposalCommand("create", "create file planned.txt with content Plan output", new[] { "missing" })
+        });
+
+        var task = await orchestrator.RunTaskWithPlanProposalAsync(
+            "Create planned.txt containing Plan output",
+            (_, _, _) => { approvals++; return Task.FromResult(true); },
+            _ => { },
+            CancellationToken.None,
+            "en",
+            (_, _) => Task.FromResult(proposal));
+
+        Assert.AreEqual("Failed", task.Status);
+        Assert.AreEqual(0, approvals);
+        Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
+    }
+
+    [TestMethod]
     public async Task UnknownFreeFormGoalUsesLocalTextProposalOnlyAfterNativeValidation()
     {
         EnsureWindowsDpapi();
