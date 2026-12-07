@@ -9,25 +9,29 @@
       "engine": "",
       "maxWer": null,
       "maxCer": null,
-      "maxCriticalTokenErrorRate": null
+      "maxCriticalTokenErrorRate": null,
+      "maximumRtf": null
     },
     "ar": {
       "engine": "",
       "maxWer": null,
       "maxCer": null,
-      "maxCriticalTokenErrorRate": null
+      "maxCriticalTokenErrorRate": null,
+      "maximumRtf": null
     },
     "en": {
       "engine": "",
       "maxWer": null,
       "maxCer": null,
-      "maxCriticalTokenErrorRate": null
+      "maxCriticalTokenErrorRate": null,
+      "maximumRtf": null
     },
     "mixed": {
       "engine": "",
       "maxWer": null,
       "maxCer": null,
-      "maxCriticalTokenErrorRate": null
+      "maxCriticalTokenErrorRate": null,
+      "maximumRtf": null
     }
   },
   "tts": {
