@@ -26,7 +26,7 @@ public partial class VisionCameraWindow : System.Windows.Window
     private VideoCapture? _capture;
     private bool _isNetworkCamera;
     private bool _switchingSource;
-    // Model-free image understanding is not implemented yet. Keep all frame-dispatch paths closed.
+    // Semantic still-image analysis is separately consented and local-only; geometric signal analysis is user-triggered.
     private readonly bool _localVisionAvailable;
     private readonly bool _localSpeechAvailable;
     private readonly DispatcherTimer _previewTimer = new() { Interval = TimeSpan.FromMilliseconds(120) };
@@ -37,6 +37,8 @@ public partial class VisionCameraWindow : System.Windows.Window
     private readonly CancellationTokenSource _lifetimeCancellation = new();
     private readonly CancellationToken _lifetimeToken;
     private byte[]? _latestJpeg;
+    private byte[]? _lastApprovedMotionFrame;
+    private readonly LocalMotionRegionTracker _motionRegionTracker = new();
     private bool _captureReady;
     private bool _frameReadInProgress;
     private Task<byte[]?>? _frameReadTask;
@@ -106,8 +108,8 @@ public partial class VisionCameraWindow : System.Windows.Window
                 : "Set up local speech resources to enable spoken observations."));
         AutomationProperties.SetName(AnalyzeSceneSignalsButton, _isArabic ? "تحليل بنية المشهد محليًا" : "Analyze scene structure locally");
         AutomationProperties.SetHelpText(AnalyzeSceneSignalsButton, _isArabic
-            ? "يقيس السطوع والتباين والحدة والحواف ومناطق التباين على هذا الجهاز فقط. لا يصنف الأشياء أو الأشخاص ولا يحفظ الصورة أو يرسلها."
-            : "Measures brightness, contrast, sharpness, edges and contrast regions on this device only. It does not label objects or people, save the image or send it anywhere.");
+            ? "بعد موافقتك، يقيس الإطار الحالي ويقارنه بآخر إطار وافقت على تحليله لتتبع مناطق التغير الهندسية محليًا. يُحتفظ بالإطار السابق في الذاكرة فقط حتى تغيير المصدر أو إيقاف الخصوصية أو إغلاق النافذة. لا يصنف أشياء أو أشخاصًا."
+            : "After consent, measures the current frame and compares it with the last frame you approved to track geometric change regions locally. The prior frame stays in memory only until the source changes, privacy stops, or the window closes. No objects or people are classified.");
         AutomationProperties.SetName(ScanSurroundingsButton, _isArabic ? "وصف المكان باستخدام النموذج المحلي" : "Describe surroundings with local model");
         AutomationProperties.SetHelpText(ScanSurroundingsButton, _isArabic
             ? "يرسل لقطة ثابتة واحدة إلى النموذج المحلي فقط بعد موافقة صريحة؛ لا يوجد fallback سحابي."
@@ -372,7 +374,7 @@ public partial class VisionCameraWindow : System.Windows.Window
                 return;
             }
 
-            ClearLatestFrame();
+            ClearLatestFrame(resetMotionHistory: false);
             _latestJpeg = bytes;
             if (_cameraRecording.IsRecording &&
                 !_cameraRecording.WriteJpegFrame(
@@ -789,10 +791,16 @@ public partial class VisionCameraWindow : System.Windows.Window
         catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Privacy shield could not close the camera window: {0}", ex.Message); }
     }
 
-    private void ClearLatestFrame()
+    private void ClearLatestFrame(bool resetMotionHistory = true)
     {
         PrivacyShieldPolicy.ClearCapturedBuffer(_latestJpeg);
         _latestJpeg = null;
+        if (resetMotionHistory)
+        {
+            PrivacyShieldPolicy.ClearCapturedBuffer(_lastApprovedMotionFrame);
+            _lastApprovedMotionFrame = null;
+            _motionRegionTracker.Reset();
+        }
         if (CameraPreview is not null)
             CameraPreview.Source = null;
         if (AnalyzeCurrentFrameButton is not null)
@@ -937,8 +945,8 @@ public partial class VisionCameraWindow : System.Windows.Window
 
         var consent = LayalDialogService.Show(this,
             _isArabic
-                ? "سيحلل التطبيق اللقطة الحالية محليًا باستخدام OpenCV لقياس السطوع والتباين والحدة والحواف ومناطق التباين فقط. لن تُحفظ الصورة أو تُرسل إلى نموذج أو شبكة. هذا التحليل لا يتعرف على الأشياء أو الأشخاص ولا يحدد هويتهم. هل توافق؟"
-                : "Layal will analyze the current still locally with OpenCV, measuring brightness, contrast, sharpness, edges and contrast regions only. The image will not be saved or sent to a model or network. This does not recognize objects or people or identify anyone. Do you consent?",
+                ? "سيحلل التطبيق الإطار الحالي محليًا باستخدام OpenCV، ويقارنه بآخر إطار سبق أن وافقت على تحليله لتتبع مناطق التغير الهندسية. قد يحتفظ بالإطار السابق مؤقتًا في الذاكرة حتى تغيير مصدر الكاميرا أو إيقاف الخصوصية أو إغلاق النافذة. لا تُحفظ الصور كملفات ولا تُرسل إلى نموذج أو شبكة. لا يتعرف هذا التحليل على الأشياء أو الأشخاص ولا يحدد هويتهم. هل توافق؟"
+                : "Layal will analyze the current frame locally with OpenCV and compare it with the last frame you approved to track geometric change regions. The prior frame may be retained temporarily in memory until the camera source changes, privacy stops, or the window closes. Images are not saved as files or sent to a model or network. This does not recognize objects or people or identify anyone. Do you consent?",
             _isArabic ? "موافقة تحليل بصري محلي" : "Local visual analysis consent");
         if (consent != MessageBoxResult.Yes)
         {
@@ -954,6 +962,7 @@ public partial class VisionCameraWindow : System.Windows.Window
         }
 
         var frame = _latestJpeg.ToArray();
+        var previousFrame = _lastApprovedMotionFrame?.ToArray();
         AnalyzeSceneSignalsButton.IsEnabled = false;
         CameraStatusText.Text = _isArabic ? "جارٍ قياس الإشارات البصرية محليًا..." : "Measuring local visual signals...";
         try
@@ -963,6 +972,32 @@ public partial class VisionCameraWindow : System.Windows.Window
             if (_isClosing || !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
                 return;
 
+            LocalFrameMotionReport? motionReport = null;
+            IReadOnlyList<TrackedMotionRegion> trackedRegions = Array.Empty<TrackedMotionRegion>();
+            if (previousFrame is not null)
+            {
+                motionReport = await Task.Run(
+                    () => LocalFrameMotionAnalyzer.Analyze(previousFrame, frame), _lifetimeToken);
+                _lifetimeToken.ThrowIfCancellationRequested();
+                var normalizedRegions = motionReport.MotionRegions.Select(region => new MotionRegionBox(
+                    region.LeftPercent / 100d,
+                    region.TopPercent / 100d,
+                    region.WidthPercent / 100d,
+                    region.HeightPercent / 100d)).ToArray();
+                trackedRegions = _motionRegionTracker.Update(normalizedRegions);
+            }
+            else
+            {
+                _motionRegionTracker.Reset();
+            }
+
+            if (!PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting) || _isClosing)
+                return;
+
+            // Replace the prior approved still only after both local analyses completed successfully.
+            PrivacyShieldPolicy.ClearCapturedBuffer(_lastApprovedMotionFrame);
+            _lastApprovedMotionFrame = frame.ToArray();
+
             var regions = report.ContrastRegions.Count == 0
                 ? (_isArabic ? "لا توجد مناطق تباين كبيرة واضحة." : "No large contrast regions were detected.")
                 : string.Join("؛ ", report.ContrastRegions.Select((region, index) =>
@@ -970,9 +1005,21 @@ public partial class VisionCameraWindow : System.Windows.Window
                         ? $"منطقة {index + 1}: يسار {region.LeftPercent:F0}%، أعلى {region.TopPercent:F0}%، عرض {region.WidthPercent:F0}%، ارتفاع {region.HeightPercent:F0}%"
                         : $"Region {index + 1}: left {region.LeftPercent:F0}%, top {region.TopPercent:F0}%, width {region.WidthPercent:F0}%, height {region.HeightPercent:F0}%"));
 
+            var motionSummary = previousFrame is null
+                ? (_isArabic ? "تم حفظ إطار أساس مؤقت في الذاكرة للمقارنة بعد موافقة لاحقة." : "A temporary in-memory baseline frame is ready for comparison after a later approval.")
+                : motionReport!.MotionRegions.Count == 0
+                    ? (_isArabic ? "لم تُرصد مناطق تغير هندسية واضحة بين الإطارين." : "No clear geometric change regions were detected between the two approved stills.")
+                    : string.Join("؛ ", trackedRegions.Select((track, index) =>
+                        _isArabic
+                            ? $"مسار منطقة {index + 1}: يسار {track.Region.Left * 100:F0}%، أعلى {track.Region.Top * 100:F0}%، عرض {track.Region.Width * 100:F0}%، ارتفاع {track.Region.Height * 100:F0}%"
+                            : $"Motion region {index + 1}: left {track.Region.Left * 100:F0}%, top {track.Region.Top * 100:F0}%, width {track.Region.Width * 100:F0}%, height {track.Region.Height * 100:F0}%"));
+
+            var motionDetails = motionReport is null
+                ? motionSummary
+                : $"{motionSummary} {(_isArabic ? "نسبة البكسلات المتغيرة" : "Changed pixels")}: {motionReport.ChangedPixelPercent:F1}%";
             CameraStatusText.Text = _isArabic
-                ? $"تحليل بنيوي محلي فقط — {report.ImageWidth}×{report.ImageHeight}. السطوع {report.MeanBrightnessPercent:F1}%، التباين {report.LuminanceContrastPercent:F1}%، مؤشر الحدة {report.LaplacianVariance:F1}، كثافة الحواف {report.EdgeDensityPercent:F1}%. {regions} لا تمثل المناطق أسماء أشياء أو تعرفًا على أشخاص."
-                : $"Model-free local analysis only — {report.ImageWidth}×{report.ImageHeight}. Brightness {report.MeanBrightnessPercent:F1}%, contrast {report.LuminanceContrastPercent:F1}%, Laplacian sharpness indicator {report.LaplacianVariance:F1}, edge density {report.EdgeDensityPercent:F1}%. {regions} Regions are not object labels or person recognition.";
+                ? $"تحليل بنيوي محلي فقط — {report.ImageWidth}×{report.ImageHeight}. السطوع {report.MeanBrightnessPercent:F1}%، التباين {report.LuminanceContrastPercent:F1}%، مؤشر الحدة {report.LaplacianVariance:F1}، كثافة الحواف {report.EdgeDensityPercent:F1}%. {regions} {motionDetails} المناطق هندسية ولا تمثل أسماء أشياء أو تعرفًا على أشخاص."
+                : $"Model-free local analysis only — {report.ImageWidth}×{report.ImageHeight}. Brightness {report.MeanBrightnessPercent:F1}%, contrast {report.LuminanceContrastPercent:F1}%, Laplacian sharpness indicator {report.LaplacianVariance:F1}, edge density {report.EdgeDensityPercent:F1}%. {regions} {motionDetails} Regions are geometric changes, not object labels or person recognition.";
         }
         catch (OperationCanceledException)
         {
@@ -986,6 +1033,7 @@ public partial class VisionCameraWindow : System.Windows.Window
         }
         finally
         {
+            PrivacyShieldPolicy.ClearCapturedBuffer(previousFrame);
             PrivacyShieldPolicy.ClearCapturedBuffer(frame);
             if (!_isClosing)
                 AnalyzeSceneSignalsButton.IsEnabled = _captureReady &&
