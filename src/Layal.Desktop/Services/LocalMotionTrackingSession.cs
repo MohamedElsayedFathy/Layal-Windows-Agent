@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 
 namespace Layal.Services;
 
@@ -31,7 +32,12 @@ public sealed class LocalMotionTrackingSession : IDisposable
     /// Returns null for the first frame, which only establishes a local baseline.
     /// Later calls return geometric changes relative to the immediately previous frame.
     /// </summary>
-    public LocalMotionTrackingReport? ProcessFrame(byte[] currentEncodedImage)
+    public LocalMotionTrackingReport? ProcessFrame(byte[] currentEncodedImage) =>
+        ProcessFrame(currentEncodedImage, CancellationToken.None);
+
+    public LocalMotionTrackingReport? ProcessFrame(
+        byte[] currentEncodedImage,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(currentEncodedImage);
         if (currentEncodedImage.Length == 0 ||
@@ -41,6 +47,7 @@ public sealed class LocalMotionTrackingSession : IDisposable
         lock (_sync)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
+            cancellationToken.ThrowIfCancellationRequested();
             if (_previousFrame is null)
             {
                 _previousFrame = currentEncodedImage.ToArray();
