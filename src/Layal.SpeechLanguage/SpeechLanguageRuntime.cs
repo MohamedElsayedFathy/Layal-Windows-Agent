@@ -121,9 +121,13 @@ public sealed class DialogueSession
             analysis.MatchingTopics.FirstOrDefault()?.Id));
         if (_turns.Count > MaximumTurns)
             _turns.RemoveRange(0, _turns.Count - MaximumTurns);
-        var detectedTopic = analysis.MatchingTopics.FirstOrDefault()?.Id;
-        if (!string.IsNullOrWhiteSpace(detectedTopic))
-            CurrentTopicId = detectedTopic;
+        // Assistant wording may repeat topic labels but must not change the topic selected by the user.
+        if (speaker == DialogueSpeaker.User)
+        {
+            var detectedTopic = analysis.MatchingTopics.FirstOrDefault()?.Id;
+            if (!string.IsNullOrWhiteSpace(detectedTopic))
+                CurrentTopicId = detectedTopic;
+        }
     }
 }
 
@@ -138,7 +142,14 @@ public sealed class SpeechLanguageReferenceResponder
     public SpeechLanguageReferenceResponder(SpeechLanguageEngine engine) =>
         _engine = engine ?? throw new ArgumentNullException(nameof(engine));
 
-    public bool TryRespond(string? input, bool preferArabic, out string response)
+    public bool TryRespond(string? input, bool preferArabic, out string response) =>
+        TryRespond(input, preferArabic, null, out response);
+
+    public bool TryRespond(
+        string? input,
+        bool preferArabic,
+        DialogueSession? dialogueSession,
+        out string response)
     {
         response = string.Empty;
         var query = SpeechTextNormalizer.NormalizeForLookup(input);
@@ -146,6 +157,14 @@ public sealed class SpeechLanguageReferenceResponder
             return false;
 
         var language = _engine.Analyze(input).Language.PrimaryLanguage;
+
+        if (dialogueSession?.CurrentTopicId is { Length: > 0 } topicId &&
+            IsTopicFollowUpQuery(query) &&
+            _engine.Reference.GetTopic(topicId) is { } currentTopic)
+        {
+            response = FormatTopicDetail(currentTopic, language, preferArabic);
+            return true;
+        }
 
         if (TryExtractVerbQuery(query, out var verbTerm))
         {
@@ -285,6 +304,40 @@ public sealed class SpeechLanguageReferenceResponder
 
         term = string.Empty;
         return false;
+    }
+
+    private static bool IsTopicFollowUpQuery(string value)
+    {
+        string[] markers =
+        [
+            "احكيلي اكتر", "احكي لي اكتر", "قول لي اكتر", "ممكن تفاصيل اكتر",
+            "عايز تفاصيل اكتر", "عاوز تفاصيل اكتر", "وضح اكتر", "كمل الموضوع",
+            "مزيد من التفاصيل", "تفاصيل اكتر", "tell me more", "more details",
+            "explain more", "continue", "what else"
+        ];
+        return markers.Any(marker => value.Contains(marker, StringComparison.Ordinal));
+    }
+
+    private static string FormatTopicDetail(
+        ConversationTopic topic,
+        SpeechLanguageKind language,
+        bool arabic)
+    {
+        var title = arabic ? topic.NameArabic : topic.NameEnglish;
+        var description = arabic ? topic.DescriptionArabic : topic.DescriptionEnglish;
+        var prompts = language switch
+        {
+            SpeechLanguageKind.EgyptianArabic => topic.PromptsEgyptian,
+            SpeechLanguageKind.English => topic.PromptsEnglish,
+            _ => topic.PromptsArabicFusha
+        };
+        var selectedPrompts = prompts.Where(prompt => !string.IsNullOrWhiteSpace(prompt)).Take(2);
+        return (arabic ? $"نكمل موضوع «{title}»:": $"Let's continue with “{title}”:")
+            + Environment.NewLine + description
+            + Environment.NewLine + Environment.NewLine
+            + (arabic ? "ممكن نتوسع في:" : "We could explore:")
+            + Environment.NewLine
+            + string.Join(Environment.NewLine, selectedPrompts.Select(prompt => "• " + prompt));
     }
 
     private static bool TryExtractTopicQuery(string value, out string topic)
