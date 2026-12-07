@@ -34,6 +34,7 @@ REQUIRED_REPORTS = {
     "qualityThresholds",
 }
 ASR_LOCALES = {"ar-EG", "ar", "en", "mixed"}
+MINIMUM_ASR_RECORDED_CASES_PER_LOCALE = 30
 TTS_LOCALES = {"ar-EG", "ar-MSA", "en", "mixed"}
 ASR_THRESHOLDS = {"engine", "maxWer", "maxCer", "maxCriticalTokenErrorRate"}
 TTS_THRESHOLDS = {"engine", "minimumMosOverall", "maximumRtf"}
@@ -176,12 +177,12 @@ def build_asr_metrics(manifest_path: Path) -> tuple[dict[str, Any] | None, list[
     for case in payload["cases"]:
         if not module._is_scoring_eligible(case):
             continue
+        locale = case["locale"]
+        locale_cases[locale] += 1
         hypotheses = case.get("hypotheses", {})
         if not hypotheses:
             errors.append(f"Recorded, approved ASR case '{case['id']}' has no engine hypothesis.")
             continue
-        locale = case["locale"]
-        locale_cases[locale] += 1
         for engine, hypothesis in hypotheses.items():
             word_errors, words, char_errors, characters = module.score_pair(case["referenceText"], hypothesis)
             critical_errors, critical_count = module.score_critical_tokens(case["referenceText"], hypothesis)
@@ -194,8 +195,12 @@ def build_asr_metrics(manifest_path: Path) -> tuple[dict[str, Any] | None, list[
             values[5] += critical_errors
             values[6] += critical_count
     for locale in sorted(ASR_LOCALES):
-        if locale_cases.get(locale, 0) == 0:
-            errors.append(f"ASR corpus has no recorded, human-approved scored WAV cases for {locale}.")
+        count = locale_cases.get(locale, 0)
+        if count < MINIMUM_ASR_RECORDED_CASES_PER_LOCALE:
+            errors.append(
+                f"ASR corpus has {count} recorded, human-approved WAV case(s) for {locale}; "
+                f"at least {MINIMUM_ASR_RECORDED_CASES_PER_LOCALE} are required for an initial quality gate."
+            )
     if errors:
         return None, errors
     return module.build_metrics_report(dict(totals)), []
@@ -205,6 +210,7 @@ def validate_quality_results(
     thresholds: dict[str, Any],
     asr_report: dict[str, Any],
     tts_report: dict[str, Any],
+    expected_asr_case_counts: dict[str, int] | None = None,
 ) -> list[str]:
     errors: list[str] = []
     asr_metrics = {
@@ -221,6 +227,15 @@ def validate_quality_results(
         if selected is None:
             errors.append(f"No ASR metrics exist for selected engine {spec['engine']} in {locale}.")
             continue
+        if expected_asr_case_counts is not None:
+            expected_count = expected_asr_case_counts.get(locale, 0)
+            measured_count = selected.get("cases")
+            if type(measured_count) is not int or measured_count != expected_count:
+                errors.append(
+                    f"ASR {locale}/{spec['engine']} covers {measured_count!r} case(s), "
+                    f"but {expected_count} recorded and human-approved WAV cases exist. "
+                    "Every approved case must have a hypothesis from the selected engine."
+                )
         for metric, limit_key in (
             ("wer", "maxWer"),
             ("cer", "maxCer"),
@@ -392,7 +407,18 @@ def validate_bundle(manifest: object, manifest_path: Path) -> tuple[dict[str, An
             errors.extend(f"speech-thresholds: {item}" for item in threshold_errors)
             summary["gates"]["speech-thresholds"] = "FAIL"
         elif asr_report is not None and tts_report is not None:
-            quality_errors = validate_quality_results(threshold_payload, asr_report, tts_report)
+            asr_module = _load_module(
+                "layal_full_acceptance_asr_coverage",
+                REPO_ROOT / "tools" / "evaluation" / "score_speech_transcripts.py",
+            )
+            asr_manifest_payload = load_json(paths["asrManifest"], "ASR corpus manifest")
+            expected_asr_case_counts: dict[str, int] = defaultdict(int)
+            for case in asr_manifest_payload.get("cases", []):
+                if isinstance(case, dict) and asr_module._is_scoring_eligible(case):
+                    expected_asr_case_counts[case["locale"]] += 1
+            quality_errors = validate_quality_results(
+                threshold_payload, asr_report, tts_report, dict(expected_asr_case_counts)
+            )
             if quality_errors:
                 errors.extend(f"speech-quality: {item}" for item in quality_errors)
                 summary["gates"]["speech-quality"] = "FAIL"
