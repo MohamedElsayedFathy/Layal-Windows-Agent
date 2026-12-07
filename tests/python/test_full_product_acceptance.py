@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,7 +51,7 @@ class FullProductAcceptanceTests(unittest.TestCase):
             "approvedAtUtc": "2026-12-07T12:00:00Z",
             "approvalReference": "decision-2026-12-07",
             "asr": {
-                locale: {"engine": "whisper-local", "maxWer": 0.2, "maxCer": 0.1, "maxCriticalTokenErrorRate": 0.05}
+                locale: {"engine": "whisper_cpp_base", "maxWer": 0.2, "maxCer": 0.1, "maxCriticalTokenErrorRate": 0.05, "maximumRtf": 1.5}
                 for locale in MODULE.ASR_LOCALES
             },
             "tts": {
@@ -68,7 +69,7 @@ class FullProductAcceptanceTests(unittest.TestCase):
     def test_speech_quality_gate_checks_selected_engines_against_owner_thresholds(self):
         thresholds = {
             "asr": {
-                locale: {"engine": "asr", "maxWer": 0.2, "maxCer": 0.1, "maxCriticalTokenErrorRate": 0.1}
+                locale: {"engine": "whisper_cpp_base", "maxWer": 0.2, "maxCer": 0.1, "maxCriticalTokenErrorRate": 0.1, "maximumRtf": 1.0}
                 for locale in MODULE.ASR_LOCALES
             },
             "tts": {
@@ -77,7 +78,7 @@ class FullProductAcceptanceTests(unittest.TestCase):
             },
         }
         asr = {"metrics": [
-            {"locale": locale, "engine": "asr", "cases": 30, "wer": 0.1, "cer": 0.05, "criticalTokenErrorRate": 0.0}
+            {"locale": locale, "engine": "whisper_cpp_base", "cases": 30, "wer": 0.1, "cer": 0.05, "criticalTokenErrorRate": 0.0}
             for locale in MODULE.ASR_LOCALES
         ]}
         tts = {"metrics": [
@@ -85,18 +86,103 @@ class FullProductAcceptanceTests(unittest.TestCase):
             for locale in MODULE.TTS_LOCALES
         ]}
         expected_counts = {locale: 30 for locale in MODULE.ASR_LOCALES}
-        self.assertEqual([], MODULE.validate_quality_results(thresholds, asr, tts, expected_counts))
+        rtf_by_locale = {locale: 0.8 for locale in MODULE.ASR_LOCALES}
+        self.assertEqual([], MODULE.validate_quality_results(thresholds, asr, tts, expected_counts, rtf_by_locale))
         asr["metrics"][0]["cases"] = 29
         self.assertTrue(any(
             "Every approved case must have a hypothesis" in error
-            for error in MODULE.validate_quality_results(thresholds, asr, tts, expected_counts)
+            for error in MODULE.validate_quality_results(thresholds, asr, tts, expected_counts, rtf_by_locale)
         ))
         asr["metrics"][0]["cases"] = 30
+        rtf_by_locale["ar-EG"] = 1.2
+        self.assertTrue(any(
+            "ASR ar-EG" in error and "worst RTF" in error
+            for error in MODULE.validate_quality_results(thresholds, asr, tts, expected_counts, rtf_by_locale)
+        ))
+        rtf_by_locale["ar-EG"] = 0.8
         asr["metrics"][0]["wer"] = 0.8
         self.assertTrue(any(
             "exceeds approved maximum" in error
-            for error in MODULE.validate_quality_results(thresholds, asr, tts, expected_counts)
+            for error in MODULE.validate_quality_results(thresholds, asr, tts, expected_counts, rtf_by_locale)
         ))
+
+    def test_whisper_rtf_evidence_matches_audio_and_scored_hypotheses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            audio_root = root / "audio"
+            audio_root.mkdir()
+            cases = []
+            samples = []
+            locales = sorted(MODULE.ASR_LOCALES)
+            for locale in locales:
+                locale_slug = locale.lower().replace("-", "_")
+                for index in range(30):
+                    case_id = f"{locale_slug}-{index:02d}"
+                    audio_path = audio_root / f"{case_id}.wav"
+                    with wave.open(str(audio_path), "wb") as audio:
+                        audio.setnchannels(1)
+                        audio.setsampwidth(2)
+                        audio.setframerate(16000)
+                        audio.writeframes(b"\x00\x00" * 160)
+                    digest = __import__("hashlib").sha256(audio_path.read_bytes()).hexdigest()
+                    transcript = "approved spoken phrase"
+                    cases.append({
+                        "id": case_id,
+                        "locale": locale,
+                        "audioAsset": f"audio/{case_id}.wav",
+                        "recordingStatus": "recorded",
+                        "referenceReview": {"status": "approved"},
+                        "hypotheses": {"whisper_cpp_base": transcript},
+                    })
+                    samples.append({
+                        "caseId": case_id,
+                        "locale": locale,
+                        "audioSha256": digest,
+                        "audioDurationSeconds": 0.01,
+                        "wallClockMs": 5.0,
+                        "realTimeFactor": 0.5,
+                        "transcript": transcript,
+                        "status": "passed",
+                    })
+            manifest_path = root / "speech-reference-set.json"
+            manifest_payload = {"schemaVersion": 1, "cases": cases}
+            summary = {
+                "eligibleSamples": len(cases),
+                "passedSamples": len(samples),
+                "failedSamples": 0,
+                "medianWallClockMs": 5.0,
+                "medianRealTimeFactor": 0.5,
+            }
+            benchmark = {
+                "schemaVersion": 1,
+                "runId": "run-20261207",
+                "createdAt": "2026-12-07T12:00:00Z",
+                "engine": {
+                    "id": "whisper_cpp_base",
+                    "runtimeArchiveSha256": "a" * 64,
+                    "executableSha256": "b" * 64,
+                    "modelSha256": "c" * 64,
+                },
+                "device": {},
+                "policy": {
+                    "localOnly": True,
+                    "networkAccess": False,
+                    "audioUploaded": False,
+                    "sourceManifestModified": False,
+                    "humanReferenceRequired": True,
+                    "wallClockIncludesProcessStartup": True,
+                },
+                "summary": summary,
+                "samples": samples,
+                "failures": [],
+            }
+            rtf, errors = MODULE.validate_asr_benchmark(benchmark, manifest_path, manifest_payload)
+            self.assertEqual([], errors)
+            self.assertEqual({locale: 0.5 for locale in MODULE.ASR_LOCALES}, rtf)
+
+            benchmark["samples"][0]["audioSha256"] = "0" * 64
+            _, errors = MODULE.validate_asr_benchmark(benchmark, manifest_path, manifest_payload)
+            self.assertTrue(any("audio SHA-256 does not match" in error for error in errors))
 
     def test_performance_gate_requires_three_captures_per_tier(self):
         payload = {
