@@ -17,7 +17,15 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-if (-not $SelfTest -and $AppCommitSha -notmatch '^[0-9a-fA-F]{40}
+if (-not $SelfTest -and ($null -eq $AppCommitSha -or $AppCommitSha.Length -ne 40 -or $AppCommitSha -match '[^0-9a-fA-F]')) {
+    throw "A full 40-character AppCommitSha is required for real captures. Pass -AppCommitSha from git rev-parse HEAD or use GITHUB_SHA in CI."
+}
+if (-not $SelfTest) {
+    $AppCommitSha = $AppCommitSha.ToLowerInvariant()
+}
+
+function Get-LayalCpuPercent {
+    param(
         [double]$CpuSecondsDelta,
         [double]$ElapsedSeconds,
         [int]$LogicalProcessorCount
@@ -34,7 +42,6 @@ if (-not $SelfTest -and $AppCommitSha -notmatch '^[0-9a-fA-F]{40}
     }
     return [Math]::Min(100.0, [Math]::Max(0.0, $percentage))
 }
-
 function Get-LayalPercentile {
     param([double[]]$Values, [double]$Percentile)
     if ($null -eq $Values -or $Values.Count -eq 0) { return $null }
