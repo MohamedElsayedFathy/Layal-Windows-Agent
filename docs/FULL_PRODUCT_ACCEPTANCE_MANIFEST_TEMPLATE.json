@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "testedCommitSha": "",
+  "reports": {
+    "accessibility": "reports/accessibility-acceptance.json",
+    "camera": "reports/camera-hardware-acceptance.json",
+    "microphone": "reports/microphone-hardware-acceptance.json",
+    "integration": "reports/integration-live-acceptance.json",
+    "storage": "reports/storage-migration-acceptance.json",
+    "release": "reports/release-lifecycle-acceptance.json",
+    "asrManifest": "speech/asr-manifest.json",
+    "asrBenchmark": "speech/whisper-benchmark.json",
+    "ttsManifest": "speech/tts-human-listening-manifest.json",
+    "performanceComparison": "performance/field-performance-comparison.json",
+    "legalDecision": "legal/release-legal-decision.json",
+    "qualityThresholds": "speech/speech-quality-thresholds.json"
+  }
+}
