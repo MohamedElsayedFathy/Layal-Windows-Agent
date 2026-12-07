@@ -68,6 +68,14 @@ required = [
     "docs/RELEASE_READINESS_GATE_AR.md",
     "tools/validate_release_readiness.py",
     "tests/python/test_manual_release_gate.py",
+    "docs/acceptance/ACCESSIBILITY_ACCEPTANCE_TEMPLATE.json",
+    "docs/acceptance/CAMERA_HARDWARE_ACCEPTANCE_TEMPLATE.json",
+    "docs/acceptance/MICROPHONE_HARDWARE_ACCEPTANCE_TEMPLATE.json",
+    "docs/acceptance/INTEGRATION_LIVE_ACCEPTANCE_TEMPLATE.json",
+    "docs/acceptance/STORAGE_MIGRATION_ACCEPTANCE_TEMPLATE.json",
+    "docs/acceptance/RELEASE_LIFECYCLE_ACCEPTANCE_TEMPLATE.json",
+    "docs/acceptance/RELEASE_LEGAL_DECISION_TEMPLATE.json",
+    "docs/acceptance/README_AR.md",
 ]
 for rel in required:
     if not (ROOT / rel).is_file():
