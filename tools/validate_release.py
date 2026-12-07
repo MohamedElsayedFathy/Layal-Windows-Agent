@@ -71,6 +71,8 @@ required = [
     "tools/evaluation/validate_full_product_acceptance.py",
     "tests/python/test_full_product_acceptance.py",
     "docs/FULL_PRODUCT_ACCEPTANCE_RUNBOOK_AR.md",
+    "docs/FULL_PRODUCT_ACCEPTANCE_MANIFEST_TEMPLATE.json",
+    "docs/SPEECH_QUALITY_THRESHOLDS_TEMPLATE.json",
 ]
 for rel in required:
     if not (ROOT / rel).is_file():
