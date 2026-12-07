@@ -17,6 +17,45 @@ public sealed class SpeechLanguageEngineTests
     public void Initialize() => _engine = SpeechLanguageEngine.CreateDefault();
 
     [TestMethod]
+    public void DialogueFollowUpUsesThePreviousUserTopicAndKeepsItsLanguage()
+    {
+        var topic = _engine.Reference.FindTopics("healthcare", SpeechLanguageKind.English, 1).Single();
+        var session = new DialogueSession(_engine);
+        session.AddUserTurn("I want to talk about " + topic.NameEnglish);
+        session.AddAssistantTurn("Let's begin with the topic.");
+
+        Assert.AreEqual(topic.Id, session.CurrentTopicId);
+        var responder = new SpeechLanguageReferenceResponder(_engine);
+        Assert.IsTrue(responder.TryRespond("tell me more", false, session, out var response));
+        StringAssert.Contains(response, topic.NameEnglish);
+        StringAssert.Contains(response, topic.DescriptionEnglish);
+    }
+
+    [TestMethod]
+    public void AssistantTurnsDoNotReplaceTheUserSelectedDialogueTopic()
+    {
+        var first = _engine.Reference.GetTopics(1).Single();
+        var second = _engine.Reference.GetTopics(2).Last();
+        var session = new DialogueSession(_engine);
+        session.AddUserTurn(first.NameEnglish);
+        var selectedTopic = session.CurrentTopicId;
+        session.AddAssistantTurn(second.NameEnglish);
+
+        Assert.AreEqual(selectedTopic, session.CurrentTopicId);
+        Assert.AreEqual(2, session.Turns.Count);
+    }
+
+    [TestMethod]
+    public void DialogueSessionBoundsRetainedTurns()
+    {
+        var session = new DialogueSession(_engine);
+        for (var index = 0; index < DialogueSession.MaximumTurns + 5; index++)
+            session.AddUserTurn("ordinary sentence number " + index);
+
+        Assert.AreEqual(DialogueSession.MaximumTurns, session.Turns.Count);
+    }
+
+    [TestMethod]
     public void DetectsEgyptianArabicFromColloquialMarkers()
     {
         var analysis = _engine.Analyze("إزيك؟ عامل إيه النهارده؟");
