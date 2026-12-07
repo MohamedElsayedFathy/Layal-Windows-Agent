@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 TIERS = ("low", "mid", "high")
+COMMIT_SHA = re.compile(r"^[0-9a-fA-F]{40}$")
 MINIMUM_CAPTURES_PER_TIER = 3
 
 
@@ -76,6 +77,9 @@ def load_capture(tier: str, path: Path) -> dict[str, object]:
     if payload.get("captureStatus") != "complete":
         raise CaptureError(f"Capture manifest {path.name} is not marked complete.")
 
+    app_commit_sha = payload.get("appCommitSha")
+    if not isinstance(app_commit_sha, str) or not COMMIT_SHA.fullmatch(app_commit_sha):
+        raise CaptureError(f"Capture manifest {path.name} must identify the exact tested appCommitSha as a full Git SHA.")
     scenario = payload.get("scenario")
     if not isinstance(scenario, str) or not scenario.strip():
         raise CaptureError(f"Capture manifest {path.name} has no scenario label.")
@@ -102,6 +106,7 @@ def load_capture(tier: str, path: Path) -> dict[str, object]:
 
     return {
         "tier": tier,
+        "appCommitSha": app_commit_sha.lower(),
         "scenario": scenario.strip(),
         "productVersion": product_version.strip(),
         "durationSeconds": duration,
@@ -143,8 +148,11 @@ def build_comparison(specs: list[str]) -> dict[str, object]:
             )
 
     captures = [capture for tier in TIERS for capture in captures_by_tier[tier]]
+    commit_shas = {capture["appCommitSha"] for capture in captures}
     scenarios = {capture["scenario"] for capture in captures}
     versions = {capture["productVersion"] for capture in captures}
+    if len(commit_shas) != 1:
+        raise CaptureError("All captures must target the exact same tested appCommitSha.")
     if len(scenarios) != 1:
         raise CaptureError("All captures must use the same scenario label.")
     if len(versions) != 1:
@@ -170,6 +178,7 @@ def build_comparison(specs: list[str]) -> dict[str, object]:
         "schemaVersion": 1,
         "comparisonStatus": "complete",
         "generatedAtUtc": datetime.now(timezone.utc).isoformat(),
+        "testedCommitSha": next(iter(commit_shas)),
         "scenario": next(iter(scenarios)),
         "productVersion": next(iter(versions)),
         "minimumCapturesPerTier": MINIMUM_CAPTURES_PER_TIER,
@@ -210,7 +219,7 @@ def write_reports(report: dict[str, object], output_dir: Path) -> tuple[Path, Pa
     tiers = report["tiers"]
     assert isinstance(tiers, dict)
     columns = [
-        "tier", "capture_count", "scenario", "product_version",
+        "tier", "capture_count", "app_commit_sha", "scenario", "product_version",
         "cpu_percent_p95_median", "cpu_percent_p95_worst",
         "working_set_maximum_bytes_median", "working_set_maximum_bytes_worst",
         "private_bytes_maximum_median", "private_bytes_maximum_worst",
@@ -224,6 +233,7 @@ def write_reports(report: dict[str, object], output_dir: Path) -> tuple[Path, Pa
         writer.writerow({
             "tier": tier,
             "capture_count": values["captureCount"],
+            "app_commit_sha": report["testedCommitSha"],
             "scenario": report["scenario"],
             "product_version": report["productVersion"],
             "cpu_percent_p95_median": values["cpuPercentP95Median"],
