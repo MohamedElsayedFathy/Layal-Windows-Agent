@@ -55,7 +55,7 @@ public sealed class NativeAgentOrchestrator
                 : async (request, token) => NativePlanProposalParser.CreateSequential(
                     await proposeLocalPlan(request, token).ConfigureAwait(false)));
 
-    public Task<AgentTaskRecord> RunTaskWithPlanProposalAsync(
+    public Task<AgentTaskRecord> RunTaskAsync(
         string goal,
         Func<string, string, CancellationToken, Task<bool>> confirm,
         Action<string> onEvent,
