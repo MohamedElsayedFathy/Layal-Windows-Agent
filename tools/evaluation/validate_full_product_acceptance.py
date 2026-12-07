@@ -131,8 +131,10 @@ def validate_threshold_policy(payload: object) -> list[str]:
         if not isinstance(record, dict) or set(record) != ASR_THRESHOLDS:
             errors.append(f"ASR threshold for {locale} must contain engine, maxWer, maxCer, and maxCriticalTokenErrorRate.")
             continue
-        if not isinstance(record.get("engine"), str) or not record["engine"].strip():
-            errors.append(f"ASR threshold for {locale} requires a selected engine.")
+        if record.get("engine") != "whisper_cpp_base":
+            errors.append(
+                f"ASR threshold for {locale} must select whisper_cpp_base because this bundle only accepts the pinned Whisper.cpp benchmark."
+            )
         for field in ("maxWer", "maxCer", "maxCriticalTokenErrorRate"):
             try:
                 _finite_number(record.get(field), f"ASR {locale} {field}", 0.0, 1.0)
