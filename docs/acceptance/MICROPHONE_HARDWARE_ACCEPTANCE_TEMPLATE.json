@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "appCommit": "",
+  "windowsVersion": "",
+  "runId": "microphone-run-2026",
+  "microphoneClass": "",
+  "sampleRateHz": null,
+  "channels": null,
+  "bitsPerSample": null,
+  "languageResults": {
+    "ar-EG": {
+      "tests": {
+        "permissionDeniedNoCapture": "PENDING",
+        "consentGrantedCapture": "PENDING",
+        "pcm16Mono16k": "PENDING",
+        "noiseFloorCalibration": "PENDING",
+        "speechStartsInQuietRoom": "PENDING",
+        "highNoiseDisablesAutoEndpoint": "PENDING",
+        "manualStopWorksInHighNoise": "PENDING",
+        "endOfSpeechAfterSilence": "PENDING",
+        "microphonePausedDuringTts": "PENDING",
+        "manualTtsInterruption": "PENDING",
+        "cancelStopsCapture": "PENDING",
+        "temporaryAudioCleanup": "PENDING",
+        "noAudioNetworkTransfer": "PENDING"
+      },
+      "evidence": []
+    },
+    "ar-MSA": {
+      "tests": {
+        "permissionDeniedNoCapture": "PENDING",
+        "consentGrantedCapture": "PENDING",
+        "pcm16Mono16k": "PENDING",
+        "noiseFloorCalibration": "PENDING",
+        "speechStartsInQuietRoom": "PENDING",
+        "highNoiseDisablesAutoEndpoint": "PENDING",
+        "manualStopWorksInHighNoise": "PENDING",
+        "endOfSpeechAfterSilence": "PENDING",
+        "microphonePausedDuringTts": "PENDING",
+        "manualTtsInterruption": "PENDING",
+        "cancelStopsCapture": "PENDING",
+        "temporaryAudioCleanup": "PENDING",
+        "noAudioNetworkTransfer": "PENDING"
+      },
+      "evidence": []
+    },
+    "en": {
+      "tests": {
+        "permissionDeniedNoCapture": "PENDING",
+        "consentGrantedCapture": "PENDING",
+        "pcm16Mono16k": "PENDING",
+        "noiseFloorCalibration": "PENDING",
+        "speechStartsInQuietRoom": "PENDING",
+        "highNoiseDisablesAutoEndpoint": "PENDING",
+        "manualStopWorksInHighNoise": "PENDING",
+        "endOfSpeechAfterSilence": "PENDING",
+        "microphonePausedDuringTts": "PENDING",
+        "manualTtsInterruption": "PENDING",
+        "cancelStopsCapture": "PENDING",
+        "temporaryAudioCleanup": "PENDING",
+        "noAudioNetworkTransfer": "PENDING"
+      },
+      "evidence": []
+    },
+    "mixed": {
+      "tests": {
+        "permissionDeniedNoCapture": "PENDING",
+        "consentGrantedCapture": "PENDING",
+        "pcm16Mono16k": "PENDING",
+        "noiseFloorCalibration": "PENDING",
+        "speechStartsInQuietRoom": "PENDING",
+        "highNoiseDisablesAutoEndpoint": "PENDING",
+        "manualStopWorksInHighNoise": "PENDING",
+        "endOfSpeechAfterSilence": "PENDING",
+        "microphonePausedDuringTts": "PENDING",
+        "manualTtsInterruption": "PENDING",
+        "cancelStopsCapture": "PENDING",
+        "temporaryAudioCleanup": "PENDING",
+        "noAudioNetworkTransfer": "PENDING"
+      },
+      "evidence": []
+    }
+  },
+  "evidence": []
+}
