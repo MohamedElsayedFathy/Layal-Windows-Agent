@@ -66,7 +66,7 @@ public sealed class LinguisticReferenceIntegrityTests
         Assert.IsTrue(errors.Any(error => error.Contains("unsupported intent")));
     }
 
-    private static LinguisticEntry CreateEntry(string id, List<string> topics) => new()
+    private static LinguisticEntry CreateEntry(string id, IEnumerable<string> topics) => new()
     {
         Id = id,
         Term = "hello",
@@ -75,7 +75,7 @@ public sealed class LinguisticReferenceIntegrityTests
         MeaningArabic = "تحية",
         MeaningEnglish = "A greeting",
         Examples = new List<string> { "Hello." },
-        Topics = topics
+        Topics = topics.ToList()
     };
 
     private static ConversationTopic CreateTopic(string id) => new()
