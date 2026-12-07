@@ -296,6 +296,29 @@ def validate_performance_comparison(payload: object) -> list[str]:
         count = record.get("captureCount")
         if type(count) is not int or count < 3:
             errors.append(f"Performance tier {tier} needs at least three completed comparable captures.")
+        try:
+            cpu_median = _finite_number(record.get("cpuPercentP95Median"), f"{tier}.cpuPercentP95Median", 0.0, 100.0)
+            cpu_worst = _finite_number(record.get("cpuPercentP95Worst"), f"{tier}.cpuPercentP95Worst", 0.0, 100.0)
+            if cpu_worst < cpu_median:
+                errors.append(f"Performance tier {tier} CPU worst value cannot be below its median.")
+        except ValueError as error:
+            errors.append(str(error))
+        for metric in (
+            "workingSetMaximumBytesMedian",
+            "workingSetMaximumBytesWorst",
+            "privateBytesMaximumMedian",
+            "privateBytesMaximumWorst",
+        ):
+            value = record.get(metric)
+            if type(value) is not int or value <= 0:
+                errors.append(f"Performance tier {tier} {metric} must be a positive integer byte count.")
+        for median_name, worst_name in (
+            ("workingSetMaximumBytesMedian", "workingSetMaximumBytesWorst"),
+            ("privateBytesMaximumMedian", "privateBytesMaximumWorst"),
+        ):
+            median_value, worst_value = record.get(median_name), record.get(worst_name)
+            if type(median_value) is int and type(worst_value) is int and worst_value < median_value:
+                errors.append(f"Performance tier {tier} {worst_name} cannot be below its median.")
     return errors
 
 
