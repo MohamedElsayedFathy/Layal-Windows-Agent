@@ -17,6 +17,10 @@ public interface ISpeechSynthesisProvider
 public sealed class SpeechLanguageRuntime
 {
     public const int MaximumWaveAudioBytes = 64 * 1024 * 1024;
+    public const int RequiredSampleRateHz = 16_000;
+    public const int RequiredChannels = 1;
+    public const int RequiredBitsPerSample = 16;
+    private const int RequiredByteRate = RequiredSampleRateHz * RequiredChannels * (RequiredBitsPerSample / 8);
     private readonly SpeechLanguageEngine _engine;
     private readonly ISpeechRecognitionProvider? _recognitionProvider;
     private readonly ISpeechSynthesisProvider? _synthesisProvider;
@@ -40,7 +44,9 @@ public sealed class SpeechLanguageRuntime
         if (_recognitionProvider is null)
             throw new NotSupportedException("No speech-recognition provider is configured.");
         if (waveAudio.Length <= 44 || waveAudio.Length > MaximumWaveAudioBytes || !IsWavePayload(waveAudio))
-            throw new ArgumentOutOfRangeException(nameof(waveAudio), "Audio must be a valid RIFF/WAVE payload within the local size limit.");
+            throw new ArgumentOutOfRangeException(
+                nameof(waveAudio),
+                "Audio must be PCM16 mono 16 kHz RIFF/WAVE within the local size limit.");
 
         cancellationToken.ThrowIfCancellationRequested();
         var transcript = await _recognitionProvider.RecognizeAsync(waveAudio, cancellationToken).ConfigureAwait(false);
@@ -48,7 +54,12 @@ public sealed class SpeechLanguageRuntime
         return new SpeechRecognitionResult(analysis.NormalizedText, analysis);
     }
 
-    private static bool IsWavePayload(ReadOnlyMemory<byte> payload)
+    /// <summary>
+    /// Accepts only the format produced by Layal's microphone capture path:
+    /// uncompressed PCM, mono, 16 kHz, 16-bit little-endian samples.
+    /// RIFF chunk lengths and padding are validated before any provider receives the bytes.
+    /// </summary>
+    internal static bool IsWavePayload(ReadOnlyMemory<byte> payload)
     {
         var audio = payload.Span;
         if (audio.Length < 44 ||
@@ -58,8 +69,69 @@ public sealed class SpeechLanguageRuntime
             audio[10] != (byte)'V' || audio[11] != (byte)'E')
             return false;
 
-        var declaredLength = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(audio.Slice(4, 4));
-        return declaredLength >= 36 && declaredLength <= audio.Length - 8;
+        var declaredRiffSize = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(audio.Slice(4, 4));
+        if (declaredRiffSize < 36 || declaredRiffSize > audio.Length - 8)
+            return false;
+
+        var containerEnd = checked((int)(8 + declaredRiffSize));
+        var offset = 12;
+        var formatSeen = false;
+        var dataSeen = false;
+
+        while (offset < containerEnd)
+        {
+            if (containerEnd - offset < 8)
+                return false;
+
+            var chunkSize = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(audio.Slice(offset + 4, 4));
+            if (chunkSize > int.MaxValue)
+                return false;
+
+            var dataOffset = offset + 8;
+            var paddedEnd = (long)dataOffset + chunkSize + (chunkSize & 1u);
+            if (paddedEnd > containerEnd)
+                return false;
+
+            var isFormatChunk =
+                audio[offset] == (byte)'f' && audio[offset + 1] == (byte)'m' &&
+                audio[offset + 2] == (byte)'t' && audio[offset + 3] == (byte)' ';
+            var isDataChunk =
+                audio[offset] == (byte)'d' && audio[offset + 1] == (byte)'a' &&
+                audio[offset + 2] == (byte)'t' && audio[offset + 3] == (byte)'a';
+
+            if (isFormatChunk)
+            {
+                if (formatSeen || chunkSize < 16)
+                    return false;
+
+                var format = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(audio.Slice(dataOffset, 2));
+                var channels = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(audio.Slice(dataOffset + 2, 2));
+                var sampleRate = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(audio.Slice(dataOffset + 4, 4));
+                var byteRate = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(audio.Slice(dataOffset + 8, 4));
+                var blockAlign = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(audio.Slice(dataOffset + 12, 2));
+                var bitsPerSample = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(audio.Slice(dataOffset + 14, 2));
+
+                if (format != 1 ||
+                    channels != RequiredChannels ||
+                    sampleRate != RequiredSampleRateHz ||
+                    byteRate != RequiredByteRate ||
+                    blockAlign != RequiredChannels * (RequiredBitsPerSample / 8) ||
+                    bitsPerSample != RequiredBitsPerSample)
+                    return false;
+
+                formatSeen = true;
+            }
+            else if (isDataChunk)
+            {
+                if (!formatSeen || dataSeen || chunkSize == 0 || (chunkSize & 1u) != 0)
+                    return false;
+                dataSeen = true;
+            }
+
+            offset = (int)paddedEnd;
+        }
+
+        return offset == containerEnd && formatSeen && dataSeen;
     }
 
     public Task SpeakAsync(
