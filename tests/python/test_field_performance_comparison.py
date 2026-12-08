@@ -25,6 +25,7 @@ class FieldPerformanceComparisonTests(unittest.TestCase):
                 payload = {
                     "schemaVersion": 1,
                     "captureStatus": "complete",
+                    "appCommitSha": "a" * 40,
                     "scenario": "idle-chat",
                     "durationSeconds": 60,
                     "sampleCount": 12,
@@ -57,6 +58,16 @@ class FieldPerformanceComparisonTests(unittest.TestCase):
         specs = [item for item in self.specs if not item.endswith("low-0.json")]
         specs.append(f"low={manifest}")
         with self.assertRaisesRegex(MODULE.CaptureError, "same scenario"):
+            MODULE.build_comparison(specs)
+
+    def test_rejects_tested_commit_sha_mismatch(self):
+        manifest = self.root / "other-commit.json"
+        payload = json.loads((self.root / "low-0.json").read_text(encoding="utf-8"))
+        payload["appCommitSha"] = "b" * 40
+        manifest.write_text(json.dumps(payload), encoding="utf-8")
+        specs = [item for item in self.specs if not item.endswith("low-0.json")]
+        specs.append(f"low={manifest}")
+        with self.assertRaisesRegex(MODULE.CaptureError, "same tested appCommitSha"):
             MODULE.build_comparison(specs)
 
     def test_rejects_product_version_mismatch(self):
