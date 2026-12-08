@@ -202,6 +202,32 @@ public sealed class SpeechLanguageEngineTests
         }
     }
 
+
+    [TestMethod]
+    public void Reference25TopicPromptsMatchTheirDeclaredLanguageStyles()
+    {
+        var topicIds = new[]
+        {
+            "healthcare", "banking-payments", "public-services", "safety-emergency",
+            "environment", "career-development", "housing-rentals", "social-media", "cooking-kitchen"
+        };
+
+        foreach (var topicId in topicIds)
+        {
+            var topic = _engine.Reference.GetTopic(topicId);
+            Assert.IsNotNull(topic, topicId);
+            Assert.IsTrue(topic!.PromptsArabicFusha.All(prompt =>
+                prompt.Any(character => character is >= '\u0600' and <= '\u06FF')),
+                $"MSA prompts for {topicId} must contain Arabic text.");
+            Assert.IsTrue(topic.PromptsEgyptian.All(prompt =>
+                prompt.Any(character => character is >= '\u0600' and <= '\u06FF')),
+                $"Egyptian prompts for {topicId} must contain Arabic text.");
+            Assert.IsTrue(topic.PromptsEnglish.All(prompt =>
+                prompt.Any(character => character is >= 'A' and <= 'Z' or >= 'a' and <= 'z')),
+                $"English prompts for {topicId} must contain English text.");
+        }
+    }
+
     [TestMethod]
     public void TopicReferenceSupportsAllThreeLanguageStyles()
     {
