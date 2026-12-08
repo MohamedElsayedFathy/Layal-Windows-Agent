@@ -63,6 +63,9 @@ public partial class VisionCameraWindow : System.Windows.Window
         InitializeComponent();
         LayalWindowChrome.ApplyGlass(this, isArabic);
         ApplyLanguage();
+        // Keep local analysis controls connected to their consent-checked handlers.
+        AnalyzeCurrentFrameButton.Click += AnalyzeCurrentFrameButton_Click;
+        ScanSurroundingsButton.Click += ScanSurroundingsButton_Click;
         DiscoveredCamerasSelector.ItemsSource = _discoveredCameras;
         _previewTimer.Tick += PreviewTimer_Tick;
         _observationTimer.Tick += ObservationTimer_Tick;
