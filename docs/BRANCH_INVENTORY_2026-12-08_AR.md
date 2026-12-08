@@ -1,19 +1,19 @@
 # جرد فروع Layal — 8 ديسمبر 2026
 
 **المستودع:** `MohamedElsayedFathy/Layal-Windows-Agent`  
-**مرجع المقارنة:** `main` عند `651a3a853a35769dbed7a2f0de4d0c8785e6c4d3`  
+**مرجع المقارنة:** `main` عند `e38f752b32eb4c7e59c58bea71a0e3f71c8b6d65`  
 **وقت اللقطة:** 8 ديسمبر 2026  
-**عدد الفروع في لقطة GitHub:** 451 (بما فيها main)  
-**عدد طلبات الدمج التي فُحصت:** 446 (آخر النتائج مرتبة حسب التحديث)
+**عدد الفروع في لقطة GitHub:** 460 (بما فيها main)  
+**عدد طلبات الدمج التي فُحصت:** 453 (آخر النتائج مرتبة حسب التحديث)
 
 ## ملخص التصنيف
 
 | التصنيف | العدد | معناه |
 |---|---:|---|
-| MERGED_EXACT_HEAD | 322 | رأس الفرع يطابق SHA رأس PR مدموجًا بدقة |
-| OPEN_PR_HEAD | 9 | رأس الفرع يطابق SHA رأس PR مفتوحًا بدقة |
-| CLOSED_UNMERGED_HEAD | 98 | رأس الفرع يطابق PR مغلقًا دون دمج |
-| NEEDS_COMPARE | 21 | لا يوجد تطابق SHA دقيق في صفحات PR المفحوصة؛ يلزم فحص المحتوى/سجل commit |
+| MERGED_EXACT_HEAD | 323 | رأس الفرع يطابق SHA رأس PR مدموجًا بدقة |
+| OPEN_PR_HEAD | 7 | رأس الفرع يطابق SHA رأس PR مفتوحًا بدقة |
+| CLOSED_UNMERGED_HEAD | 106 | رأس الفرع يطابق PR مغلقًا دون دمج |
+| NEEDS_COMPARE | 23 | لا يوجد تطابق SHA دقيق في صفحات PR المفحوصة؛ يلزم فحص المحتوى/سجل commit |
 | PROTECTED_MAIN | 1 | الفرع المرجعي المحمي |
 
 > **تنبيه منهجي:** هذا تصنيف أولي مبني على تطابق SHA الدقيق مع رؤوس طلبات الدمج. لا يثبت عدم التطابق أن الفرع يحمل عملًا جديدًا؛ فالـsquash merge أو إعادة التأسيس قد يغيّران SHA مع بقاء المحتوى مدموجًا. كما أن عدم وجود PR في أحدث صفحات النتائج لا يثبت أن العمل مهجور. لا يُحذف أي فرع تلقائيًا.
@@ -23,7 +23,8 @@
 | الفرع | رأس SHA | التصنيف | دليل PR / الملاحظة | محمي |
 |---|---|---|---|---:|
 | `accessibility/main-window-acceptance-bundle-20261206` | `5d6a3a140e7f8ecba4136e5f6652dd135ae64e6b` | MERGED_EXACT_HEAD | #361 | لا |
-| `audio/duplex-aec-vad-acceptance-20261208` | `6ab96ee46a61890bdf7dc5976bbbb1e2e6f276f5` | OPEN_PR_HEAD | #444 | لا |
+| `audio/duplex-aec-vad-acceptance-20261208-rebased` | `324d260a01905d18dc39b5f6766f037c96f9af87` | OPEN_PR_HEAD | #448 | لا |
+| `audio/duplex-aec-vad-acceptance-20261208` | `6ab96ee46a61890bdf7dc5976bbbb1e2e6f276f5` | CLOSED_UNMERGED_HEAD | #444 | لا |
 | `audit/approval-preview-hardening-20261029` | `981eb17e0bb44af6ce17bbf086dab04005a71d40` | MERGED_EXACT_HEAD | #63 | لا |
 | `automation/accessibility-live-powershell-20261112` | `0186c8000ad7f76578990d9e19ad7e203bebbf20` | NEEDS_COMPARE | لا يوجد تطابق SHA دقيق مع رأس PR في السجل المفحوص | لا |
 | `camera/hardware-acceptance-bundle-20261206` | `891609f3028528646f792964571a58f85ce33d13` | MERGED_EXACT_HEAD | #362 | لا |
@@ -52,7 +53,8 @@
 | `docs/ayo-22-ci-evidence` | `06d105781550018fab270c6f5541d313c6b6444f` | MERGED_EXACT_HEAD | #116 | لا |
 | `docs/bounded-planner-evolution-20261208-rebased` | `bc8998e0403469b69609566dabb1bfc1953dde05` | MERGED_EXACT_HEAD | #428 | لا |
 | `docs/branch-inventory-20261208-on-428` | `1f2c6938d218e8259a0d158b7d341b3dded23f11` | CLOSED_UNMERGED_HEAD | #436 | لا |
-| `docs/branch-inventory-20261208-on-432` | `46732c54942d978f7ff5d81f0e57d8530ed41f10` | OPEN_PR_HEAD | #439 | لا |
+| `docs/branch-inventory-20261208-on-432` | `2396fa30cc8f0739b0791bdeba28737a46f4da7f` | CLOSED_UNMERGED_HEAD | #439 | لا |
+| `docs/branch-inventory-20261208-on-e38f752` | `8b0cfe3fc382e7a8b99cf01cfbaffd7ea933bbcd` | OPEN_PR_HEAD | #450 | لا |
 | `docs/branch-inventory-20261208-rebased` | `f8977f421e9348939e5858be6ed2c93e75ec6025` | CLOSED_UNMERGED_HEAD | #430 | لا |
 | `docs/branch-inventory-20261208` | `0abf8f87f4e40566b09606646e9b607d58e73deb` | CLOSED_UNMERGED_HEAD | #418 | لا |
 | `docs/close-phase-b-user-acceptance-20261118` | `70ef4f90023449537b8f37f3085a479381ae2f80` | MERGED_EXACT_HEAD | #204 | لا |
@@ -60,14 +62,16 @@
 | `docs/current-baseline-and-completion-map-20261207` | `42dee6744298b72d2595de2c4d0ced3eda70a1bd` | CLOSED_UNMERGED_HEAD | #379 | لا |
 | `docs/current-baseline-and-completion-map-20261208` | `39d7f94b99410099cd08280c6c02a0ed37daf1eb` | CLOSED_UNMERGED_HEAD | #392 | لا |
 | `docs/current-implementation-audit-20261208` | `628a84b5c3e75d88d15e1fa4dfd78211b0470c59` | CLOSED_UNMERGED_HEAD | #408 | لا |
-| `docs/current-main-audit-20261208-on-e3f80ca` | `899387d615854d8b849a333e5a69f5c6212529c6` | OPEN_PR_HEAD | #441 | لا |
+| `docs/current-main-audit-20261208-on-e3f80ca` | `39622df703e2afa3ba3f26ad4f0a044e006e377a` | CLOSED_UNMERGED_HEAD | #441 | لا |
+| `docs/current-main-audit-20261208-on-e38f752` | `cff499b54db61603f401019807dd2c19dc846ac6` | OPEN_PR_HEAD | #451 | لا |
 | `docs/current-main-audit-20261208-rebased` | `9d56ca18bc7525c898f5cda978443e45fb5ad0f1` | CLOSED_UNMERGED_HEAD | #431 | لا |
 | `docs/current-main-audit-20261208` | `4b25482a302243975b637d66e0333581f2ccdf48` | CLOSED_UNMERGED_HEAD | #417 | لا |
 | `docs/final-a-b-c-ci-closeout-2026-11-19` | `38c8d41e5dad73462f0dbd637b8a97a611cf7c37` | MERGED_EXACT_HEAD | #208 | لا |
 | `docs/legal-rights-checklist-refresh-20261203` | `284a0d94331244497a8f5397aa12dd815894dbb8` | MERGED_EXACT_HEAD | #318 | لا |
 | `docs/license-assets-readiness-checklist` | `27d452ca9c3c33fe67340c012af244e3b95f760a` | MERGED_EXACT_HEAD | #19 | لا |
 | `docs/local-vector-rag-governance-20261208-on-428` | `6fd178a5cb46432f94c0fad5d37d04ec23d7e7e2` | CLOSED_UNMERGED_HEAD | #434 | لا |
-| `docs/local-vector-rag-governance-20261208-on-432` | `23379082f4e4717a3990e761c4480f3813907481` | OPEN_PR_HEAD | #438 | لا |
+| `docs/local-vector-rag-governance-20261208-on-432` | `305f8db75ffa5db8d3d1fe683a9ced7e08a08d5d` | CLOSED_UNMERGED_HEAD | #438 | لا |
+| `docs/local-vector-rag-governance-20261208-on-e38f752` | `e227838baf1018d9f64471713fa92ec3de2ce217` | OPEN_PR_HEAD | #449 | لا |
 | `docs/local-vector-rag-governance-20261208-rebased` | `83a86a10d571d8c69de0e75f037e79306fed3def` | CLOSED_UNMERGED_HEAD | #427 | لا |
 | `docs/main-gap-audit-and-patch-batch-20261202` | `fb0800ae086cc9e6df1d31dac5cb406616d30981` | MERGED_EXACT_HEAD | #292 | لا |
 | `docs/manual-accessibility-matrix-20261203` | `c7d990574f73022f6b11714733e5548de59d9a53` | MERGED_EXACT_HEAD | #317 | لا |
@@ -91,7 +95,8 @@
 | `docs/reconcile-master-roadmap-current-main-20261208` | `4d86300ada6f96c284aea5072606ca79f5864057` | CLOSED_UNMERGED_HEAD | #391 | لا |
 | `docs/semantic-vision-eval-20261208-on-428` | `aa5479a5ea135c7bd57ffa3163e9b51122da28e2` | CLOSED_UNMERGED_HEAD | #433 | لا |
 | `docs/semantic-vision-eval-20261208-on-432` | `4b5e1895822abc48476fd98f21b9dfdf65571764` | CLOSED_UNMERGED_HEAD | #437 | لا |
-| `docs/semantic-vision-eval-20261208-on-440` | `b4447e275b08b9a621db564d0406008d60dc245f` | OPEN_PR_HEAD | #442 | لا |
+| `docs/semantic-vision-eval-20261208-on-440` | `e98c6241d84e1faee566f499c9d1ac23fd7a6150` | CLOSED_UNMERGED_HEAD | #442 | لا |
+| `docs/semantic-vision-eval-20261208-on-e38f752` | `b4ae0933143183ac3efe57323e03801a7259172a` | OPEN_PR_HEAD | #452 | لا |
 | `docs/semantic-vision-eval-20261208-rebased` | `78112dcb34048502fbd9737106bce3d455d0bdba` | CLOSED_UNMERGED_HEAD | #426 | لا |
 | `docs/tts-candidate-discovery-2026-11-14` | `7e72ef7ca29160e56be6e71085abc5c4f8c7c2f1` | MERGED_EXACT_HEAD | #174 | لا |
 | `docs/tts-candidate-source-review-2026-11-14` | `fdea74bbf129ff5f600b1ab795a820cc67efd2d1` | MERGED_EXACT_HEAD | #173 | لا |
@@ -335,9 +340,11 @@
 | `integration/unified-ui-design` | `47a21a90d654c79de5dc76a62be0363078040103` | MERGED_EXACT_HEAD | #10 | لا |
 | `integrations/live-acceptance-bundle-20261206` | `a2129e43dcdf9fe31f921360c1377a545c2bfa6f` | MERGED_EXACT_HEAD | #363 | لا |
 | `legal/rights-license-release-gate-20261206` | `72b565643aabf4cae50a5abbbc4edf94530fe6bd` | MERGED_EXACT_HEAD | #366 | لا |
-| `main` | `651a3a853a35769dbed7a2f0de4d0c8785e6c4d3` | PROTECTED_MAIN | الفرع المرجعي الحالي | نعم |
+| `main` | `e38f752b32eb4c7e59c58bea71a0e3f71c8b6d65` | PROTECTED_MAIN | الفرع المرجعي الحالي | نعم |
 | `memory/local-vector-rag-architecture-20261208` | `c831e1dd7e06019ebc5a56de28c16c9a8d658e2f` | CLOSED_UNMERGED_HEAD | #422 | لا |
-| `memory/vector-retrieval-acceptance-20261208` | `8bb5beea12667a9fede8d4c5fce3a473ee384eec` | OPEN_PR_HEAD | #445 | لا |
+| `memory/vector-retrieval-acceptance-20261208-on-e38f752` | `eef044e060d31131d2023552ffbd5a87bb0895b9` | OPEN_PR_HEAD | #453 | لا |
+| `memory/vector-retrieval-acceptance-20261208-rebased` | `e38f752b32eb4c7e59c58bea71a0e3f71c8b6d65` | NEEDS_COMPARE | لا يوجد تطابق SHA دقيق مع رأس PR في السجل المفحوص | لا |
+| `memory/vector-retrieval-acceptance-20261208` | `8bb5beea12667a9fede8d4c5fce3a473ee384eec` | CLOSED_UNMERGED_HEAD | #445 | لا |
 | `patch/keyboard-ctrl8-validation` | `62314778c536dcc49928a5d9311a1f5f04a980a6` | CLOSED_UNMERGED_HEAD | #302 | لا |
 | `patch/keyboard-validator-ctrl8-20261202` | `760a517dd73429b5cf8769537c15ba4daa2c017e` | CLOSED_UNMERGED_HEAD | #291 | لا |
 | `perf/field-capture-comparison-20261206` | `17d8ccc9798f37e7aa3f5ef7a7f85f867e9711d8` | MERGED_EXACT_HEAD | #352 | لا |
@@ -363,7 +370,7 @@
 | `refactor/search-browser-tool-executor-2026-11-13` | `dea41bcff73898bce28e2d0d6ba26100ec725d6a` | MERGED_EXACT_HEAD | #166 | لا |
 | `refactor/workspace-file-tool-executor-2026-11-13` | `7ea8a8df3411764cacec1f5943bbe6c6ac3bc990` | MERGED_EXACT_HEAD | #163 | لا |
 | `release/install-signing-acceptance-20261206` | `f2229910b65fd1e412d3f7f7abf8ff6f01a5e1d5` | MERGED_EXACT_HEAD | #365 | لا |
-| `release/integrate-semantic-speech-vector-acceptance-20261208` | `4583c957a1295db24b67d8590f1e74dd79128a17` | OPEN_PR_HEAD | #447 | لا |
+| `release/integrate-semantic-speech-vector-acceptance-20261208` | `4583c957a1295db24b67d8590f1e74dd79128a17` | CLOSED_UNMERGED_HEAD | #447 | لا |
 | `release/windows-live-acceptance-runner` | `496587893d48da96d69b8dd640cb78698ac6b37d` | MERGED_EXACT_HEAD | #62 | لا |
 | `rewrite/phase-c-auth-test-clean` | `578060a328504d913ce9d7228dae74b0d98f8851` | NEEDS_COMPARE | لا يوجد تطابق SHA دقيق مع رأس PR في السجل المفحوص | لا |
 | `security/add-responsible-disclosure-policy` | `a55c69ccf3d7141d5f1b9de59296ec1e793dcf04` | MERGED_EXACT_HEAD | #23 | لا |
@@ -384,7 +391,9 @@
 | `security/visible-escape-untrusted-formatting-20261206` | `a9d4e337f0ca6ecd9e85e82c4aade972c4249421` | MERGED_EXACT_HEAD | #360 | لا |
 | `speech/ar-msa-rebased-on-acceptance-20261207` | `35c8793b620edfc2853b58595009fbaf50f44ed1` | CLOSED_UNMERGED_HEAD | #385 | لا |
 | `speech/conversation-topic-continuity-20261207` | `d5b2eb71efd5964ed21fb0c7bb16e6c4a65d1ea7` | CLOSED_UNMERGED_HEAD | #377 | لا |
-| `speech/duplex-frame-processing-contract-20261208` | `9488cb0587b82f28f338849f73300c25ce89320b` | OPEN_PR_HEAD | #446 | لا |
+| `speech/duplex-frame-processing-contract-20261208-on-e38f752` | `6cad1799dd27f68d782a7328981a7b9bf0e2a24b` | OPEN_PR_HEAD | #454 | لا |
+| `speech/duplex-frame-processing-contract-20261208-rebased` | `e38f752b32eb4c7e59c58bea71a0e3f71c8b6d65` | NEEDS_COMPARE | لا يوجد تطابق SHA دقيق مع رأس PR في السجل المفحوص | لا |
+| `speech/duplex-frame-processing-contract-20261208` | `9488cb0587b82f28f338849f73300c25ce89320b` | CLOSED_UNMERGED_HEAD | #446 | لا |
 | `speech/fail-closed-asr-coverage-20261208` | `043581f5894a8db4772ae55fa28cb8beb7685406` | MERGED_EXACT_HEAD | #419 | لا |
 | `speech/full-duplex-aec-vad-architecture-20261208` | `ddc4dc666394701173e5b9cffa38bec80687f99b` | CLOSED_UNMERGED_HEAD | #420 | لا |
 | `speech/microphone-hardware-acceptance-20261206` | `2375589f3cb83c02be14429dc876464e23679519` | MERGED_EXACT_HEAD | #369 | لا |
@@ -463,7 +472,7 @@
 | `vision/local-frame-motion-analysis-20261206` | `f58d287d584a595791f8eaf241f53a05a6be7750` | MERGED_EXACT_HEAD | #355 | لا |
 | `vision/local-motion-region-tracking-20261206` | `4736162ad5a78750a88f74e53ecbeac629e25a80` | MERGED_EXACT_HEAD | #368 | لا |
 | `vision/semantic-understanding-architecture-20261208` | `23156072b4120bcde8ca132abb18678af5cff892` | CLOSED_UNMERGED_HEAD | #421 | لا |
-| `vision/semantic-vision-acceptance-validator-20261208` | `c3b786ec98f818226ceaa5cc4b5b4651226ea1c3` | OPEN_PR_HEAD | #443 | لا |
+| `vision/semantic-vision-acceptance-validator-20261208` | `c3b786ec98f818226ceaa5cc4b5b4651226ea1c3` | MERGED_EXACT_HEAD | #443 | لا |
 | `vision/structured-local-vision-response-20261206` | `3278d7625fe4ce5d740a5a26db0e3975fd0c35fd` | MERGED_EXACT_HEAD | #359 | لا |
 | `vision/wire-local-camera-analysis-actions-20261207` | `7958f98e7944398b9225a6bced5b6ecb9ee5d9bb` | CLOSED_UNMERGED_HEAD | #373 | لا |
 | `vision/wire-local-camera-analysis-actions-20261208b` | `b6d372f3213414a4e476fcfa276c46319d73d79e` | MERGED_EXACT_HEAD | #396 | لا |
