@@ -155,7 +155,7 @@ public sealed class SpeechDuplexFrameProcessingTests
             "A partially produced buffer must be cleared when AEC fails.");
 
         using var retry = processor.ProcessFrame(frame, new short[frame.Length], true, false);
-        Assert.IsTrue(retry.CleanedSamples.Span.All(sample => sample == 222));
+        Assert.IsTrue(retry.CleanedSamples.Span.ToArray().All(sample => sample == 222));
         Assert.AreEqual(2, echoCanceller.CallCount,
             "A provider failure must not leave the processor permanently locked.");
     }
