@@ -23,6 +23,11 @@ class FullProductAcceptanceTests(unittest.TestCase):
             "reports": {key: f"{key}.json" for key in MODULE.REQUIRED_REPORTS},
         }
         self.assertEqual([], MODULE._validate_schema_bundle(manifest))
+        self.assertTrue({"semanticVision", "duplexAudio", "vectorRetrieval"}.issubset(MODULE.REQUIRED_REPORTS))
+        for required_key in ("semanticVision", "duplexAudio", "vectorRetrieval"):
+            invalid_manifest = json.loads(json.dumps(manifest))
+            invalid_manifest["reports"].pop(required_key)
+            self.assertTrue(MODULE._validate_schema_bundle(invalid_manifest), required_key)
         manifest["reports"].pop("microphone")
         self.assertTrue(MODULE._validate_schema_bundle(manifest))
 
