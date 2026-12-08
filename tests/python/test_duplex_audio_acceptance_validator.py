@@ -93,7 +93,7 @@ class DuplexAudioAcceptanceTests(unittest.TestCase):
         self.assertEqual([], MODULE.validate_report(self.payload, self.manifest_path, "a" * 40))
         summary = MODULE.build_summary(self.payload)
         self.assertEqual(2, summary["localeCoverage"]["ar-EG"])
-        self.assertEqual(4, summary["localeCoverage"]["mixed"])
+        self.assertEqual(2, summary["localeCoverage"]["mixed"])
         self.assertEqual(20.0, summary["worstCaseMetrics"]["minimumErleDb"])
 
     def test_rejects_wrong_application_commit(self):
