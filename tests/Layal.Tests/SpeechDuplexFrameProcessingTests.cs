@@ -118,6 +118,48 @@ public sealed class SpeechDuplexFrameProcessingTests
         Assert.AreEqual(1, vad.CallCount);
     }
 
+    [TestMethod]
+    public void ClearsIntermediateBufferAfterVadFailureAndReleasesProcessingGate()
+    {
+        var detector = new ThrowOnceActivityDetector();
+        var processor = new SpeechDuplexFrameProcessor(new FakeEchoCanceller(), detector);
+        var frame = Enumerable.Repeat((short)321, SpeechDuplexFrameProcessor.RequiredSamplesPerFrame).ToArray();
+
+        Assert.ThrowsExactly<InvalidOperationException>(() =>
+            processor.ProcessFrame(frame, new short[frame.Length], true, false));
+
+        Assert.IsTrue(detector.LastFrame.HasValue);
+        Assert.IsTrue(detector.LastFrame.Value.Span.ToArray().All(sample => sample == 0),
+            "The intermediate audio buffer must be cleared when VAD fails.");
+
+        using var retry = processor.ProcessFrame(frame, new short[frame.Length], true, false);
+        Assert.IsTrue(retry.SpeechDetected);
+        Assert.AreEqual(2, detector.CallCount,
+            "A provider failure must not leave the processor permanently locked.");
+    }
+
+    [TestMethod]
+    public void ClearsIntermediateBufferAfterAecFailureAndReleasesProcessingGate()
+    {
+        var echoCanceller = new ThrowOnceEchoCanceller();
+        var processor = new SpeechDuplexFrameProcessor(
+            echoCanceller,
+            new FakeActivityDetector(new SpeechActivityDetectionResult(true, 0.8)));
+        var frame = Enumerable.Repeat((short)222, SpeechDuplexFrameProcessor.RequiredSamplesPerFrame).ToArray();
+
+        Assert.ThrowsExactly<InvalidOperationException>(() =>
+            processor.ProcessFrame(frame, new short[frame.Length], true, false));
+
+        Assert.IsTrue(echoCanceller.LastOutput.HasValue);
+        Assert.IsTrue(echoCanceller.LastOutput.Value.Span.ToArray().All(sample => sample == 0),
+            "A partially produced buffer must be cleared when AEC fails.");
+
+        using var retry = processor.ProcessFrame(frame, new short[frame.Length], true, false);
+        Assert.IsTrue(retry.CleanedSamples.Span.All(sample => sample == 222));
+        Assert.AreEqual(2, echoCanceller.CallCount,
+            "A provider failure must not leave the processor permanently locked.");
+    }
+
     private sealed class FakeEchoCanceller : ISpeechEchoCanceller
     {
         public int CallCount { get; private set; }
@@ -149,4 +191,38 @@ public sealed class SpeechDuplexFrameProcessingTests
             return _result;
         }
     }
+    private sealed class ThrowOnceActivityDetector : ISpeechActivityDetector
+    {
+        public int CallCount { get; private set; }
+        public ReadOnlyMemory<short>? LastFrame { get; private set; }
+
+        public SpeechActivityDetectionResult Detect(ReadOnlyMemory<short> cleanedAudioFrame, int sampleRateHz)
+        {
+            CallCount++;
+            LastFrame = cleanedAudioFrame;
+            if (CallCount == 1)
+                throw new InvalidOperationException("Injected VAD failure.");
+            return new SpeechActivityDetectionResult(true, 0.8);
+        }
+    }
+
+    private sealed class ThrowOnceEchoCanceller : ISpeechEchoCanceller
+    {
+        public int CallCount { get; private set; }
+        public Memory<short>? LastOutput { get; private set; }
+
+        public void Process(
+            ReadOnlyMemory<short> microphoneFrame,
+            ReadOnlyMemory<short> renderReferenceFrame,
+            Memory<short> cleanedOutputFrame,
+            int sampleRateHz)
+        {
+            CallCount++;
+            LastOutput = cleanedOutputFrame;
+            cleanedOutputFrame.Span.Fill(222);
+            if (CallCount == 1)
+                throw new InvalidOperationException("Injected AEC failure.");
+        }
+    }
+
 }
