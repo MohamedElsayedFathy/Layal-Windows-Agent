@@ -296,6 +296,39 @@ public sealed class SpeechLanguageEngineTests
     }
 
     [TestMethod]
+    public void DialogueSessionKeepsBoundedInMemoryContextAndOnlyUserSelectsTopic()
+    {
+        var session = new DialogueSession(_engine);
+        session.AddUserTurn("خلينا نتكلم عن التكنولوجيا.");
+        var selectedTopic = session.CurrentTopicId;
+        Assert.IsNotNull(selectedTopic);
+
+        session.AddAssistantTurn("التكنولوجيا موضوع مهم في التكنولوجيا.");
+        Assert.AreEqual(selectedTopic, session.CurrentTopicId);
+
+        for (var index = 0; index < DialogueSession.MaximumTurns + 5; index++)
+            session.AddUserTurn("إزيك، خلينا نتكلم عن التكنولوجيا.");
+
+        Assert.AreEqual(DialogueSession.MaximumTurns, session.Turns.Count);
+        session.Clear();
+        Assert.AreEqual(0, session.Turns.Count);
+        Assert.IsNull(session.CurrentTopicId);
+    }
+
+    [TestMethod]
+    public void ReferenceResponderUsesPreviousTopicForExplicitFollowUpOnly()
+    {
+        var responder = new SpeechLanguageReferenceResponder(_engine);
+        var session = new DialogueSession(_engine);
+        session.AddUserTurn("خلينا نتكلم عن التكنولوجيا.");
+
+        Assert.IsTrue(responder.TryRespond("احكيلي أكتر", true, session, out var followUp));
+        StringAssert.Contains(followUp, "التكنولوجيا");
+
+        Assert.IsFalse(responder.TryRespond("تمام", true, null, out _));
+    }
+
+    [TestMethod]
     public async Task RuntimeUsesInjectedProvidersForRecognitionAndSynthesis()
     {
         var provider = new FakeSpeechProvider("إزيك");
