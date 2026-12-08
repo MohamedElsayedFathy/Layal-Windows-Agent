@@ -105,7 +105,7 @@
     },
     {
       "id": "msa-001",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يرجى مراجعة المستند قبل اعتماده وإرساله.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -115,7 +115,7 @@
     },
     {
       "id": "msa-002",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "هل يمكنك توضيح الخطوة الأخيرة بمزيد من التفصيل؟",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -125,7 +125,7 @@
     },
     {
       "id": "msa-003",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يجب حفظ نسخة احتياطية قبل تعديل الملفات.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -135,7 +135,7 @@
     },
     {
       "id": "msa-004",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "لم يبدأ التسجيل لأن إذن استخدام الميكروفون غير متاح.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -145,7 +145,7 @@
     },
     {
       "id": "msa-005",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تعمل الخدمة محليًا دون إرسال البيانات إلى خادم خارجي.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -155,7 +155,7 @@
     },
     {
       "id": "msa-006",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "سأرسل النتيجة بعد التحقق من جميع الاختبارات.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -605,7 +605,7 @@
     },
     {
       "id": "msa-011",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تبدأ عملية التحديث بعد إغلاق جميع التطبيقات المفتوحة.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -615,7 +615,7 @@
     },
     {
       "id": "msa-012",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يرجى إدخال رمز التحقق ثم متابعة الخطوات الظاهرة.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -625,7 +625,7 @@
     },
     {
       "id": "msa-013",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "لا يمكن استعادة الملف بعد حذفه نهائيًا من سلة المحذوفات.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -635,7 +635,7 @@
     },
     {
       "id": "msa-014",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تختلف جودة التسجيل باختلاف الميكروفون والبيئة المحيطة.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -645,7 +645,7 @@
     },
     {
       "id": "msa-015",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "ينبغي الاحتفاظ بنسخة أصلية قبل إجراء أي تعديل.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -655,7 +655,7 @@
     },
     {
       "id": "msa-016",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تأكد من أن الاتصال بالشبكة مستقر قبل بدء التنزيل.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -665,7 +665,7 @@
     },
     {
       "id": "msa-017",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تعرض الشاشة رسالة توضح سبب تعذر إكمال العملية.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -675,7 +675,7 @@
     },
     {
       "id": "msa-018",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يمكن للمستخدم إيقاف التسجيل مؤقتًا ثم استئنافه لاحقًا.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -685,7 +685,7 @@
     },
     {
       "id": "msa-019",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تُحفظ النتائج محليًا ولا تُرسل إلى خدمة خارجية.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -695,7 +695,7 @@
     },
     {
       "id": "msa-020",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يرجى قراءة التعليمات كاملة قبل الموافقة على جمع البيانات.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -705,7 +705,7 @@
     },
     {
       "id": "msa-021",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تتضمن المراجعة التحقق من الأسماء والأرقام وعلامات النفي.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -715,7 +715,7 @@
     },
     {
       "id": "msa-022",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يجب ألا يحتوي اسم الملف على معلومات تحدد هوية المتحدث.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -725,7 +725,7 @@
     },
     {
       "id": "msa-023",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تُقارن النماذج باستخدام مجموعة التسجيلات المرجعية نفسها.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -735,7 +735,7 @@
     },
     {
       "id": "msa-024",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "إذا انقطع التيار الكهربائي، فتحقق من سلامة الملفات قبل المتابعة.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -745,7 +745,7 @@
     },
     {
       "id": "msa-025",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تعتمد صلاحية النتيجة على دقة النص المرجعي ومراجعة التسجيل.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -755,7 +755,7 @@
     },
     {
       "id": "msa-026",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يمكن تغيير اللغة من قائمة الإعدادات في أعلى النافذة.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -765,7 +765,7 @@
     },
     {
       "id": "msa-027",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "لن يبدأ الاختبار ما لم تكن جميع المتطلبات الأساسية متاحة.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -775,7 +775,7 @@
     },
     {
       "id": "msa-028",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تُرسل الملاحظات إلى مسؤول المشروع عبر وسيلة التواصل المحددة.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -785,7 +785,7 @@
     },
     {
       "id": "msa-029",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يرجى الانتظار حتى يكتمل فحص الملفات قبل إغلاق التطبيق.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -795,7 +795,7 @@
     },
     {
       "id": "msa-030",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يجب توثيق وقت الموافقة الفعلي بصورة مستقلة عن وقت التسجيل.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -805,7 +805,7 @@
     },
     {
       "id": "msa-031",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تحتوي هذه الصفحة على ملخص الخطوات والنتائج والتحذيرات.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -815,7 +815,7 @@
     },
     {
       "id": "msa-032",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "لا تستخدم بيانات أشخاص آخرين دون الحصول على إذن صريح.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -825,7 +825,7 @@
     },
     {
       "id": "msa-033",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تُعد هذه العينة غير صالحة إذا تداخل معها صوت متحدث آخر.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -835,7 +835,7 @@
     },
     {
       "id": "msa-034",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يعرض التقرير متوسط زمن الاستجابة واستهلاك الذاكرة والمعالج.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -845,7 +845,7 @@
     },
     {
       "id": "msa-035",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يمكن تصدير الجدول بصيغة مناسبة للمراجعة دون تضمين بيانات الهوية.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -855,7 +855,7 @@
     },
     {
       "id": "msa-036",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تتطلب المقارنة العادلة تثبيت إصدار النموذج وإعدادات التشغيل.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -865,7 +865,7 @@
     },
     {
       "id": "msa-037",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يُراجع النص وفق الكلمات المنطوقة، لا وفق الصياغة المتوقعة.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -875,7 +875,7 @@
     },
     {
       "id": "msa-038",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "يرجى تحديد المجلد المحلي الذي يحتوي على ملفات التسجيل.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -885,7 +885,7 @@
     },
     {
       "id": "msa-039",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "تظل حالة المراجعة معلقة حتى يستمع المراجع إلى التسجيل كاملًا.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
@@ -895,7 +895,7 @@
     },
     {
       "id": "msa-040",
-      "locale": "ar",
+      "locale": "ar-MSA",
       "referenceText": "لا تعني نتيجة الاختبار الناجحة اعتماد الميزة للاستخدام الإنتاجي.",
       "audioAsset": null,
       "recordingStatus": "not-recorded",
