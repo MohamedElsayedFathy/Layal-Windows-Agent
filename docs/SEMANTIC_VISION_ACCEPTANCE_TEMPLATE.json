@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "testedCommitSha": "",
+  "model": {
+    "provider": "local",
+    "modelId": "",
+    "revision": "",
+    "sha256": "",
+    "licenseStatus": "PENDING",
+    "licenseReference": "",
+    "networkAccess": false,
+    "dataUploaded": false
+  },
+  "evaluation": {
+    "cases": [
+      {
+        "caseId": "",
+        "captureMode": "consented-static",
+        "imageSha256": "",
+        "latencyMs": null,
+        "predictions": [
+          {
+            "predictionId": "",
+            "label": "",
+            "confidence": null
+          }
+        ],
+        "reviewers": [
+          {
+            "reviewerId": "reviewer-001",
+            "groundTruthLabels": [],
+            "supportedPredictionIds": []
+          },
+          {
+            "reviewerId": "reviewer-002",
+            "groundTruthLabels": [],
+            "supportedPredictionIds": []
+          }
+        ]
+      }
+    ]
+  },
+  "policy": {
+    "status": "PENDING",
+    "approvedBy": "",
+    "approvedAtUtc": "",
+    "approvalReference": "",
+    "minimumCasesPerMode": null,
+    "minimumPrecision": null,
+    "minimumRecall": null,
+    "maximumUnsupportedClaimRate": null,
+    "maximumLatencyMs": null
+  }
+}
