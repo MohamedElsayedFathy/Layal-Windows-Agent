@@ -35,6 +35,9 @@ REQUIRED_REPORTS = {
     "performanceComparison",
     "legalDecision",
     "qualityThresholds",
+    "semanticVision",
+    "duplexAudio",
+    "vectorRetrieval",
 }
 ASR_LOCALES = {"ar-EG", "ar-MSA", "en", "mixed"}
 MINIMUM_ASR_RECORDED_CASES_PER_LOCALE = 30
@@ -523,7 +526,7 @@ def _validate_schema_bundle(manifest: object) -> list[str]:
         errors.append("testedCommitSha must be a full 40-character Git SHA.")
     reports = manifest.get("reports")
     if not isinstance(reports, dict) or set(reports) != REQUIRED_REPORTS:
-        errors.append("reports must contain exactly the documented accessibility, camera, microphone, integration, storage, release, ASR, TTS, performance, legal, and threshold paths.")
+        errors.append("reports must contain exactly the accessibility, camera, microphone, integration, storage, release, ASR, TTS, performance, legal, threshold, semantic-vision, duplex-audio, and vector-retrieval evidence paths.")
     return errors
 
 
@@ -576,6 +579,33 @@ def validate_bundle(manifest: object, manifest_path: Path) -> tuple[dict[str, An
         except Exception as error:
             errors.append(f"{key}: {error}")
             summary["gates"][key] = "FAIL"
+
+    # These validators are supplied by separate, independently reviewable patches.
+    # Keep the aggregate fail-closed: a full product PASS requires each report and module.
+    evidence_validators = {
+        "semanticVision": ("validate_semantic_vision_acceptance.py", "semantic-vision"),
+        "duplexAudio": ("validate_duplex_audio_acceptance.py", "duplex-audio"),
+        "vectorRetrieval": ("validate_vector_retrieval_acceptance.py", "vector-retrieval"),
+    }
+    for key, (filename, gate_name) in evidence_validators.items():
+        try:
+            evidence_payload = load_json(paths[key], f"{gate_name} acceptance report")
+            module = _load_module(
+                f"layal_full_acceptance_{gate_name.replace('-', '_')}",
+                REPO_ROOT / "tools" / "evaluation" / filename,
+            )
+            if key == "duplexAudio":
+                report_errors = module.validate_report(evidence_payload, paths[key], tested_sha)
+            else:
+                report_errors = module.validate_report(evidence_payload, tested_sha)
+            if report_errors:
+                errors.extend(f"{gate_name}: {item}" for item in report_errors)
+                summary["gates"][gate_name] = "FAIL"
+            else:
+                summary["gates"][gate_name] = "PASS"
+        except Exception as error:
+            errors.append(f"{gate_name}: {error}")
+            summary["gates"][gate_name] = "FAIL"
 
     asr_report = None
     asr_manifest_payload = None
