@@ -39,6 +39,11 @@ public partial class VisionCameraWindow : System.Windows.Window
     private byte[]? _latestJpeg;
     private byte[]? _lastApprovedMotionFrame;
     private readonly LocalMotionRegionTracker _motionRegionTracker = new();
+    private readonly LocalMotionTrackingSession _motionTrackingSession = new();
+    private CancellationTokenSource _motionTrackingCancellation = new();
+    private Task? _motionTrackingTask;
+    private bool _motionTrackingInProgress;
+    private DateTimeOffset _nextMotionAnalysisUtc;
     private bool _captureReady;
     private bool _frameReadInProgress;
     private Task<byte[]?>? _frameReadTask;
@@ -91,6 +96,11 @@ public partial class VisionCameraWindow : System.Windows.Window
             : (_isArabic ? "النطق التلقائي غير متاح؛ جهّز الصوت المحلي" : "Automatic speech unavailable; set up local speech");
         ScanSurroundingsButton.Content = _isArabic ? "وصف المكان محليًا" : "Describe surroundings locally";
         AnalyzeSceneSignalsButton.Content = _isArabic ? "تحليل بنية المشهد" : "Analyze scene structure";
+        MotionTrackingCheckBox.Content = _isArabic ? "تتبع الحركة محليًا" : "Track motion locally";
+        AutomationProperties.SetHelpText(MotionTrackingCheckBox, _isArabic
+            ? "بعد موافقة مستقلة، يقارن إطارات الكاميرا محليًا بحد أقصى مرتين في الثانية. لا يحفظ الصور ولا يرسلها إلى نموذج أو شبكة، ولا يتعرف على الأشخاص أو الأشياء."
+            : "After separate consent, compares camera frames locally at no more than two frames per second. Images are not saved or sent to a model or network; people and objects are not identified.");
+        MotionTrackingCheckBox.IsEnabled = false;
         ContinuousObservationCheckBox.IsEnabled = _localVisionAvailable;
         AnalyzeCurrentFrameButton.IsEnabled = false;
         AnalyzeSceneSignalsButton.IsEnabled = false;
@@ -395,6 +405,9 @@ public partial class VisionCameraWindow : System.Windows.Window
             bitmap.EndInit();
             bitmap.Freeze();
             CameraPreview.Source = bitmap;
+            MotionTrackingCheckBox.IsEnabled = true;
+            if (MotionTrackingCheckBox.IsChecked == true && !_motionTrackingInProgress)
+                _motionTrackingTask = UpdateMotionTrackingAsync(bytes);
             AnalyzeCurrentFrameButton.IsEnabled = _localVisionAvailable;
             AnalyzeSceneSignalsButton.IsEnabled = true;
             ScanSurroundingsButton.IsEnabled = _localVisionAvailable;
@@ -557,6 +570,7 @@ public partial class VisionCameraWindow : System.Windows.Window
         }
 
         StopCameraRecording();
+        StopMotionTracking(resetCheckbox: true);
         _switchingSource = true;
         ConnectNetworkCameraButton.IsEnabled = false;
         ScanNetworkCamerasButton.IsEnabled = false;
@@ -694,6 +708,7 @@ public partial class VisionCameraWindow : System.Windows.Window
         if (_switchingSource || !PrivacyShieldPolicy.CanStartCapture(
                 AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting)) return;
         StopCameraRecording();
+        StopMotionTracking(resetCheckbox: true);
         _switchingSource = true;
         UseLocalCameraButton.IsEnabled = false;
         ConnectNetworkCameraButton.IsEnabled = false;
@@ -774,6 +789,7 @@ public partial class VisionCameraWindow : System.Windows.Window
     public void StopForPrivacyShield()
     {
         StopCameraRecording();
+        StopMotionTracking(resetCheckbox: true);
         _isClosing = true;
         _captureReady = false;
         _lifetimeCancellation.Cancel();
@@ -793,6 +809,8 @@ public partial class VisionCameraWindow : System.Windows.Window
 
     private void ClearLatestFrame(bool resetMotionHistory = true)
     {
+        if (resetMotionHistory)
+            StopMotionTracking(resetCheckbox: true);
         PrivacyShieldPolicy.ClearCapturedBuffer(_latestJpeg);
         _latestJpeg = null;
         if (resetMotionHistory)
@@ -809,6 +827,8 @@ public partial class VisionCameraWindow : System.Windows.Window
             AnalyzeSceneSignalsButton.IsEnabled = false;
         if (ScanSurroundingsButton is not null)
             ScanSurroundingsButton.IsEnabled = false;
+        if (MotionTrackingCheckBox is not null)
+            MotionTrackingCheckBox.IsEnabled = false;
     }
 
     public void StopAutomaticObservation()
@@ -927,6 +947,141 @@ public partial class VisionCameraWindow : System.Windows.Window
         }
 
         AnalyzeRequested?.Invoke(_latestJpeg.ToArray());
+    }
+
+    private void MotionTrackingCheckBox_Click(object sender, RoutedEventArgs e)
+    {
+        if (MotionTrackingCheckBox.IsChecked != true)
+        {
+            StopMotionTracking(resetCheckbox: false);
+            CameraStatusText.Text = _isArabic
+                ? "تم إيقاف تتبع الحركة ومسح حالته المؤقتة."
+                : "Motion tracking stopped and its temporary state was cleared.";
+            return;
+        }
+
+        if (!_captureReady || _isClosing || _latestJpeg is not { Length: > 0 } ||
+            !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+        {
+            MotionTrackingCheckBox.IsChecked = false;
+            StopMotionTracking(resetCheckbox: false);
+            CameraStatusText.Text = _isArabic
+                ? "شغّل الكاميرا وأوقف درع الخصوصية قبل بدء تتبع الحركة."
+                : "Start the camera and turn off the privacy shield before tracking motion.";
+            return;
+        }
+
+        if (_motionTrackingTask is { IsCompleted: false })
+        {
+            MotionTrackingCheckBox.IsChecked = false;
+            CameraStatusText.Text = _isArabic
+                ? "جارٍ إيقاف تحليل سابق؛ أعد تفعيل التتبع بعد اكتمال الإيقاف."
+                : "A previous analysis is still stopping; enable tracking again after it finishes.";
+            return;
+        }
+
+        var consent = LayalDialogService.Show(this,
+            _isArabic
+                ? "ستقارن ليال إطارات متتابعة من الكاميرا محليًا لاكتشاف مناطق تغير هندسية فقط، بحد أقصى مرتين في الثانية. لن تحفظ الصور أو ترسلها إلى نموذج أو شبكة. النتائج لا تحدد هوية شخص أو شيء ولا تصنف النشاط. يتم مسح الحالة المؤقتة عند الإيقاف أو تغيير الكاميرا أو تفعيل درع الخصوصية أو إغلاق النافذة. هل توافق؟"
+                : "Layal will compare consecutive camera frames locally to detect geometric change regions only, at no more than two frames per second. Images will not be saved or sent to a model or network. Results do not identify people or objects or classify activity. Temporary state is cleared when tracking stops, the camera changes, Privacy Shield is enabled, or the window closes. Do you consent?",
+            _isArabic ? "موافقة تتبع الحركة محليًا" : "Consent to local motion tracking",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+        if (consent != MessageBoxResult.Yes ||
+            !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+        {
+            MotionTrackingCheckBox.IsChecked = false;
+            StopMotionTracking(resetCheckbox: false);
+            CameraStatusText.Text = _isArabic
+                ? "لم يبدأ تتبع الحركة؛ لم تُمنح الموافقة."
+                : "Motion tracking did not start; consent was not granted.";
+            return;
+        }
+
+        _motionTrackingCancellation.Dispose();
+        _motionTrackingCancellation = new CancellationTokenSource();
+        _motionTrackingSession.Reset();
+        _nextMotionAnalysisUtc = DateTimeOffset.MinValue;
+        CameraStatusText.Text = _isArabic
+            ? "تتبع هندسي محلي نشط؛ جارٍ تجهيز الإطار المرجعي."
+            : "Local geometric motion tracking is active; building the baseline frame.";
+    }
+
+    private void StopMotionTracking(bool resetCheckbox)
+    {
+        if (resetCheckbox && MotionTrackingCheckBox is not null)
+            MotionTrackingCheckBox.IsChecked = false;
+        _motionTrackingCancellation.Cancel();
+        _motionTrackingSession.Reset();
+        _nextMotionAnalysisUtc = DateTimeOffset.MinValue;
+    }
+
+    private async Task UpdateMotionTrackingAsync(byte[] encodedFrame)
+    {
+        if (MotionTrackingCheckBox.IsChecked != true || _motionTrackingInProgress ||
+            !_captureReady || _isClosing ||
+            !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+            return;
+
+        var now = DateTimeOffset.UtcNow;
+        if (now < _nextMotionAnalysisUtc)
+            return;
+
+        var source = _capture;
+        if (source is null)
+            return;
+
+        _nextMotionAnalysisUtc = now.AddMilliseconds(500);
+        _motionTrackingInProgress = true;
+        var frameCopy = encodedFrame.ToArray();
+        var motionToken = _motionTrackingCancellation.Token;
+        try
+        {
+            var report = await Task.Run(
+                () => _motionTrackingSession.ProcessFrame(frameCopy, motionToken),
+                motionToken);
+            if (_isClosing || MotionTrackingCheckBox.IsChecked != true ||
+                !_captureReady || !ReferenceEquals(source, _capture) ||
+                !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+                return;
+
+            if (report is null)
+            {
+                CameraStatusText.Text = _isArabic
+                    ? "تم تجهيز إطار مرجعي محلي؛ جارٍ مقارنة الإطارات التالية."
+                    : "Local baseline frame captured; subsequent frames will be compared.";
+                return;
+            }
+
+            var regions = report.Regions.Count == 0
+                ? (_isArabic ? "لا توجد مناطق حركة واضحة في هذه المقارنة." : "No clear motion regions in this comparison.")
+                : string.Join("؛ ", report.Regions.Select((region, index) => _isArabic
+                    ? $"منطقة مؤقتة {index + 1}: يسار {region.Region.Left:P0}، أعلى {region.Region.Top:P0}، عرض {region.Region.Width:P0}، ارتفاع {region.Region.Height:P0}"
+                    : $"Temporary region {index + 1}: left {region.Region.Left:P0}, top {region.Region.Top:P0}, width {region.Region.Width:P0}, height {region.Region.Height:P0}"));
+
+            CameraStatusText.Text = _isArabic
+                ? $"تتبع حركة هندسي محلي — تغير البكسلات {report.ChangedPixelPercent:F1}%، المناطق النشطة {report.Regions.Count}. {regions} هذه مناطق مؤقتة وليست أسماء أشياء أو أشخاص."
+                : $"Local geometric motion tracking — changed pixels {report.ChangedPixelPercent:F1}%, active regions {report.Regions.Count}. {regions} These temporary regions are not object or person labels.";
+        }
+        catch (OperationCanceledException) when (motionToken.IsCancellationRequested || _lifetimeToken.IsCancellationRequested || _isClosing)
+        {
+            // The source switch, privacy stop, or window close owns cleanup.
+        }
+        catch (Exception exception)
+        {
+            if (!_isClosing && ReferenceEquals(source, _capture))
+            {
+                CameraStatusText.Text = (_isArabic
+                    ? "تعذر تحليل الحركة محليًا: "
+                    : "Local motion analysis failed: ") + SafeCameraError(exception);
+                StopMotionTracking(resetCheckbox: true);
+            }
+        }
+        finally
+        {
+            PrivacyShieldPolicy.ClearCapturedBuffer(frameCopy);
+            _motionTrackingInProgress = false;
+        }
     }
 
     private async void AnalyzeSceneSignalsButton_Click(object sender, RoutedEventArgs e)
@@ -1188,6 +1343,7 @@ public partial class VisionCameraWindow : System.Windows.Window
     private async void VisionCameraWindow_Closed(object? sender, EventArgs e)
     {
         StopCameraRecording();
+        StopMotionTracking(resetCheckbox: true);
         _isClosing = true;
         _captureReady = false;
         _lifetimeCancellation.Cancel();
@@ -1200,6 +1356,13 @@ public partial class VisionCameraWindow : System.Windows.Window
         _observationTimer.Tick -= ObservationTimer_Tick;
         if (ContinuousObservationCheckBox.IsChecked == true)
             AutomaticObservationChanged?.Invoke(false);
+        var motionTask = _motionTrackingTask;
+        if (motionTask is not null)
+        {
+            try { await motionTask; } catch { }
+        }
+        _motionTrackingSession.Dispose();
+        _motionTrackingCancellation.Dispose();
         var currentRead = _frameReadTask;
         if (currentRead is not null)
         {
