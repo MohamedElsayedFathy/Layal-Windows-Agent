@@ -12614,7 +12614,7 @@
         "doctor"
       ],
       "promptsArabicFusha": [
-        "What should I prepare before an appointment?",
+        "ما الذي ينبغي تجهيزه قبل الموعد الطبي؟",
         "كيف تصف تجربتك في هذا المجال؟"
       ],
       "promptsEgyptian": [
@@ -12622,8 +12622,8 @@
         "إيه أكتر حاجة بتهمك في الموضوع ده؟"
       ],
       "promptsEnglish": [
-        null,
-        "What would you improve in this area?"
+        "What should I prepare before a medical appointment?",
+        "Which part of the appointment process matters most to you?"
       ]
     },
     {
@@ -12641,7 +12641,7 @@
         "statement"
       ],
       "promptsArabicFusha": [
-        "Which payment method is suitable?",
+        "ما وسيلة الدفع الأنسب لهذه المعاملة؟",
         "كيف تصف تجربتك في هذا المجال؟"
       ],
       "promptsEgyptian": [
@@ -12649,8 +12649,8 @@
         "إيه أكتر حاجة بتهمك في الموضوع ده؟"
       ],
       "promptsEnglish": [
-        null,
-        "What would you improve in this area?"
+        "Which payment method is best suited to this transaction?",
+        "What helps you feel confident when making a payment?"
       ]
     },
     {
@@ -12668,7 +12668,7 @@
         "queue"
       ],
       "promptsArabicFusha": [
-        "Which documents are required for this service?",
+        "ما المستندات المطلوبة لإتمام هذه الخدمة؟",
         "كيف تصف تجربتك في هذا المجال؟"
       ],
       "promptsEgyptian": [
@@ -12676,8 +12676,8 @@
         "إيه أكتر حاجة بتهمك في الموضوع ده؟"
       ],
       "promptsEnglish": [
-        null,
-        "What would you improve in this area?"
+        "Which documents are required to complete this service?",
+        "How could this public service become easier to access?"
       ]
     },
     {
@@ -12695,7 +12695,7 @@
         "urgent help"
       ],
       "promptsArabicFusha": [
-        "How can I describe my location in an emergency?",
+        "كيف يمكن وصف الموقع بدقة عند طلب المساعدة؟",
         "كيف تصف تجربتك في هذا المجال؟"
       ],
       "promptsEgyptian": [
@@ -12703,8 +12703,8 @@
         "إيه أكتر حاجة بتهمك في الموضوع ده؟"
       ],
       "promptsEnglish": [
-        null,
-        "What would you improve in this area?"
+        "How can I describe my location accurately when requesting help?",
+        "What information is most useful when contacting emergency services?"
       ]
     },
     {
@@ -12722,7 +12722,7 @@
         "waste"
       ],
       "promptsArabicFusha": [
-        "What habit can help reduce waste?",
+        "ما العادة التي تساعد على تقليل النفايات؟",
         "كيف تصف تجربتك في هذا المجال؟"
       ],
       "promptsEgyptian": [
@@ -12730,8 +12730,8 @@
         "إيه أكتر حاجة بتهمك في الموضوع ده؟"
       ],
       "promptsEnglish": [
-        null,
-        "What would you improve in this area?"
+        "What habit can help reduce waste?",
+        "Which small change would make the biggest environmental difference?"
       ]
     },
     {
@@ -12749,7 +12749,7 @@
         "career"
       ],
       "promptsArabicFusha": [
-        "What skill would you like to develop?",
+        "ما المهارة التي ترغب في تطويرها لمسيرتك المهنية؟",
         "كيف تصف تجربتك في هذا المجال؟"
       ],
       "promptsEgyptian": [
@@ -12757,8 +12757,8 @@
         "إيه أكتر حاجة بتهمك في الموضوع ده؟"
       ],
       "promptsEnglish": [
-        null,
-        "What would you improve in this area?"
+        "Which skill would you like to develop for your career?",
+        "What would make a job interview more useful and fair?"
       ]
     },
     {
@@ -12776,7 +12776,7 @@
         "lease"
       ],
       "promptsArabicFusha": [
-        "What is important to review in a lease?",
+        "ما البنود التي ينبغي مراجعتها قبل توقيع عقد الإيجار؟",
         "كيف تصف تجربتك في هذا المجال؟"
       ],
       "promptsEgyptian": [
@@ -12784,8 +12784,8 @@
         "إيه أكتر حاجة بتهمك في الموضوع ده؟"
       ],
       "promptsEnglish": [
-        null,
-        "What would you improve in this area?"
+        "Which terms should be reviewed before signing a lease?",
+        "What would make rental agreements clearer?"
       ]
     },
     {
@@ -12803,7 +12803,7 @@
         "privacy"
       ],
       "promptsArabicFusha": [
-        "How can we share content without exposing private data?",
+        "كيف يمكن مشاركة المحتوى مع الحفاظ على الخصوصية؟",
         "كيف تصف تجربتك في هذا المجال؟"
       ],
       "promptsEgyptian": [
@@ -12811,8 +12811,8 @@
         "إيه أكتر حاجة بتهمك في الموضوع ده؟"
       ],
       "promptsEnglish": [
-        null,
-        "What would you improve in this area?"
+        "How can we share content while protecting privacy?",
+        "Which privacy setting do you review most often?"
       ]
     },
     {
@@ -12830,7 +12830,7 @@
         "cooking"
       ],
       "promptsArabicFusha": [
-        "What recipe do you enjoy preparing?",
+        "ما الوصفة التي تستمتع بتحضيرها؟",
         "كيف تصف تجربتك في هذا المجال؟"
       ],
       "promptsEgyptian": [
@@ -12838,8 +12838,8 @@
         "إيه أكتر حاجة بتهمك في الموضوع ده؟"
       ],
       "promptsEnglish": [
-        null,
-        "What would you improve in this area?"
+        "What recipe do you enjoy preparing?",
+        "Which ingredient or cooking technique would you like to learn?"
       ]
     }
   ],
