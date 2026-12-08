@@ -70,7 +70,19 @@ public sealed class NativeConversationEngine
         if (string.IsNullOrWhiteSpace(conversationId))
             return;
         lock (_dialogueSessionsSync)
+        {
             _dialogueSessions.Remove(conversationId);
+
+            // Remove stale order entries too. If the conversation is reopened,
+            // an old duplicate must not evict its new session prematurely.
+            var retained = _dialogueSessionOrder
+                .Where(id => !string.Equals(id, conversationId, StringComparison.Ordinal) &&
+                             _dialogueSessions.ContainsKey(id))
+                .ToArray();
+            _dialogueSessionOrder.Clear();
+            foreach (var id in retained)
+                _dialogueSessionOrder.Enqueue(id);
+        }
     }
 
     public void ClearConversationContexts()
