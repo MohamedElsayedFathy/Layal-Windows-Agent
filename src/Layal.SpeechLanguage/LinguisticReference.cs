@@ -84,6 +84,19 @@ public sealed class LinguisticReference
         if (document.SchemaVersion != 2)
             throw new InvalidDataException($"Unsupported linguistic reference schema version: {document.SchemaVersion}.");
 
+        var integrityErrors = LinguisticReferenceIntegrityValidator.Validate(
+            document.ReferenceVersion,
+            document.CoverageNote,
+            document.Entries,
+            document.Topics,
+            document.GrammarRules,
+            document.DialoguePatterns,
+            document.VerbParadigms);
+        if (integrityErrors.Count > 0)
+            throw new InvalidDataException(
+                "The embedded linguistic reference failed integrity validation: " +
+                string.Join("; ", integrityErrors.Take(12)));
+
         return new LinguisticReference(
             document.Entries ?? new List<LinguisticEntry>(),
             document.Topics ?? new List<ConversationTopic>(),
