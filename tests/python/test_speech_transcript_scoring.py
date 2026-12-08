@@ -240,6 +240,31 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
         pending_review["referenceReview"]["status"] = "pending"
         self.assertFalse(MODULE._is_scoring_eligible(pending_review))
 
+    def test_scoring_rejects_missing_engine_hypothesis_instead_of_lowering_denominator(self):
+        first = self.recorded_case()
+        second = self.recorded_case()
+        second["id"] = "eg-recorded-002"
+        second["referenceText"] = "أنا موافق على الرقم 43"
+        second["hypotheses"] = {}
+
+        with self.assertRaisesRegex(ValueError, "Missing ASR hypotheses.*eg-recorded-002"):
+            MODULE.build_scoring_totals([first, second], ["whisper_cpp_base"])
+
+    def test_scoring_counts_explicit_empty_hypothesis_as_deletions(self):
+        case = self.recorded_case()
+        case["hypotheses"]["whisper_cpp_base"] = ""
+        totals = MODULE.build_scoring_totals([case], ["whisper_cpp_base"])
+        word_errors, words, char_errors, characters, cases, _, _ = totals[("ar-EG", "whisper_cpp_base")]
+        self.assertEqual(1, cases)
+        self.assertEqual(words, word_errors)
+        self.assertEqual(characters, char_errors)
+
+    def test_scoring_rejects_unrecorded_corpus_without_claiming_metrics(self):
+        case = self.recorded_case()
+        case["recordingStatus"] = "not-recorded"
+        with self.assertRaisesRegex(ValueError, "No recorded cases"):
+            MODULE.build_scoring_totals([case], ["whisper_cpp_base"])
+
     def test_audio_file_check_requires_existing_file_inside_audio_directory(self):
         case = self.recorded_case()
         payload = {"schemaVersion": 1, "cases": [case]}
