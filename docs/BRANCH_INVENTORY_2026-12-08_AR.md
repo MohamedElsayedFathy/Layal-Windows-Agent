@@ -3,15 +3,15 @@
 **المستودع:** `MohamedElsayedFathy/Layal-Windows-Agent`  
 **مرجع المقارنة:** `main` عند `651a3a853a35769dbed7a2f0de4d0c8785e6c4d3`  
 **وقت اللقطة:** 8 ديسمبر 2026  
-**عدد الفروع في لقطة GitHub:** 450 (بما فيها main)  
-**عدد طلبات الدمج التي فُحصت:** 445 (آخر النتائج مرتبة حسب التحديث)
+**عدد الفروع في لقطة GitHub:** 451 (بما فيها main)  
+**عدد طلبات الدمج التي فُحصت:** 446 (آخر النتائج مرتبة حسب التحديث)
 
 ## ملخص التصنيف
 
 | التصنيف | العدد | معناه |
 |---|---:|---|
 | MERGED_EXACT_HEAD | 322 | رأس الفرع يطابق SHA رأس PR مدموجًا بدقة |
-| OPEN_PR_HEAD | 8 | رأس الفرع يطابق SHA رأس PR مفتوحًا بدقة |
+| OPEN_PR_HEAD | 9 | رأس الفرع يطابق SHA رأس PR مفتوحًا بدقة |
 | CLOSED_UNMERGED_HEAD | 98 | رأس الفرع يطابق PR مغلقًا دون دمج |
 | NEEDS_COMPARE | 21 | لا يوجد تطابق SHA دقيق في صفحات PR المفحوصة؛ يلزم فحص المحتوى/سجل commit |
 | PROTECTED_MAIN | 1 | الفرع المرجعي المحمي |
@@ -52,7 +52,7 @@
 | `docs/ayo-22-ci-evidence` | `06d105781550018fab270c6f5541d313c6b6444f` | MERGED_EXACT_HEAD | #116 | لا |
 | `docs/bounded-planner-evolution-20261208-rebased` | `bc8998e0403469b69609566dabb1bfc1953dde05` | MERGED_EXACT_HEAD | #428 | لا |
 | `docs/branch-inventory-20261208-on-428` | `1f2c6938d218e8259a0d158b7d341b3dded23f11` | CLOSED_UNMERGED_HEAD | #436 | لا |
-| `docs/branch-inventory-20261208-on-432` | `fc14f54799c730b16680711a3f8cfb7f3e9da448` | OPEN_PR_HEAD | #439 | لا |
+| `docs/branch-inventory-20261208-on-432` | `46732c54942d978f7ff5d81f0e57d8530ed41f10` | OPEN_PR_HEAD | #439 | لا |
 | `docs/branch-inventory-20261208-rebased` | `f8977f421e9348939e5858be6ed2c93e75ec6025` | CLOSED_UNMERGED_HEAD | #430 | لا |
 | `docs/branch-inventory-20261208` | `0abf8f87f4e40566b09606646e9b607d58e73deb` | CLOSED_UNMERGED_HEAD | #418 | لا |
 | `docs/close-phase-b-user-acceptance-20261118` | `70ef4f90023449537b8f37f3085a479381ae2f80` | MERGED_EXACT_HEAD | #204 | لا |
@@ -60,14 +60,14 @@
 | `docs/current-baseline-and-completion-map-20261207` | `42dee6744298b72d2595de2c4d0ced3eda70a1bd` | CLOSED_UNMERGED_HEAD | #379 | لا |
 | `docs/current-baseline-and-completion-map-20261208` | `39d7f94b99410099cd08280c6c02a0ed37daf1eb` | CLOSED_UNMERGED_HEAD | #392 | لا |
 | `docs/current-implementation-audit-20261208` | `628a84b5c3e75d88d15e1fa4dfd78211b0470c59` | CLOSED_UNMERGED_HEAD | #408 | لا |
-| `docs/current-main-audit-20261208-on-e3f80ca` | `48503620df928ccb79676d7fc081922bbe5d41be` | OPEN_PR_HEAD | #441 | لا |
+| `docs/current-main-audit-20261208-on-e3f80ca` | `899387d615854d8b849a333e5a69f5c6212529c6` | OPEN_PR_HEAD | #441 | لا |
 | `docs/current-main-audit-20261208-rebased` | `9d56ca18bc7525c898f5cda978443e45fb5ad0f1` | CLOSED_UNMERGED_HEAD | #431 | لا |
 | `docs/current-main-audit-20261208` | `4b25482a302243975b637d66e0333581f2ccdf48` | CLOSED_UNMERGED_HEAD | #417 | لا |
 | `docs/final-a-b-c-ci-closeout-2026-11-19` | `38c8d41e5dad73462f0dbd637b8a97a611cf7c37` | MERGED_EXACT_HEAD | #208 | لا |
 | `docs/legal-rights-checklist-refresh-20261203` | `284a0d94331244497a8f5397aa12dd815894dbb8` | MERGED_EXACT_HEAD | #318 | لا |
 | `docs/license-assets-readiness-checklist` | `27d452ca9c3c33fe67340c012af244e3b95f760a` | MERGED_EXACT_HEAD | #19 | لا |
 | `docs/local-vector-rag-governance-20261208-on-428` | `6fd178a5cb46432f94c0fad5d37d04ec23d7e7e2` | CLOSED_UNMERGED_HEAD | #434 | لا |
-| `docs/local-vector-rag-governance-20261208-on-432` | `7580213b1c67db8f8d31c60b7a6876597e28c1ac` | OPEN_PR_HEAD | #438 | لا |
+| `docs/local-vector-rag-governance-20261208-on-432` | `23379082f4e4717a3990e761c4480f3813907481` | OPEN_PR_HEAD | #438 | لا |
 | `docs/local-vector-rag-governance-20261208-rebased` | `83a86a10d571d8c69de0e75f037e79306fed3def` | CLOSED_UNMERGED_HEAD | #427 | لا |
 | `docs/main-gap-audit-and-patch-batch-20261202` | `fb0800ae086cc9e6df1d31dac5cb406616d30981` | MERGED_EXACT_HEAD | #292 | لا |
 | `docs/manual-accessibility-matrix-20261203` | `c7d990574f73022f6b11714733e5548de59d9a53` | MERGED_EXACT_HEAD | #317 | لا |
@@ -363,6 +363,7 @@
 | `refactor/search-browser-tool-executor-2026-11-13` | `dea41bcff73898bce28e2d0d6ba26100ec725d6a` | MERGED_EXACT_HEAD | #166 | لا |
 | `refactor/workspace-file-tool-executor-2026-11-13` | `7ea8a8df3411764cacec1f5943bbe6c6ac3bc990` | MERGED_EXACT_HEAD | #163 | لا |
 | `release/install-signing-acceptance-20261206` | `f2229910b65fd1e412d3f7f7abf8ff6f01a5e1d5` | MERGED_EXACT_HEAD | #365 | لا |
+| `release/integrate-semantic-speech-vector-acceptance-20261208` | `4583c957a1295db24b67d8590f1e74dd79128a17` | OPEN_PR_HEAD | #447 | لا |
 | `release/windows-live-acceptance-runner` | `496587893d48da96d69b8dd640cb78698ac6b37d` | MERGED_EXACT_HEAD | #62 | لا |
 | `rewrite/phase-c-auth-test-clean` | `578060a328504d913ce9d7228dae74b0d98f8851` | NEEDS_COMPARE | لا يوجد تطابق SHA دقيق مع رأس PR في السجل المفحوص | لا |
 | `security/add-responsible-disclosure-policy` | `a55c69ccf3d7141d5f1b9de59296ec1e793dcf04` | MERGED_EXACT_HEAD | #23 | لا |
