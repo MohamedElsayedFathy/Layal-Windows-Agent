@@ -1017,6 +1017,7 @@ public partial class MainWindow
         if (answer != MessageBoxResult.Yes) return;
 
         var fresh = AppRuntime.ChatSessionService.ClearAll(IsArabic ? "محادثة جديدة" : "New conversation");
+        AppRuntime.NativeConversationEngine.ClearConversationContexts();
         _currentConversationId = fresh.Id;
         ChatMessages.Clear();
         _voiceConversationMessages.Clear();
