@@ -282,6 +282,59 @@ def validate_audio_files(payload: dict, manifest_path: Path) -> list[str]:
 
 
 
+def build_scoring_totals(
+    cases: list[dict],
+    engines: list[str],
+) -> dict[tuple[str, str], list[int]]:
+    """Score only complete engine coverage across every eligible recording.
+
+    A missing engine key is not equivalent to an empty transcript: it means the
+    recording was not scored and must not silently disappear from the denominator.
+    An explicit empty string remains a valid hypothesis and counts as deletions.
+    """
+    if not engines:
+        raise ValueError("At least one ASR engine must be selected.")
+
+    eligible = [case for case in cases if _is_scoring_eligible(case)]
+    if not eligible:
+        raise ValueError("No recorded cases with approved human references are eligible for scoring.")
+
+    missing: list[str] = []
+    for case in eligible:
+        hypotheses = case.get("hypotheses", {})
+        for engine in engines:
+            if engine not in hypotheses:
+                missing.append(f"{case['id']} ({case['locale']}, {engine})")
+
+    if missing:
+        preview = "; ".join(missing[:8])
+        suffix = " ..." if len(missing) > 8 else ""
+        raise ValueError(
+            f"Missing ASR hypotheses for {len(missing)} eligible case/engine pair(s): "
+            f"{preview}{suffix}. Run every selected engine against every approved WAV, "
+            "or keep the corpus in a separate incomplete manifest until evaluation finishes."
+        )
+
+    totals: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0])
+    for case in eligible:
+        locale = case["locale"]
+        reference = case["referenceText"]
+        hypotheses = case.get("hypotheses", {})
+        for engine in engines:
+            hypothesis = hypotheses[engine]
+            word_errors, word_count, char_errors, char_count = score_pair(reference, hypothesis)
+            critical_errors, critical_count = score_critical_tokens(reference, hypothesis)
+            total = totals[(locale, engine)]
+            total[0] += word_errors
+            total[1] += word_count
+            total[2] += char_errors
+            total[3] += char_count
+            total[4] += 1
+            total[5] += critical_errors
+            total[6] += critical_count
+    return dict(totals)
+
+
 def build_metrics_report(totals: dict[tuple[str, str], list[int]]) -> dict:
     """Build aggregate ASR metrics without copying audio, transcripts, or speaker metadata."""
     metrics = []
@@ -416,32 +469,12 @@ def main() -> int:
                 return 2
         return 0
 
-    totals: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0])
-    for case in cases:
-        # Defense in depth: unrecorded or unapproved transcript rows never enter metrics.
-        if not _is_scoring_eligible(case):
-            continue
-        locale = case["locale"]
-        reference = case["referenceText"]
-        hypotheses = case.get("hypotheses", {})
-        for engine in engines:
-            if engine not in hypotheses:
-                continue
-            hypothesis = hypotheses[engine]
-            word_errors, word_count, char_errors, char_count = score_pair(reference, hypothesis)
-            critical_errors, critical_count = score_critical_tokens(reference, hypothesis)
-            total = totals[(locale, engine)]
-            total[0] += word_errors
-            total[1] += word_count
-            total[2] += char_errors
-            total[3] += char_count
-            total[4] += 1
-            total[5] += critical_errors
-            total[6] += critical_count
-
-    if not totals:
-        print(f"No hypotheses found for the requested engine(s): {', '.join(engines)}.", file=sys.stderr)
+    try:
+        totals = build_scoring_totals(cases, engines)
+    except ValueError as error:
+        print(f"ASR scoring incomplete: {error}", file=sys.stderr)
         return 2
+
 
     report = build_metrics_report(totals)
     if args.json_output:
