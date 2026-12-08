@@ -212,11 +212,11 @@ class SpeechCollectionPreparationTests(unittest.TestCase):
         cases = payload["cases"]
         counts = {
             locale: sum(case["locale"] == locale for case in cases)
-            for locale in ("ar-EG", "ar", "en", "mixed")
+            for locale in ("ar-EG", "ar-MSA", "en", "mixed")
         }
 
         self.assertEqual(150, len(cases))
-        self.assertEqual({"ar-EG": 40, "ar": 36, "en": 36, "mixed": 38}, counts)
+        self.assertEqual({"ar-EG": 40, "ar-MSA": 36, "en": 36, "mixed": 38}, counts)
         self.assertEqual(len(cases), len({case["id"] for case in cases}))
         self.assertEqual("not-recorded", payload["recordingStatus"])
         for case in cases:
