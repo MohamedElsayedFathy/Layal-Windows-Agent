@@ -21,7 +21,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SEED_MANIFEST = REPO_ROOT / "tests" / "TestAssets" / "Speech" / "speech-reference-set.json"
-SUPPORTED_LOCALES = {"ar-EG", "ar", "en", "mixed"}
+SUPPORTED_LOCALES = {"ar-EG", "ar-MSA", "en", "mixed"}
 CASE_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{2,40}$")
 
 PACKAGE_README = """# مساحة جمع بيانات الكلام — Layal
