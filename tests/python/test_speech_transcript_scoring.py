@@ -247,7 +247,7 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
         second["referenceText"] = "أنا موافق على الرقم 43"
         second["hypotheses"] = {}
 
-        with self.assertRaisesRegex(MODULE.ValueError, "Missing ASR hypotheses.*eg-recorded-002"):
+        with self.assertRaisesRegex(ValueError, "Missing ASR hypotheses.*eg-recorded-002"):
             MODULE.build_scoring_totals([first, second], ["whisper_cpp_base"])
 
     def test_scoring_counts_explicit_empty_hypothesis_as_deletions(self):
@@ -262,7 +262,7 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
     def test_scoring_rejects_unrecorded_corpus_without_claiming_metrics(self):
         case = self.recorded_case()
         case["recordingStatus"] = "not-recorded"
-        with self.assertRaisesRegex(MODULE.ValueError, "No recorded cases"):
+        with self.assertRaisesRegex(ValueError, "No recorded cases"):
             MODULE.build_scoring_totals([case], ["whisper_cpp_base"])
 
     def test_audio_file_check_requires_existing_file_inside_audio_directory(self):
