@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "testedCommitSha": "",
+  "pipeline": {
+    "fullDuplex": false,
+    "microphoneActiveDuringTts": false,
+    "localOnly": true,
+    "networkAccess": false,
+    "audioUploaded": false,
+    "aec": {
+      "engineId": "",
+      "revision": "",
+      "sha256": "",
+      "licenseStatus": "PENDING",
+      "licenseReference": ""
+    },
+    "vad": {
+      "engineId": "",
+      "revision": "",
+      "sha256": "",
+      "licenseStatus": "PENDING",
+      "licenseReference": ""
+    }
+  },
+  "cases": [
+    {
+      "caseId": "",
+      "locale": "ar-EG",
+      "scenario": "double-talk",
+      "audioPath": "audio/sample.wav",
+      "audioSha256": "",
+      "durationSeconds": null,
+      "consentGranted": false,
+      "metrics": {
+        "erleDb": null,
+        "falsePositiveRate": null,
+        "falseNegativeRate": null,
+        "echoLeakageRate": null,
+        "interruptLatencyMs": null,
+        "speechStartLatencyMs": null,
+        "droppedSpeechFrames": null
+      },
+      "observations": {
+        "microphoneActiveDuringTts": false,
+        "captureStoppedOnConsentRevocation": false,
+        "captureStoppedOnPrivacyShield": false,
+        "deviceChangeHandled": false
+      },
+      "reviewers": [
+        {
+          "reviewerId": "reviewer-001",
+          "userSpeechIntact": false,
+          "ttsEchoRejected": false,
+          "privacyBoundaryPassed": false
+        },
+        {
+          "reviewerId": "reviewer-002",
+          "userSpeechIntact": false,
+          "ttsEchoRejected": false,
+          "privacyBoundaryPassed": false
+        }
+      ]
+    }
+  ],
+  "policy": {
+    "status": "PENDING",
+    "approvedBy": "",
+    "approvedAtUtc": "",
+    "approvalReference": "",
+    "minimumCasesPerLocale": null,
+    "minimumErleDb": null,
+    "maximumFalsePositiveRate": null,
+    "maximumFalseNegativeRate": null,
+    "maximumEchoLeakageRate": null,
+    "maximumInterruptLatencyMs": null,
+    "maximumSpeechStartLatencyMs": null,
+    "maximumDroppedSpeechFrames": null
+  }
+}
