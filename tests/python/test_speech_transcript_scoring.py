@@ -32,7 +32,7 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
         counts = {}
         for case in payload["cases"]:
             counts[case["locale"]] = counts.get(case["locale"], 0) + 1
-        self.assertEqual({"ar-EG": 40, "ar": 36, "en": 36, "mixed": 38}, counts)
+        self.assertEqual({"ar-EG": 40, "ar-MSA": 36, "en": 36, "mixed": 38}, counts)
 
     def test_normalization_is_conservative_for_arabic_diacritics_and_punctuation(self):
         self.assertEqual("انت عايز ايه", MODULE.normalize("إِنْتَ عايز إيه؟"))
@@ -91,7 +91,7 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
 
     def test_metrics_report_rejects_empty_metric_denominators(self):
         with self.assertRaisesRegex(ValueError, "non-empty reference"):
-            MODULE.build_metrics_report({("ar", "engine"): [0, 0, 0, 0, 1, 0, 0]})
+            MODULE.build_metrics_report({("ar-MSA", "engine"): [0, 0, 0, 0, 1, 0, 0]})
 
     def test_empty_hypothesis_report_write_failure_returns_error_code(self):
         payload = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
