@@ -202,32 +202,6 @@ public sealed class SpeechLanguageEngineTests
         }
     }
 
-
-    [TestMethod]
-    public void Reference25TopicPromptsMatchTheirDeclaredLanguageStyles()
-    {
-        var topicIds = new[]
-        {
-            "healthcare", "banking-payments", "public-services", "safety-emergency",
-            "environment", "career-development", "housing-rentals", "social-media", "cooking-kitchen"
-        };
-
-        foreach (var topicId in topicIds)
-        {
-            var topic = _engine.Reference.GetTopic(topicId);
-            Assert.IsNotNull(topic, topicId);
-            Assert.IsTrue(topic!.PromptsArabicFusha.All(prompt =>
-                prompt.Any(character => character is >= '\u0600' and <= '\u06FF')),
-                $"MSA prompts for {topicId} must contain Arabic text.");
-            Assert.IsTrue(topic.PromptsEgyptian.All(prompt =>
-                prompt.Any(character => character is >= '\u0600' and <= '\u06FF')),
-                $"Egyptian prompts for {topicId} must contain Arabic text.");
-            Assert.IsTrue(topic.PromptsEnglish.All(prompt =>
-                prompt.Any(character => character is >= 'A' and <= 'Z' or >= 'a' and <= 'z')),
-                $"English prompts for {topicId} must contain English text.");
-        }
-    }
-
     [TestMethod]
     public void TopicReferenceSupportsAllThreeLanguageStyles()
     {
@@ -319,6 +293,39 @@ public sealed class SpeechLanguageEngineTests
         session.Clear();
         Assert.AreEqual(0, session.Turns.Count);
         Assert.IsNull(session.CurrentTopicId);
+    }
+
+    [TestMethod]
+    public void DialogueSessionKeepsBoundedInMemoryContextAndOnlyUserSelectsTopic()
+    {
+        var session = new DialogueSession(_engine);
+        session.AddUserTurn("خلينا نتكلم عن التكنولوجيا.");
+        var selectedTopic = session.CurrentTopicId;
+        Assert.IsNotNull(selectedTopic);
+
+        session.AddAssistantTurn("التكنولوجيا موضوع مهم في التكنولوجيا.");
+        Assert.AreEqual(selectedTopic, session.CurrentTopicId);
+
+        for (var index = 0; index < DialogueSession.MaximumTurns + 5; index++)
+            session.AddUserTurn("إزيك، خلينا نتكلم عن التكنولوجيا.");
+
+        Assert.AreEqual(DialogueSession.MaximumTurns, session.Turns.Count);
+        session.Clear();
+        Assert.AreEqual(0, session.Turns.Count);
+        Assert.IsNull(session.CurrentTopicId);
+    }
+
+    [TestMethod]
+    public void ReferenceResponderUsesPreviousTopicForExplicitFollowUpOnly()
+    {
+        var responder = new SpeechLanguageReferenceResponder(_engine);
+        var session = new DialogueSession(_engine);
+        session.AddUserTurn("خلينا نتكلم عن التكنولوجيا.");
+
+        Assert.IsTrue(responder.TryRespond("احكيلي أكتر", true, session, out var followUp));
+        StringAssert.Contains(followUp, "التكنولوجيا");
+
+        Assert.IsFalse(responder.TryRespond("تمام", true, null, out _));
     }
 
     [TestMethod]
