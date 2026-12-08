@@ -1,38 +1,48 @@
 # Layal implementation status register
 
-## Current source audit — 6 December 2026
+## Current source audit — 8 December 2026
 
-**Authoritative main baseline:** 096df227e027b079b9f62e8c874847e8ea5f2167  
+**Authoritative main baseline:** `b16ebcccb3f1df429d3bc502487d885ab8adf408`  
 **Current source version label:** 0.5.8 (internal source metadata; not a signed public release).  
-**Current release decision:** internal development / public release NO-GO.  
-**Current detailed audit:** docs/IMPLEMENTATION_AUDIT_2026-12-06_AR.md.  
-**Requirement-level status:** docs/REQUIREMENT_TRACEABILITY.csv.
+**Current release decision:** internal development / public release **NO-GO**.  
+**Current detailed audit:** `docs/IMPLEMENTATION_AUDIT_2026-12-08_AR.md`.  
+**Requirement-level status:** `docs/REQUIREMENT_TRACEABILITY.csv` (39 tracked requirements; completion requires evidence, not source presence alone).
 
-### Confirmed recent merges on current main
+### Confirmed additions merged into main through this baseline
 
-- PR #342: current-user DPAPI protection for local diagnostic records and legacy-log migration path. Migration of old/rotated logs on a real Windows profile remains a manual acceptance gate.
-- PR #343: explicitly consented local silent camera recording, per-clip and total-storage limits, and manual folder export/delete. Real camera/codec/playback acceptance remains open.
-- PR #344: multilingual text reference 2.5.0 (434 entries, 50 topics, 95 grammar rules, 147 dialogue patterns, 60 verb paradigms); no audio benchmark is implied.
-- PR #345: privacy-scoped Windows field performance capture for the selected Layal.exe process, producing local CSV/JSON. Low/mid/high physical device captures remain open.
-- PR #346: consented model-free OpenCV visual-signal analysis; geometric contrast regions are not object/person recognition.
-- PR #347: energy-based speech endpointing in explicitly consented continuous half-duplex voice sessions; not neural VAD, AEC, or full-duplex.
-- PR #349: Arabic/English clarification for unknown goals and partially understood command sequences, preserving fail-closed behavior without adding executable intents or permissions. Merge commit: `096df227e027b079b9f62e8c874847e8ea5f2167`.
+- **PR #378:** connected the geometric difference analyzer and temporary motion-region tracker to the manually approved camera scene-analysis action. The prior approved still is held in memory and cleared on source change, Privacy Shield, or window close; this is not semantic object recognition.
+- **PR #380:** added the fail-closed full product acceptance orchestrator. It aggregates manual hardware/integration/storage/release reports, consented ASR and TTS evaluation, performance captures, owner-approved speech thresholds, project-license/asset-rights decisions, and release evidence. It does not perform physical tests or create approvals.
+- **PR #382:** added templates for accessibility, camera, microphone, integration, storage, and release-lifecycle acceptance reports.
+- **PR #383:** added the human TTS listening manifest template. It requires at least five real WAV samples per locale/engine and three distinct human raters per sample.
+- **PR #384:** binds performance captures and comparison reports to the exact tested application commit SHA.
+- **PR #386:** validates local ASR WAV input as uncompressed PCM16, mono, 16 kHz before invoking Whisper; malformed and unsupported inputs are rejected.
+- **PR #396:** wired the camera still-analysis and surroundings-description buttons to their existing consent-checked handlers. This is UI wiring, not proof of physical-camera or semantic-quality acceptance.
 
-Earlier merged capabilities remain in source: Ctrl+8 static validation (#293), native tool wiring (#296), DPAPI SQLite (#297), local multimodal image analysis (#298), loopback MCP (#299), redacted diagnostics (#300), bounded lexical retrieval (#306), human-reviewed self-evaluation (#307), capability policy (#308), adaptive camera cadence (#309), Sandbox skills (#312), workspace snapshot UI (#313), bounded local plan proposals (#314), unknown/partial-goal clarification (#349), manual voice interruption (#315), and continuous consented half-duplex voice sessions (#326).
+Earlier merged additions remain: #359 structured local vision responses; #360 hidden Unicode handling in untrusted text; #361 main-window accessibility evidence validator; #362 physical-camera acceptance validator; #363 MCP/browser/API/Sandbox acceptance validator; #364 DPAPI/SQLite migration and backup acceptance validator; #365 installer/Authenticode acceptance validator; #366 project-license and asset-rights gate; #367 human TTS MOS/RTF evaluator; #368 geometric motion-region tracker; #369 microphone acceptance validator; #370 TesseractOCR 5.5.6. Also present are Whisper.cpp STT, VoiceTut local TTS, language reference 2.5.0, noise-adaptive energy endpointing, half-duplex consented voice sessions, native allow-listed command execution, bounded local planning, MCP loopback, Edge/API tools, Windows Sandbox skills, SQLite/DPAPI, workspace snapshots, and field-performance capture.
 
-### Remaining product gates
+### Current domain status
 
-- **Speech:** consented real WAV set with human-approved transcripts and measured WER/CER/RTF; listening review and MOS for Egyptian Arabic, MSA, English, and mixed speech. Current endpointing is energy-threshold only.
-- **Vision/camera:** owned/authorized camera and codec acceptance; real playback/export; human review of local visual signals. The OpenCV analyzer is geometric, not semantic.
-- **Understanding/planning:** general adaptive multi-step planning, unknown intents, dependency handling, replanning, and independent postcondition verification remain incomplete.
-- **Tools/MCP/Sandbox/storage:** live tests with explicitly authorized Windows apps, websites, API endpoints, MCP servers, Sandbox isolation, and user-profile backup/restore.
-- **Accessibility:** Ctrl+8 is covered by source validation and keyboard CI. Main-window screen-reader, High Contrast, RTL/LTR, and 100/150/200% manual matrix remains NOT TESTED. Historical USER-ACCEPTED Phase B is limited to Complete Setup.
-- **Performance:** at least three repeat captures for comparable scenarios on low/mid/high Windows hardware. The collector does not measure per-process GPU/VRAM, temperatures, response latency, or speech metrics.
-- **Legal/release:** project license not selected; asset rights review remains PENDING (16 asset rows: 13 with technical provenance evidence still requiring rights review, 3 with source/rights unverified); Authenticode signing with a real trusted certificate is not complete. NuGet audit is not legal clearance.
+- **Speech/listening:** local Whisper and VoiceTut are wired. #386 enforces the actual PCM input contract. The language reference is curated text, not an exhaustive lexicon or speech dataset. The 150 starter prompts are text only. There are still no accepted golden WAV recordings with approved human transcripts, so no measured WER/CER or ASR RTF is established. TTS MOS/RTF tools/templates exist, but actual human ratings and product-owner thresholds remain missing. Voice turns are half-duplex; AEC/full-duplex is not implemented.
+- **Language/dialogue:** reference 2.5.0 has 434 vocabulary/expression entries, 50 topics, 95 grammar rules, 147 dialogue templates, and 60 verb paradigms. It remains a curated corpus; structural and locale validation do not establish the linguistic correctness of every entry.
+- **Vision/camera:** local multimodal still-image analysis, strict structured responses, OpenCV structural signals, frame-difference analysis, manual geometric region tracking (#378), and consent-checked button wiring (#396) are present. Geometric regions are not object/person labels. Physical camera/codec, recording playback/export/delete, privacy-revocation, and human review of semantic outputs remain unaccepted.
+- **Understanding/planning:** deterministic parsing, allow-listed tool execution, grounded operands, per-effect approval, bounded plan proposals, dependency graph validation, and one pre-side-effect read-only replan exist. This is not a general unrestricted agent. Broader intents and independent verification of some external postconditions remain incomplete. Explicit dependency proposals are under a separate open patch and are not part of this main SHA.
+- **Windows/UI/accessibility:** CI checks WPF source wiring, build/test, desktop smoke, keyboard navigation, and DPI smoke. The main-window evidence matrix still requires 12 manual sessions (ar/en × 100/150/200% × Narrator/NVDA) covering keyboard-only, screen-reader output, High Contrast, mixed-direction text, and layout scaling.
+- **Integrations/skills:** bounded UI Automation, Edge, REST/JSON, MCP loopback, and optional Windows Sandbox skill execution exist. Acceptance against authorized live applications, websites, API endpoints, MCP servers, and Sandbox boundaries remains open.
+- **Storage/privacy:** SQLite/DPAPI, bounded lexical retrieval, workspace snapshot import/export, and protected diagnostics exist. Real Windows-profile migration, cross-account decryption protection, backup/restore round-trip, and partial-failure recovery still require evidence.
+- **Performance:** field capture and cross-tier comparison tooling exist. Every comparison requires at least three matching captures per low/mid/high tier and the exact application SHA. Per-process GPU/VRAM, thermals, and latency are not inferred when not measured.
+- **Legal/distribution:** project-wide license selection remains pending. All 16 registered assets require rights review (13 have technical provenance but pending rights review; 3 lack confirmed source/rights). A trusted Authenticode certificate/timestamp/chain and clean-device installer acceptance are not evidenced. A successful NuGet audit is not legal clearance.
 
-### CI evidence policy
+### Latest required CI evidence
 
-PRs #342–#347 and #349 passed the required build, PowerShell acceptance, exposed-secret scan, and NuGet audit on their final heads before merge. This is automated evidence only and does not close any manual, hardware, or legal gate.
+PR #396 passed the required Windows build, PowerShell final acceptance, and security/supply-chain checks on its final reviewed head before merge. These are automated results only. Manual microphone, camera, Narrator/NVDA, live integration, legal, certificate, and clean-device release gates remain open.
+
+### Open implementation patches are not yet part of this main baseline
+
+At the time this status snapshot was prepared, separate PRs were being prepared for: optional continuous geometric camera tracking (#402); language-reference integrity validation (#403); MSA locale-name normalization (#404); explicit dependency edges in bounded plans (#405); a consolidated manual acceptance runbook (#406); and bounded per-conversation topic continuity (#407). Their implementation and CI status must be checked at merge time; none should be described as merged until GitHub confirms it.
+
+### Closure rule
+
+A capability is complete only when its source path, automated tests, required live/manual evidence, and applicable legal/release approvals are recorded against the tested commit. A validator is not a test result; a synthetic test is not physical-device acceptance; and an unsigned CI package is not a signed public release.
 
 ## Historical implementation record
 
