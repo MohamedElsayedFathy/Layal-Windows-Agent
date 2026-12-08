@@ -1,0 +1,121 @@
+import importlib.util
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE_PATH = ROOT / "tools" / "evaluation" / "validate_vector_retrieval_acceptance.py"
+SPEC = importlib.util.spec_from_file_location("validate_vector_retrieval_acceptance", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+sys.modules[SPEC.name] = MODULE
+SPEC.loader.exec_module(MODULE)
+
+
+class VectorRetrievalAcceptanceTests(unittest.TestCase):
+    def setUp(self):
+        self.payload = {
+            "schemaVersion": 1,
+            "testedCommitSha": "a" * 40,
+            "embeddingModel": {
+                "provider": "local", "modelId": "embedding-model", "revision": "rev-1",
+                "sha256": "b" * 64, "licenseStatus": "APPROVED",
+                "licenseReference": "embedding-rights-1", "localOnly": True,
+                "networkAccess": False, "dataUploaded": False,
+            },
+            "corpus": {
+                "corpusId": "licensed-corpus-1", "licenseStatus": "APPROVED",
+                "licenseReference": "corpus-rights-1", "containsPersonalData": False,
+                "consentVerified": True,
+            },
+            "index": {"indexId": "index-1", "schemaVersion": 1, "encryptedAtRest": True, "localOnly": True},
+            "evaluation": {"topK": 3, "queries": []},
+            "privacy": {
+                "incognitoNoIndexWrites": True, "deleteRemovesDocumentVectors": True,
+                "workspaceIsolation": True, "noNetworkAccess": True,
+                "noDataUpload": True, "indexEncryptedAtRest": True,
+            },
+            "policy": {
+                "status": "APPROVED", "approvedBy": "product-owner",
+                "approvedAtUtc": "2026-12-08T12:00:00Z", "approvalReference": "rag-policy-1",
+                "minimumQueriesPerLocale": 1, "minimumRecallAtK": 0.7,
+                "minimumMrr": 0.7, "minimumNdcgAtK": 0.7,
+                "maximumUnsupportedCitationRate": 0.0, "maximumNoEvidenceAnswerRate": 0.0,
+            },
+        }
+        for index, locale in enumerate(sorted(MODULE.LOCALES)):
+            self.payload["evaluation"]["queries"].append(self.make_query(index, locale))
+
+    @staticmethod
+    def make_query(index, locale):
+        return {
+            "queryId": f"query-{locale}",
+            "querySha256": f"{index + 1:064x}",
+            "locale": locale,
+            "crossLanguage": True,
+            "goldSourceIds": ["source-good"],
+            "retrievedSourceIds": ["source-good", "source-other"],
+            "retrievedSourceLocales": {"source-good": "ar-MSA" if locale != "ar-MSA" else "en", "source-other": "en"},
+            "citedSourceIds": ["source-good"],
+            "abstained": False,
+        }
+
+    def test_accepts_all_locale_cross_language_queries_and_privacy_checks(self):
+        self.assertEqual([], MODULE.validate_report(self.payload, "a" * 40))
+        summary = MODULE.build_summary(self.payload)
+        self.assertEqual(4, summary["queryCount"])
+        self.assertEqual(1.0, summary["meanRecallAtK"])
+        self.assertEqual(1.0, summary["meanMrr"])
+        self.assertEqual(0.0, summary["unsupportedCitationRate"])
+
+    def test_rejects_commit_mismatch(self):
+        errors = MODULE.validate_report(self.payload, "d" * 40)
+        self.assertTrue(any("expected application commit SHA" in item for item in errors))
+
+    def test_rejects_remote_or_unlicensed_embedding_model(self):
+        self.payload["embeddingModel"]["networkAccess"] = True
+        self.payload["embeddingModel"]["licenseStatus"] = "PENDING"
+        errors = MODULE.validate_report(self.payload)
+        self.assertTrue(any("must not use network access" in item for item in errors))
+        self.assertTrue(any("rights must be APPROVED" in item for item in errors))
+
+    def test_rejects_unlicensed_corpus_and_unencrypted_index(self):
+        self.payload["corpus"]["licenseStatus"] = "UNKNOWN"
+        self.payload["index"]["encryptedAtRest"] = False
+        errors = MODULE.validate_report(self.payload)
+        self.assertTrue(any("Corpus rights must be APPROVED" in item for item in errors))
+        self.assertTrue(any("encrypted at rest" in item for item in errors))
+
+    def test_rejects_missing_privacy_controls(self):
+        self.payload["privacy"]["deleteRemovesDocumentVectors"] = False
+        errors = MODULE.validate_report(self.payload)
+        self.assertTrue(any("privacy.deleteRemovesDocumentVectors must be true" in item for item in errors))
+
+    def test_rejects_missing_cross_language_case(self):
+        self.payload["evaluation"]["queries"][0]["crossLanguage"] = False
+        errors = MODULE.validate_report(self.payload)
+        self.assertTrue(any("missing cross-language retrieval coverage" in item for item in errors))
+
+    def test_rejects_unsupported_citations_and_no_evidence_answers(self):
+        query = self.payload["evaluation"]["queries"][0]
+        query["citedSourceIds"] = ["source-other"]
+        errors = MODULE.validate_report(self.payload)
+        self.assertTrue(any("Unsupported citation rate" in item for item in errors))
+        query["citedSourceIds"] = []
+        errors = MODULE.validate_report(self.payload)
+        self.assertTrue(any("No-evidence answer rate" in item for item in errors))
+
+    def test_rejects_retrieved_source_locale_map_mismatch(self):
+        self.payload["evaluation"]["queries"][0]["retrievedSourceLocales"].pop("source-other")
+        errors = MODULE.validate_report(self.payload)
+        self.assertTrue(any("must map every retrieved source ID" in item for item in errors))
+
+    def test_summary_omits_query_and_source_ids(self):
+        summary = json.dumps(MODULE.build_summary(self.payload))
+        self.assertNotIn("query-ar-EG", summary)
+        self.assertNotIn("source-good", summary)
+
+
+if __name__ == "__main__":
+    unittest.main()
