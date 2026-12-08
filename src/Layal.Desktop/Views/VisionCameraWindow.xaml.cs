@@ -1039,9 +1039,13 @@ public partial class VisionCameraWindow : System.Windows.Window
             var report = await Task.Run(
                 () => _motionTrackingSession.ProcessFrame(frameCopy, motionToken),
                 motionToken);
-            if (_isClosing || MotionTrackingCheckBox.IsChecked != true ||
-                !_captureReady || !ReferenceEquals(source, _capture) ||
-                !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+            if (!LocalMotionTrackingResultPolicy.ShouldPublish(
+                    source,
+                    _capture,
+                    _captureReady,
+                    MotionTrackingCheckBox.IsChecked == true,
+                    _isClosing,
+                    PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting)))
                 return;
 
             if (report is null)
