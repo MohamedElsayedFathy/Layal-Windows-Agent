@@ -56,13 +56,15 @@ class DuplexAudioAcceptanceTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def make_case(self, locale, scenario, number):
-        relative = f"audio/case-{number}.wav"
+        case_id = f"{locale}-{scenario}-{number}"
+        relative = f"audio/{case_id}.wav"
         path = self.root / relative
+        sample = hashlib.sha256(case_id.encode("utf-8")).digest()[:2]
         with wave.open(str(path), "wb") as audio:
             audio.setnchannels(1)
             audio.setsampwidth(2)
             audio.setframerate(16000)
-            audio.writeframes((int(number).to_bytes(2, "little", signed=True)) * 1600)
+            audio.writeframes(sample * 1600)
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         return {
             "caseId": f"{locale}-{scenario}-{number}",
