@@ -1,8 +1,10 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Layal.Services;
 using Layal.SpeechLanguage;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -319,6 +321,144 @@ public sealed class SpeechLanguageEngineTests
         session.Clear();
         Assert.AreEqual(0, session.Turns.Count);
         Assert.IsNull(session.CurrentTopicId);
+    }
+
+    [TestMethod]
+    public void DialogueSessionKeepsBoundedInMemoryContextAndOnlyUserSelectsTopic()
+    {
+        var session = new DialogueSession(_engine);
+        session.AddUserTurn("خلينا نتكلم عن التكنولوجيا.");
+        var selectedTopic = session.CurrentTopicId;
+        Assert.IsNotNull(selectedTopic);
+
+        session.AddAssistantTurn("التكنولوجيا موضوع مهم في التكنولوجيا.");
+        Assert.AreEqual(selectedTopic, session.CurrentTopicId);
+
+        for (var index = 0; index < DialogueSession.MaximumTurns + 5; index++)
+            session.AddUserTurn("إزيك، خلينا نتكلم عن التكنولوجيا.");
+
+        Assert.AreEqual(DialogueSession.MaximumTurns, session.Turns.Count);
+        session.Clear();
+        Assert.AreEqual(0, session.Turns.Count);
+        Assert.IsNull(session.CurrentTopicId);
+    }
+
+    [TestMethod]
+    public void DialogueSessionDoesNotReplaceSelectedTopicForArabicOrEnglishFollowUps()
+    {
+        var session = new DialogueSession(_engine);
+        session.AddUserTurn("خلينا نتكلم عن التكنولوجيا.");
+        var selectedTopic = session.CurrentTopicId;
+        Assert.IsNotNull(selectedTopic);
+
+        session.AddUserTurn("احكيلي أكتر");
+        Assert.AreEqual(selectedTopic, session.CurrentTopicId,
+            "Arabic follow-up wording must keep the topic selected earlier.");
+
+        session.AddUserTurn("tell me more");
+        Assert.AreEqual(selectedTopic, session.CurrentTopicId,
+            "English follow-up wording must keep the topic selected earlier.");
+
+        var explicitNewTopic = _engine.Analyze("خلينا نتكلم عن السفر والرحلات.").MatchingTopics
+            .FirstOrDefault()?.Id;
+        Assert.IsFalse(string.IsNullOrWhiteSpace(explicitNewTopic));
+        session.AddUserTurn("خلينا نتكلم عن السفر والرحلات.");
+        Assert.AreEqual(explicitNewTopic, session.CurrentTopicId,
+            "An explicit new topic must replace the previous topic.");
+        Assert.AreNotEqual(selectedTopic, session.CurrentTopicId);
+    }
+
+    [TestMethod]
+    public void ReferenceResponderUsesPreviousTopicForExplicitFollowUpOnly()
+    {
+        var responder = new SpeechLanguageReferenceResponder(_engine);
+        var session = new DialogueSession(_engine);
+        session.AddUserTurn("خلينا نتكلم عن التكنولوجيا.");
+
+        Assert.IsTrue(responder.TryRespond("احكيلي أكتر", true, session, out var followUp));
+        StringAssert.Contains(followUp, "التكنولوجيا");
+
+        Assert.IsFalse(responder.TryRespond("تمام", true, null, out _));
+    }
+
+    [TestMethod]
+    public void NativeConversationEngineScopesTopicContinuityPerConversationAndSupportsReset()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Native conversation persistence dependencies use Windows DPAPI.");
+
+        using var temp = new TestTempDirectory();
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        var engine = new NativeConversationEngine(
+            new NativeLanguageParser(learning),
+            learning,
+            new MemoryService(Path.Combine(temp.Path, "memory.dpapi")));
+
+        _ = engine.Respond(
+            "خلينا نتكلم عن التكنولوجيا.",
+            "ar",
+            conversationId: "conversation-a");
+        var sameConversation = engine.Respond(
+            "احكيلي أكتر",
+            "ar",
+            conversationId: "conversation-a");
+        var otherConversation = engine.Respond(
+            "احكيلي أكتر",
+            "ar",
+            conversationId: "conversation-b");
+
+        StringAssert.Contains(sameConversation, "التكنولوجيا والتطبيقات");
+        Assert.AreNotEqual(sameConversation, otherConversation,
+            "A follow-up in a different conversation must not inherit the previous topic.");
+
+        engine.ResetConversationContext("conversation-a");
+        var afterReset = engine.Respond(
+            "احكيلي أكتر",
+            "ar",
+            conversationId: "conversation-a");
+        Assert.AreNotEqual(sameConversation, afterReset,
+            "Resetting a conversation must discard its in-memory topic context.");
+    }
+
+    [TestMethod]
+    public void NativeConversationEngineDoesNotCreateTopicContextForIncognitoOrDocuments()
+    {
+        if (!OperatingSystem.IsWindows())
+            Assert.Inconclusive("Native conversation persistence dependencies use Windows DPAPI.");
+
+        using var temp = new TestTempDirectory();
+        var learning = new NativeLearningService(Path.Combine(temp.Path, "learning.dpapi"));
+        var engine = new NativeConversationEngine(
+            new NativeLanguageParser(learning),
+            learning,
+            new MemoryService(Path.Combine(temp.Path, "memory.dpapi")));
+
+        _ = engine.Respond(
+            "خلينا نتكلم عن التكنولوجيا.",
+            "ar",
+            privateChat: true,
+            conversationId: "private-conversation");
+        var privateFollowUp = engine.Respond(
+            "احكيلي أكتر",
+            "ar",
+            privateChat: true,
+            conversationId: "private-conversation");
+
+        _ = engine.Respond(
+            "لخص المستند",
+            "ar",
+            documentText: "هذا مستند تجريبي عن التكنولوجيا.",
+            documentName: "sample",
+            conversationId: "document-conversation");
+        var documentFollowUp = engine.Respond(
+            "احكيلي أكتر",
+            "ar",
+            conversationId: "document-conversation");
+
+        Assert.IsFalse(privateFollowUp.Contains("التكنولوجيا", StringComparison.Ordinal),
+            "Incognito turns must not create a retained topic context.");
+        Assert.IsFalse(documentFollowUp.Contains("التكنولوجيا", StringComparison.Ordinal),
+            "Document turns must not create a retained topic context.");
     }
 
     [TestMethod]
