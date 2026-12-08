@@ -19,7 +19,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
-SUPPORTED_LOCALES = {"ar-EG", "ar", "en", "mixed"}
+SUPPORTED_LOCALES = {"ar-EG", "ar-MSA", "en", "mixed"}
 NEGATION_TOKENS = {"مش", "ما", "لا", "لم", "لن", "ليس", "not", "no", "never", "without", "cannot"}
 PSEUDONYMOUS_ID = re.compile(r"^(spk|rev)-[a-z0-9][a-z0-9-]{2,30}$")
 
