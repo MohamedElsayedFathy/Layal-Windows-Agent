@@ -812,6 +812,8 @@ public partial class VisionCameraWindow : System.Windows.Window
 
     private void ClearLatestFrame(bool resetMotionHistory = true)
     {
+        if (resetMotionHistory)
+            StopMotionTracking(resetCheckbox: true);
         PrivacyShieldPolicy.ClearCapturedBuffer(_latestJpeg);
         _latestJpeg = null;
         if (resetMotionHistory)
@@ -828,6 +830,8 @@ public partial class VisionCameraWindow : System.Windows.Window
             AnalyzeSceneSignalsButton.IsEnabled = false;
         if (ScanSurroundingsButton is not null)
             ScanSurroundingsButton.IsEnabled = false;
+        if (MotionTrackingCheckBox is not null)
+            MotionTrackingCheckBox.IsEnabled = false;
     }
 
     public void StopAutomaticObservation()
@@ -968,10 +972,19 @@ public partial class VisionCameraWindow : System.Windows.Window
             return;
         }
 
+        if (_motionTrackingTask is { IsCompleted: false })
+        {
+            MotionTrackingCheckBox.IsChecked = false;
+            CameraStatusText.Text = _isArabic
+                ? "جارٍ إيقاف تحليل سابق؛ أعد تفعيل التتبع بعد اكتمال الإيقاف."
+                : "A previous analysis is still stopping; enable tracking again after it finishes.";
+            return;
+        }
+
         var consent = LayalDialogService.Show(this,
             _isArabic
-                ? "ستقارن ليال إطارات متتابعة من الكاميرا محليًا لاكتشاف مناطق تغير هندسية فقط. لن تحفظ الصور أو ترسلها إلى نموذج أو شبكة. النتائج لا تحدد هوية شخص أو شيء ولا تصنف النشاط. يتم مسح الحالة المؤقتة عند الإيقاف أو تغيير الكاميرا أو إغلاق النافذة. هل توافق؟"
-                : "Layal will compare consecutive camera frames locally to detect geometric change regions only. Images will not be saved or sent to a model or network. Results do not identify people or objects or classify activity. Temporary state is cleared when tracking stops, the camera changes, or this window closes. Do you consent?",
+                ? "ستقارن ليال إطارات متتابعة من الكاميرا محليًا لاكتشاف مناطق تغير هندسية فقط، بحد أقصى مرتين في الثانية. لن تحفظ الصور أو ترسلها إلى نموذج أو شبكة. النتائج لا تحدد هوية شخص أو شيء ولا تصنف النشاط. يتم مسح الحالة المؤقتة عند الإيقاف أو تغيير الكاميرا أو تفعيل درع الخصوصية أو إغلاق النافذة. هل توافق؟"
+                : "Layal will compare consecutive camera frames locally to detect geometric change regions only, at no more than two frames per second. Images will not be saved or sent to a model or network. Results do not identify people or objects or classify activity. Temporary state is cleared when tracking stops, the camera changes, Privacy Shield is enabled, or the window closes. Do you consent?",
             _isArabic ? "موافقة تتبع الحركة محليًا" : "Consent to local motion tracking",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);
@@ -1013,6 +1026,10 @@ public partial class VisionCameraWindow : System.Windows.Window
         if (now < _nextMotionAnalysisUtc)
             return;
 
+        var source = _capture;
+        if (source is null)
+            return;
+
         _nextMotionAnalysisUtc = now.AddMilliseconds(500);
         _motionTrackingInProgress = true;
         var frameCopy = encodedFrame.ToArray();
@@ -1022,8 +1039,13 @@ public partial class VisionCameraWindow : System.Windows.Window
             var report = await Task.Run(
                 () => _motionTrackingSession.ProcessFrame(frameCopy, motionToken),
                 motionToken);
-            if (_isClosing || MotionTrackingCheckBox.IsChecked != true ||
-                !PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting))
+            if (!LocalMotionTrackingResultPolicy.ShouldPublish(
+                    source,
+                    _capture,
+                    _captureReady,
+                    MotionTrackingCheckBox.IsChecked == true,
+                    _isClosing,
+                    PrivacyShieldPolicy.CanStartCapture(AppRuntime.Settings.PrivacyShieldEnabled, AppRuntime.IsExiting)))
                 return;
 
             if (report is null)
@@ -1050,7 +1072,7 @@ public partial class VisionCameraWindow : System.Windows.Window
         }
         catch (Exception exception)
         {
-            if (!_isClosing)
+            if (!_isClosing && ReferenceEquals(source, _capture))
             {
                 CameraStatusText.Text = (_isArabic
                     ? "تعذر تحليل الحركة محليًا: "
