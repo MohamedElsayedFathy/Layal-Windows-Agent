@@ -94,7 +94,7 @@ class DuplexAudioAcceptanceTests(unittest.TestCase):
     def test_accepts_all_locale_scenarios_with_local_audio_and_approved_policy(self):
         self.assertEqual([], MODULE.validate_report(self.payload, self.manifest_path, "a" * 40))
         summary = MODULE.build_summary(self.payload)
-        self.assertEqual(2, summary["localeCoverage"]["ar-EG"])
+        self.assertEqual(5, summary["localeCoverage"]["ar-EG"])
         self.assertEqual(2, summary["localeCoverage"]["mixed"])
         self.assertEqual(20.0, summary["worstCaseMetrics"]["minimumErleDb"])
 
