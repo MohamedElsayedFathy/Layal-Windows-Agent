@@ -312,116 +312,13 @@ public sealed class SpeechLanguageReferenceResponder
             _ => topic.PromptsArabicFusha
         };
         var selectedPrompts = prompts.Where(prompt => !string.IsNullOrWhiteSpace(prompt)).Take(2);
-        return (arabic ? $"نكمل موضوع «{title}»:": $"Let's continue with “{title}”:")
+        return (arabic ? $"نكمل موضوع «{title}»:" : $"Let's continue with “{title}”:")
             + Environment.NewLine + description
             + Environment.NewLine + Environment.NewLine
             + (arabic ? "ممكن نتوسع في:" : "We could explore:")
             + Environment.NewLine
             + string.Join(Environment.NewLine, selectedPrompts.Select(prompt => "• " + prompt));
     }
-
-    private static bool TryExtractTopicQuery(string value, out string topic)
-    {
-        string[] generic =
-        [
-            "اقترح موضوع", "اقترح لي موضوع", "عايز موضوع", "عاوز موضوع", "عايزه موضوع",
-            "موضوع نتكلم عنه", "موضوع نتكلم فيه", "خلينا نتكلم عن",
-            "suggest a topic", "give me a topic", "what should we talk about"
-        ];
-        if (generic.Any(marker => value.Contains(marker, StringComparison.Ordinal)))
-        {
-            var separator = value.Contains("عن ", StringComparison.Ordinal) ? "عن " :
-                value.Contains("about ", StringComparison.Ordinal) ? "about " : string.Empty;
-            topic = separator.Length == 0 ? string.Empty :
-                value[(value.IndexOf(separator, StringComparison.Ordinal) + separator.Length)..].Trim();
-            return true;
-        }
-        topic = string.Empty;
-        return false;
-    }
-
-    private static string FormatDefinitions(IReadOnlyList<LinguisticEntry> entries, bool arabic)
-    {
-        var lines = entries.Select(entry =>
-        {
-            var meaning = arabic ? entry.MeaningArabic : entry.MeaningEnglish;
-            var example = entry.Examples.FirstOrDefault() ?? string.Empty;
-            var pronunciation = string.IsNullOrWhiteSpace(entry.Pronunciation) ? string.Empty : " (" + entry.Pronunciation + ")";
-            var exampleLine = string.IsNullOrWhiteSpace(example) ? string.Empty :
-                Environment.NewLine + (arabic ? "مثال: " : "Example: ") + example;
-            return "• " + entry.Term + pronunciation + ": " + meaning + exampleLine;
-        });
-        return (arabic ? "وجدت هذه المدخلات في المرجع اللغوي المحلي:" : "I found these entries in the local language reference:")
-            + Environment.NewLine + string.Join(Environment.NewLine + Environment.NewLine, lines);
-    }
-
-    private static string FormatTopics(IReadOnlyList<ConversationTopic> topics, SpeechLanguageKind language, bool arabic)
-    {
-        var lines = topics.Select(topic =>
-        {
-            var name = arabic ? topic.NameArabic : topic.NameEnglish;
-            var prompt = language switch
-            {
-                SpeechLanguageKind.EgyptianArabic => topic.PromptsEgyptian.FirstOrDefault(),
-                SpeechLanguageKind.English => topic.PromptsEnglish.FirstOrDefault(),
-                _ => topic.PromptsArabicFusha.FirstOrDefault()
-            };
-            prompt ??= arabic ? topic.PromptsArabicFusha.FirstOrDefault() : topic.PromptsEnglish.FirstOrDefault();
-            return "• " + name + (string.IsNullOrWhiteSpace(prompt) ? string.Empty : Environment.NewLine + "  " + prompt);
-        });
-        return (arabic ? "إليك موضوعات مناسبة لبدء الحوار:" : "Here are some topics to start a conversation:")
-            + Environment.NewLine + string.Join(Environment.NewLine + Environment.NewLine, lines);
-    }
-
-    private static string FormatGrammar(IReadOnlyList<GrammarRule> rules, bool arabic)
-    {
-        var lines = rules.Select(rule =>
-        {
-            var title = arabic ? rule.TitleArabic : rule.TitleEnglish;
-            var explanation = arabic ? rule.ExplanationArabic : rule.ExplanationEnglish;
-            var examples = rule.Examples.Count == 0 ? string.Empty :
-                Environment.NewLine + (arabic ? "أمثلة: " : "Examples: ") + string.Join("؛ ", rule.Examples.Take(3));
-            var pattern = string.IsNullOrWhiteSpace(rule.Pattern) ? string.Empty :
-                Environment.NewLine + (arabic ? "النمط: " : "Pattern: ") + rule.Pattern;
-            return "• " + title + Environment.NewLine + explanation + pattern + examples;
-        });
-        return (arabic ? "هذه القواعد الموجودة في المرجع المحلي:" : "These rules are available in the local reference:")
-            + Environment.NewLine + string.Join(Environment.NewLine + Environment.NewLine, lines);
-    }
-
-    private static string FormatVerbs(IReadOnlyList<VerbParadigm> verbs, bool arabic)
-    {
-        var lines = verbs.Select(verb =>
-        {
-            var meaning = arabic ? verb.MeaningArabic : verb.MeaningEnglish;
-            var labels = arabic
-                ? new[] { "الماضي", "المضارع", "المستقبل", "الأمر", "المصدر" }
-                : new[] { "Past", "Present", "Future", "Imperative", "Verbal noun" };
-            var forms = new[] { verb.Past, verb.Present, verb.Future, verb.Imperative, verb.VerbalNoun };
-            var rows = labels.Zip(forms, (label, form) => string.IsNullOrWhiteSpace(form)
-                ? string.Empty : label + ": " + form).Where(value => value.Length > 0);
-            return "• " + verb.Lemma + " — " + meaning + Environment.NewLine + string.Join(Environment.NewLine, rows)
-                + (string.IsNullOrWhiteSpace(verb.NotesArabic) ? string.Empty : Environment.NewLine + verb.NotesArabic);
-        });
-        return (arabic ? "هذه صيغ الأفعال في المرجع المحلي:" : "These verb forms are in the local reference:")
-            + Environment.NewLine + string.Join(Environment.NewLine + Environment.NewLine, lines);
-    }
-
-    private static string FormatPatterns(IReadOnlyList<DialoguePattern> patterns, SpeechLanguageKind language, bool arabic)
-    {
-        var lines = patterns.Select(pattern =>
-        {
-            var utterance = pattern.Utterances.FirstOrDefault() ?? string.Empty;
-            var reply = pattern.Replies.FirstOrDefault() ?? string.Empty;
-            var label = arabic ? pattern.SituationArabic : pattern.SituationEnglish;
-            return "• " + label
-                + (utterance.Length == 0 ? string.Empty : Environment.NewLine + (arabic ? "يمكنك أن تقول: " : "You can say: ") + utterance)
-                + (reply.Length == 0 ? string.Empty : Environment.NewLine + (arabic ? "رد مناسب: " : "Possible reply: ") + reply);
-        });
-        return (arabic ? "هذه تعبيرات مناسبة للموقف:" : "Here are phrases for that situation:")
-            + Environment.NewLine + string.Join(Environment.NewLine + Environment.NewLine, lines);
-    }
-}
 
     private static bool TryExtractDefinitionQuery(string value, out string term)
     {
