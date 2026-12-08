@@ -91,6 +91,41 @@ public sealed class LocalMotionTrackingSessionTests
     }
 
     [TestMethod]
+    public void MotionResultPolicyPublishesOnlyForTheSameActiveConsentedSource()
+    {
+        var source = new object();
+
+        Assert.IsTrue(LocalMotionTrackingResultPolicy.ShouldPublish(
+            source, source, captureReady: true, trackingEnabled: true,
+            isClosing: false, privacyAllowed: true));
+        Assert.IsFalse(LocalMotionTrackingResultPolicy.ShouldPublish(
+            source, new object(), captureReady: true, trackingEnabled: true,
+            isClosing: false, privacyAllowed: true));
+    }
+
+    [TestMethod]
+    public void MotionResultPolicyRejectsResultsAfterCapturePrivacyOrSessionStops()
+    {
+        var source = new object();
+
+        Assert.IsFalse(LocalMotionTrackingResultPolicy.ShouldPublish(
+            null, source, captureReady: true, trackingEnabled: true,
+            isClosing: false, privacyAllowed: true));
+        Assert.IsFalse(LocalMotionTrackingResultPolicy.ShouldPublish(
+            source, source, captureReady: false, trackingEnabled: true,
+            isClosing: false, privacyAllowed: true));
+        Assert.IsFalse(LocalMotionTrackingResultPolicy.ShouldPublish(
+            source, source, captureReady: true, trackingEnabled: false,
+            isClosing: false, privacyAllowed: true));
+        Assert.IsFalse(LocalMotionTrackingResultPolicy.ShouldPublish(
+            source, source, captureReady: true, trackingEnabled: true,
+            isClosing: true, privacyAllowed: true));
+        Assert.IsFalse(LocalMotionTrackingResultPolicy.ShouldPublish(
+            source, source, captureReady: true, trackingEnabled: true,
+            isClosing: false, privacyAllowed: false));
+    }
+
+    [TestMethod]
     public void DisposeClearsSessionAndRejectsFurtherFrames()
     {
         using var image = new Mat(80, 100, MatType.CV_8UC3, Scalar.Black);
