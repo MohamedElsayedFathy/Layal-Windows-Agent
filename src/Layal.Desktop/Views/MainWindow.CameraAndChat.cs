@@ -607,7 +607,8 @@ public partial class MainWindow
                         AppRuntime.Settings.Language,
                         documentText,
                         documentName,
-                        AppRuntime.IsPrivateChatActive),
+                        AppRuntime.IsPrivateChatActive,
+                        writesVisibleChat ? _currentConversationId : null),
                     _chatCancellation.Token);
             }
 
