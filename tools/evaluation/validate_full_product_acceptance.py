@@ -36,7 +36,7 @@ REQUIRED_REPORTS = {
     "legalDecision",
     "qualityThresholds",
 }
-ASR_LOCALES = {"ar-EG", "ar", "en", "mixed"}
+ASR_LOCALES = {"ar-EG", "ar-MSA", "en", "mixed"}
 MINIMUM_ASR_RECORDED_CASES_PER_LOCALE = 30
 TTS_LOCALES = {"ar-EG", "ar-MSA", "en", "mixed"}
 ASR_THRESHOLDS = {"engine", "maxWer", "maxCer", "maxCriticalTokenErrorRate", "maximumRtf"}
@@ -124,7 +124,7 @@ def validate_threshold_policy(payload: object) -> list[str]:
 
     asr = payload.get("asr")
     if not isinstance(asr, dict) or set(asr) != ASR_LOCALES:
-        errors.append("ASR thresholds must cover exactly ar-EG, ar, en, and mixed.")
+        errors.append("ASR thresholds must cover exactly ar-EG, ar-MSA, en, and mixed.")
         asr = {}
     for locale in sorted(ASR_LOCALES):
         record = asr.get(locale)
