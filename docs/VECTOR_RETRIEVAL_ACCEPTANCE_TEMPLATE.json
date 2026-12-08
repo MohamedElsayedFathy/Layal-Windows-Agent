@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "testedCommitSha": "",
+  "embeddingModel": {
+    "provider": "local",
+    "modelId": "",
+    "revision": "",
+    "sha256": "",
+    "licenseStatus": "PENDING",
+    "licenseReference": "",
+    "localOnly": true,
+    "networkAccess": false,
+    "dataUploaded": false
+  },
+  "corpus": {
+    "corpusId": "",
+    "licenseStatus": "PENDING",
+    "licenseReference": "",
+    "containsPersonalData": false,
+    "consentVerified": false
+  },
+  "index": {
+    "indexId": "",
+    "schemaVersion": 1,
+    "encryptedAtRest": true,
+    "localOnly": true
+  },
+  "evaluation": {
+    "topK": 5,
+    "queries": [
+      {
+        "queryId": "",
+        "querySha256": "",
+        "locale": "ar-EG",
+        "crossLanguage": false,
+        "goldSourceIds": [],
+        "retrievedSourceIds": [],
+        "retrievedSourceLocales": {},
+        "citedSourceIds": [],
+        "abstained": false
+      }
+    ]
+  },
+  "privacy": {
+    "incognitoNoIndexWrites": false,
+    "deleteRemovesDocumentVectors": false,
+    "workspaceIsolation": false,
+    "noNetworkAccess": false,
+    "noDataUpload": false,
+    "indexEncryptedAtRest": false
+  },
+  "policy": {
+    "status": "PENDING",
+    "approvedBy": "",
+    "approvedAtUtc": "",
+    "approvalReference": "",
+    "minimumQueriesPerLocale": null,
+    "minimumRecallAtK": null,
+    "minimumMrr": null,
+    "minimumNdcgAtK": null,
+    "maximumUnsupportedCitationRate": null,
+    "maximumNoEvidenceAnswerRate": null
+  }
+}
