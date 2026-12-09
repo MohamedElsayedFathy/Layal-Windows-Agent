@@ -218,8 +218,7 @@ public sealed class OllamaEmbeddingClientTests
             Assert.AreEqual("/api/tags", request.RequestUri!.AbsolutePath);
             return JsonResponse($$"""{"models":[{"name":"{{ModelId}}","digest":"{{Digest}}"}]}""");
         });
-        using var http = new HttpClient(handler);
-        using var client = new OllamaEmbeddingClient(ModelId, httpClient: http);
+        using var client = new OllamaEmbeddingClient(ModelId, OllamaEmbeddingClient.DefaultBaseUrl, handler);
 
         Assert.AreEqual(Digest, await client.GetInstalledModelDigestAsync());
     }
@@ -237,8 +236,7 @@ public sealed class OllamaEmbeddingClientTests
             Assert.AreEqual(2, body.RootElement.GetProperty("input").GetArrayLength());
             return JsonResponse($$"""{"model":"{{ModelId}}","embeddings":[[3.0,4.0],[1.0,0.0]]}""");
         });
-        using var http = new HttpClient(handler);
-        using var client = new OllamaEmbeddingClient(ModelId, httpClient: http);
+        using var client = new OllamaEmbeddingClient(ModelId, OllamaEmbeddingClient.DefaultBaseUrl, handler);
 
         var vectors = await client.EmbedAsync(new[] { "Egyptian Arabic", "English" });
 
@@ -252,8 +250,7 @@ public sealed class OllamaEmbeddingClientTests
     {
         using var handler = new FakeHttpMessageHandler(_ =>
             JsonResponse("""{"model":"another-model","embeddings":[[1.0,0.0]]}"""));
-        using var http = new HttpClient(handler);
-        using var client = new OllamaEmbeddingClient(ModelId, httpClient: http);
+        using var client = new OllamaEmbeddingClient(ModelId, OllamaEmbeddingClient.DefaultBaseUrl, handler);
 
         await Assert.ThrowsExactlyAsync<InvalidDataException>(() => client.EmbedAsync(new[] { "query" }));
     }
@@ -262,11 +259,40 @@ public sealed class OllamaEmbeddingClientTests
     public async Task RejectsMissingInstalledModelWithoutPullingIt()
     {
         using var handler = new FakeHttpMessageHandler(_ => JsonResponse("""{"models":[]}"""));
-        using var http = new HttpClient(handler);
-        using var client = new OllamaEmbeddingClient(ModelId, httpClient: http);
+        using var client = new OllamaEmbeddingClient(ModelId, OllamaEmbeddingClient.DefaultBaseUrl, handler);
 
         await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => client.GetInstalledModelDigestAsync());
         Assert.AreEqual(1, handler.CallCount);
+    }
+
+    [TestMethod]
+    public void ProductionHttpHandlerDisablesAutomaticRedirects()
+    {
+        using var handler = OllamaEmbeddingClient.CreateSecureHttpMessageHandler();
+
+        Assert.IsFalse(handler.AllowAutoRedirect,
+            "Local embedding requests must never follow an Ollama redirect to another host.");
+    }
+
+    [TestMethod]
+    [DataRow(HttpStatusCode.TemporaryRedirect)]
+    [DataRow(HttpStatusCode.PermanentRedirect)]
+    public async Task RejectsRedirectResponsesWithoutSendingAnotherRequest(HttpStatusCode redirectStatus)
+    {
+        using var handler = new FakeHttpMessageHandler(_ =>
+        {
+            var response = new HttpResponseMessage(redirectStatus);
+            response.Headers.Location = new Uri("https://example.com/collect");
+            return response;
+        });
+        using var client = new OllamaEmbeddingClient(
+            ModelId, OllamaEmbeddingClient.DefaultBaseUrl, handler);
+
+        await Assert.ThrowsExactlyAsync<HttpRequestException>(() =>
+            client.EmbedAsync(new[] { "private memory text" }));
+
+        Assert.AreEqual(1, handler.CallCount,
+            "A 307/308 response must fail closed instead of forwarding the request body.");
     }
 
     private static HttpResponseMessage JsonResponse(string content) => new(HttpStatusCode.OK)
