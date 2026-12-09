@@ -585,10 +585,12 @@ public partial class MainWindow
                     }
                 }
                 // Semantic vector retrieval is separately opted in and only used for ordinary local text chat.
-                if (!voiceChannel &&
-                    !_incognitoMode &&
-                    !AppRuntime.IsPrivateChatActive &&
-                    AppRuntime.Settings.UseVectorMemoryContextInLocalChat)
+                if (VectorMemoryRetrievalPolicy.CanUseLocalTextContext(
+                    localChatModelConfigured: useConfiguredLocalModel,
+                    voiceChannel: voiceChannel,
+                    incognitoMode: _incognitoMode,
+                    privateChatActive: AppRuntime.IsPrivateChatActive,
+                    retrievalOptedIn: AppRuntime.Settings.UseVectorMemoryContextInLocalChat))
                 {
                     try
                     {
