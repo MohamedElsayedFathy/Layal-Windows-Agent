@@ -52,7 +52,6 @@ public partial class MainWindow
         AutomationProperties.SetName(MinimizeWindowButton, ar ? "تصغير النافذة" : "Minimize window");
         AutomationProperties.SetName(MaximizeWindowButton, ar ? "تكبير أو استعادة النافذة" : "Maximize or restore window");
         AutomationProperties.SetName(CloseWindowButton, ar ? "إغلاق النافذة" : "Close window");
-        ApplyAdditionalControlNames(ar);
     }
 
     private void ApplyAdditionalControlNames(bool ar)
