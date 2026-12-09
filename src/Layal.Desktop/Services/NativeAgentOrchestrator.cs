@@ -15,8 +15,10 @@ namespace Layal.Services;
 /// </summary>
 public sealed class NativeAgentOrchestrator
 {
-    private const int MaximumPlanCommands = 6;
-    private const int MaximumPlanSteps = MaximumPlanCommands * 2;
+    private const int MaximumPlanCommands = NativePlanProposalParser.MaximumCommands;
+    // The dependency graph remains capped at 12 executable nodes. A create + read-back
+    // pair consumes two nodes, so long high-impact sequences remain bounded below 12 commands.
+    private const int MaximumPlanSteps = NativePlanDependencyGraph.MaximumNodes;
     private static readonly Regex ExplicitGoalSequenceSeparator = new(
         @"[\r\n]+",
         RegexOptions.CultureInvariant);
