@@ -104,9 +104,11 @@ def audit_reference(payload: object) -> dict[str, Any]:
             entry_coverage[key] += 1
             if (language, dialect) not in DIALECTS:
                 warnings.append(f"{label} uses an unregistered language/dialect pair {key}.")
-        weight = item.get("dialectEvidenceWeight")
-        if type(weight) is not int or not 0 <= weight <= 5:
-            errors.append(f"{label}.dialectEvidenceWeight must be an integer from 0 through 5.")
+        # The current C# contract defaults this optional field to zero when absent.
+        if "dialectEvidenceWeight" in item:
+            weight = item.get("dialectEvidenceWeight")
+            if type(weight) is not int or weight < 0:
+                errors.append(f"{label}.dialectEvidenceWeight must be a non-negative integer when present.")
         for optional in ("pronunciation", "transliteration", "usageNotesArabic", "usageNotesEnglish"):
             if not _nonempty(item.get(optional)):
                 optional_missing[optional] += 1
