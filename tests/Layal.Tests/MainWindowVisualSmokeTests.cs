@@ -1755,6 +1755,13 @@ public sealed class MainWindowVisualSmokeTests
         AssertAutomationHelpText(window, "VoiceNormalizationCheckbox", isArabic
             ? "توسيع الأرقام والتواريخ والأوقات والعملات والروابط والاختصارات مع الحفاظ على التشكيل المكتوب."
             : "Expands numbers, dates, times, currencies, links and abbreviations while keeping written diacritics.");
+
+        AssertAutomationName(window, "PrivacyShieldButton", isArabic ? "تبديل درع الخصوصية" : "Toggle Privacy Shield");
+        AssertAutomationName(window, "IncognitoModeButton", isArabic ? "تبديل المحادثة الخاصة" : "Toggle private conversation");
+        AssertAutomationName(window, "VoiceConversationButton", isArabic ? "بدء جلسة محادثة صوتية" : "Start a voice conversation session");
+        AssertAutomationName(window, "EndVoiceConversationButton", isArabic ? "إنهاء جلسة المحادثة الصوتية" : "End the voice conversation session");
+        AssertAutomationName(window, "RunAgentTaskButton", isArabic ? "تنفيذ المهمة بعد مراجعة الموافقات" : "Run the task after reviewing approvals");
+        AssertAutomationName(window, "CancelAgentTaskButton", isArabic ? "إيقاف المهمة الحالية" : "Cancel the current task");
     }
 
     private static void AssertAutomationName(MainWindow window, string elementName, string expectedName)
