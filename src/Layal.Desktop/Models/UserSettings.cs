@@ -24,6 +24,8 @@ public sealed class UserSettings
     public bool UseLocalAi { get; set; } = true;
     /// <summary>Explicit opt-in to retrieve saved local memory notes for ordinary local text chat only.</summary>
     public bool UseMemoryContextInLocalChat { get; set; } = false;
+    /// <summary>Explicit opt-in to retrieve manually indexed semantic documents for ordinary local text chat only.</summary>
+    public bool UseVectorMemoryContextInLocalChat { get; set; } = false;
     /// <summary>Optional local folder for AI runtimes, models, caches and resource state. User documents remain in the normal profile.</summary>
     public string LocalAiDataDirectory { get; set; } = string.Empty;
     /// <summary>Resolved Ollama model store path; remains separate from user documents and chat history.</summary>
@@ -84,6 +86,7 @@ public sealed class UserSettings
         LocalChatModelId = LocalChatModelId,
         UseLocalAi = UseLocalAi,
         UseMemoryContextInLocalChat = UseMemoryContextInLocalChat,
+        UseVectorMemoryContextInLocalChat = UseVectorMemoryContextInLocalChat,
         LocalAiDataDirectory = LocalAiDataDirectory,
         OllamaModelsDirectory = OllamaModelsDirectory,
         VoiceRepliesEnabled = VoiceRepliesEnabled,
@@ -131,6 +134,7 @@ public sealed class UserSettings
         LocalChatModelId = source.LocalChatModelId;
         UseLocalAi = source.UseLocalAi;
         UseMemoryContextInLocalChat = source.UseMemoryContextInLocalChat;
+        UseVectorMemoryContextInLocalChat = source.UseVectorMemoryContextInLocalChat;
         LocalAiDataDirectory = source.LocalAiDataDirectory;
         OllamaModelsDirectory = source.OllamaModelsDirectory;
         VoiceRepliesEnabled = source.VoiceRepliesEnabled;
