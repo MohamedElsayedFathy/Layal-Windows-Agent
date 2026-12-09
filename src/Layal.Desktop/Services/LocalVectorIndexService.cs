@@ -29,20 +29,41 @@ public sealed class OllamaEmbeddingClient : ITextEmbeddingProvider, IDisposable
     private const int MaximumResponseBytes = 4 * 1024 * 1024;
 
     private readonly HttpClient _httpClient;
-    private readonly bool _ownsClient;
     private readonly Uri _baseUri;
     private bool _disposed;
 
     public OllamaEmbeddingClient(
         string modelId = RecommendedModelId,
-        string baseUrl = DefaultBaseUrl,
-        HttpClient? httpClient = null)
+        string baseUrl = DefaultBaseUrl)
     {
         ModelId = ValidateModelId(modelId);
         _baseUri = ValidateBaseUri(baseUrl);
-        _httpClient = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(90) };
-        _ownsClient = httpClient is null;
+        _httpClient = new HttpClient(CreateSecureHttpMessageHandler(), disposeHandler: true)
+        {
+            Timeout = TimeSpan.FromSeconds(90)
+        };
     }
+
+    // The injectable transport is internal and reserved for deterministic tests.
+    // Production always uses the redirect-disabled handler created above.
+    internal OllamaEmbeddingClient(
+        string modelId,
+        string baseUrl,
+        HttpMessageHandler httpMessageHandler)
+    {
+        ArgumentNullException.ThrowIfNull(httpMessageHandler);
+        ModelId = ValidateModelId(modelId);
+        _baseUri = ValidateBaseUri(baseUrl);
+        _httpClient = new HttpClient(httpMessageHandler, disposeHandler: false)
+        {
+            Timeout = TimeSpan.FromSeconds(90)
+        };
+    }
+
+    internal static HttpClientHandler CreateSecureHttpMessageHandler() => new()
+    {
+        AllowAutoRedirect = false
+    };
 
     public string ModelId { get; }
 
@@ -192,8 +213,7 @@ public sealed class OllamaEmbeddingClient : ITextEmbeddingProvider, IDisposable
         if (_disposed)
             return;
         _disposed = true;
-        if (_ownsClient)
-            _httpClient.Dispose();
+        _httpClient.Dispose();
     }
 
     internal static bool IsSha256Digest(string value) =>

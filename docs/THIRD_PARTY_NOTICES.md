@@ -226,6 +226,15 @@ These packages are pulled transitively by the local OCR engine's dependency grap
 - Native SQLite engine licensing is inventoried separately; final binary redistribution review remains pending.
 
 
+## WebRtcVad.NET
+
+- Package: WebRtcVad.NET version 1.0.0 (direct dependency of Layal.SpeechLanguage; pure managed C#; no native runtime files).
+- NuGet package metadata declares MIT: https://www.nuget.org/packages/WebRtcVad.NET/1.0.0
+- Source: https://github.com/devnull/WebRtcVad.NET/tree/mainline
+- The upstream LICENSE also reproduces the WebRTC VAD algorithm's BSD 3-Clause notice. Both notices are retained in `licenses/MIT-WebRtcVad.NET.txt`.
+- This is the classic GMM-based WebRTC VAD port, not a neural VAD. The adapter uses 16 kHz mono PCM16 frames of 10 ms and maps the binary result to 0/1 only to satisfy Layal's existing probability-shaped contract; this value is not a calibrated probability.
+- Project compatibility, acoustic performance, and legal release review remain separate gates.
+
 ## Qwen3-Embedding 0.6B (optional local model)
 
 - Model: `qwen3-embedding:0.6b`, optional user-managed Ollama runtime model; it is not bundled or auto-downloaded by Layal.
