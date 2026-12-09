@@ -194,6 +194,15 @@ public partial class MainWindow
             !string.IsNullOrWhiteSpace(_selectedMemoryId);
         ArchiveMemoryButton.IsEnabled = hasSelection;
         DeleteMemoryButton.IsEnabled = hasSelection;
+        IndexMemoryNoteButton.IsEnabled = hasSelection && !_selectedMemoryIsArchived &&
+            AppRuntime.LocalVectorIndexService is not null;
+        AutomationProperties.SetHelpText(IndexMemoryNoteButton, IsArabic
+            ? (IndexMemoryNoteButton.IsEnabled
+                ? "افهرس الملاحظة النشطة المحددة بعد موافقة صريحة على إرسالها إلى نموذج embeddings المحلي."
+                : "حدد ملاحظة نشطة أولًا وثبّت نموذج embeddings المحلي في Ollama.")
+            : (IndexMemoryNoteButton.IsEnabled
+                ? "Index the selected active note after explicitly approving submission to the local embedding model."
+                : "Select an active note and install a local Ollama embedding model first."));
         AutomationProperties.SetHelpText(ArchiveMemoryButton, IsArabic
             ? (hasSelection ? "أرشف الملاحظة المحددة دون حذفها، أو استعدها إلى القائمة النشطة." : "حدد ملاحظة أولًا.")
             : (hasSelection ? "Archive the selected note without deleting it, or restore it to active memory." : "Select a note first."));
@@ -462,6 +471,80 @@ public partial class MainWindow
         LoadMemoryEditor(current);
     }
 
+    private async void IndexMemoryNoteButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (IsPrivateMemoryAccessBlocked() || !ConfirmDiscardMemoryDraft())
+            return;
+        if (AppRuntime.LocalVectorIndexService is null || string.IsNullOrWhiteSpace(_selectedMemoryId))
+        {
+            SetAccessibleStatusText(MemoryResult, IsArabic
+                ? "الفهرس الدلالي غير متاح أو لم يتم تحديد ملاحظة."
+                : "The local vector index is unavailable or no note is selected.");
+            return;
+        }
+
+        var note = AppRuntime.MemoryService.GetAll(includeArchived: false)
+            .FirstOrDefault(item => string.Equals(item.Id, _selectedMemoryId, StringComparison.Ordinal));
+        if (note is null)
+        {
+            SetAccessibleStatusText(MemoryResult, IsArabic
+                ? "حدد ملاحظة نشطة موجودة قبل الفهرسة."
+                : "Select an existing active note before indexing.");
+            RefreshMemoryNotes();
+            return;
+        }
+
+        var answer = LayalDialogService.Show(
+            this,
+            IsArabic
+                ? "سيتم إرسال عنوان ومحتوى هذه الملاحظة إلى نموذج embeddings يعمل محليًا على هذا الجهاز، ثم حفظ المقاطع والمتجهات في فهرس محلي محمي بـDPAPI. لن تُرسل إلى خدمة سحابية. لا تفهرس كلمات مرور أو مفاتيح أو أسرار. هل توافق؟"
+                : "The title and content of this note will be sent to an embedding model running locally on this PC, then stored in the DPAPI-protected local index. Nothing is sent to a cloud service. Do not index passwords, API keys, or secrets. Do you consent?",
+            IsArabic ? "موافقة فهرسة دلالية محلية" : "Local semantic indexing consent",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No);
+        if (answer != MessageBoxResult.Yes)
+            return;
+
+        IndexMemoryNoteButton.IsEnabled = false;
+        try
+        {
+            var expectedUpdatedAt = note.UpdatedAt;
+            var indexedCount = await AppRuntime.LocalVectorIndexService.IndexDocumentAsync(
+                note.Id,
+                note.Title,
+                note.Content,
+                explicitIndexConsent: true);
+            var current = AppRuntime.MemoryService.GetAll(includeArchived: true)
+                .FirstOrDefault(item => string.Equals(item.Id, note.Id, StringComparison.Ordinal));
+            if (current is null || current.UpdatedAt != expectedUpdatedAt)
+            {
+                AppRuntime.LocalVectorIndexService.RemoveSource(note.Id);
+                SetAccessibleStatusText(MemoryResult, IsArabic
+                    ? "تغيرت الملاحظة أثناء الفهرسة؛ أزلنا النسخة المتجهية القديمة. أعد الفهرسة بعد مراجعة النسخة الحالية."
+                    : "The note changed during indexing; its vector copy was removed. Review the current note and index it again.");
+                return;
+            }
+
+            SetAccessibleStatusText(MemoryResult, IsArabic
+                ? $"تمت فهرسة الملاحظة محليًا إلى {indexedCount} مقطع. يمكنك الآن تفعيل الاسترجاع الدلالي في إعدادات الشات المحلي."
+                : $"The note was indexed locally into {indexedCount} chunk(s). You can now enable semantic retrieval in local chat settings.");
+            MemoryResult.Foreground = ThemeBrush("Layal.Success", System.Windows.Media.Brushes.ForestGreen);
+        }
+        catch (Exception ex)
+        {
+            SetAccessibleStatusText(MemoryResult, UiLocalization.FormatTechnicalError(
+                "تعذرت الفهرسة الدلالية المحلية",
+                "Local semantic indexing failed",
+                ex,
+                IsArabic));
+        }
+        finally
+        {
+            UpdateMemoryEditorButtons();
+        }
+    }
+
     private void SaveMemoryButton_Click(object sender, RoutedEventArgs e)
     {
         if (IsPrivateMemoryAccessBlocked()) return;
@@ -496,6 +579,22 @@ public partial class MainWindow
             var action = existing is null ? MemoryNoteReviewAction.SaveNew : MemoryNoteReviewAction.SaveChanges;
             var review = new MemoryNoteReviewWindow(draft, IsArabic, action) { Owner = this };
             if (review.ShowDialog() != true) return;
+
+            if (existing is not null && AppRuntime.LocalVectorIndexService is not null)
+            {
+                try
+                {
+                    AppRuntime.LocalVectorIndexService.RemoveSource(existing.Id);
+                }
+                catch (Exception exception)
+                {
+                    throw new InvalidOperationException(
+                        IsArabic
+                            ? "تعذر إزالة نسخة الملاحظة من الفهرس الدلالي؛ لم نحفظ التعديل حتى لا تبقى بيانات قديمة في الفهرس."
+                            : "The old semantic-index copy could not be removed; the note was not updated so stale content cannot remain indexed.",
+                        exception);
+                }
+            }
 
             var saved = AppRuntime.MemoryService.Save(title, content, _selectedMemoryId, category, _selectedMemoryUpdatedAt);
             _selectedMemoryId = saved.Id;
@@ -613,6 +712,23 @@ public partial class MainWindow
 
         var review = new MemoryNoteReviewWindow(note, IsArabic, MemoryNoteReviewAction.Delete) { Owner = this };
         if (review.ShowDialog() != true) return;
+        if (AppRuntime.LocalVectorIndexService is not null)
+        {
+            try
+            {
+                AppRuntime.LocalVectorIndexService.RemoveSource(id);
+            }
+            catch (Exception exception)
+            {
+                SetAccessibleStatusText(MemoryResult, UiLocalization.FormatTechnicalError(
+                    "تعذر إزالة نسخة الملاحظة من الفهرس الدلالي؛ لم يتم حذف الملاحظة",
+                    "Could not remove the note's semantic-index copy; the note was not deleted",
+                    exception,
+                    IsArabic));
+                return;
+            }
+        }
+
         if (!AppRuntime.MemoryService.Delete(id, note.UpdatedAt))
         {
             SetAccessibleStatusText(MemoryResult, IsArabic
