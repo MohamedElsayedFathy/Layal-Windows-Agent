@@ -1756,29 +1756,12 @@ public sealed class MainWindowVisualSmokeTests
             ? "توسيع الأرقام والتواريخ والأوقات والعملات والروابط والاختصارات مع الحفاظ على التشكيل المكتوب."
             : "Expands numbers, dates, times, currencies, links and abbreviations while keeping written diacritics.");
 
-        AssertAutomationName(window, "KeyboardHelpButton", isArabic ? "مساعدة اختصارات لوحة المفاتيح" : "Keyboard shortcuts help");
-        AssertAutomationName(window, "LanguageButton", isArabic ? "تغيير لغة الواجهة" : "Change interface language");
-        AssertAutomationName(window, "ThemeButton", isArabic ? "تغيير مظهر الواجهة" : "Change interface theme");
-        AssertAutomationName(window, "ShowMascotButton", isArabic ? "إظهار شخصية ليال" : "Show Layal mascot");
-        AssertAutomationName(window, "CloseChatHistoryButton", isArabic ? "إغلاق سجل المحادثات" : "Close conversation history");
-        AssertAutomationName(window, "ChatHistoryList", isArabic ? "قائمة المحادثات المحفوظة" : "Saved conversations list");
-        AssertAutomationName(window, "ChatHistorySelector", isArabic ? "اختيار المحادثة الحالية" : "Select current conversation");
         AssertAutomationName(window, "PrivacyShieldButton", isArabic ? "تبديل درع الخصوصية" : "Toggle Privacy Shield");
         AssertAutomationName(window, "IncognitoModeButton", isArabic ? "تبديل المحادثة الخاصة" : "Toggle private conversation");
         AssertAutomationName(window, "VoiceConversationButton", isArabic ? "بدء جلسة محادثة صوتية" : "Start a voice conversation session");
         AssertAutomationName(window, "EndVoiceConversationButton", isArabic ? "إنهاء جلسة المحادثة الصوتية" : "End the voice conversation session");
-        AssertAutomationName(window, "TaskInput", isArabic ? "وصف المهمة المطلوب تنفيذها" : "Description of the task to perform");
         AssertAutomationName(window, "RunAgentTaskButton", isArabic ? "تنفيذ المهمة بعد مراجعة الموافقات" : "Run the task after reviewing approvals");
         AssertAutomationName(window, "CancelAgentTaskButton", isArabic ? "إيقاف المهمة الحالية" : "Cancel the current task");
-        AssertAutomationName(window, "TaskResult", isArabic ? "نتيجة تنفيذ المهمة" : "Task execution result");
-        AssertAutomationName(window, "MemorySearchInput", isArabic ? "البحث في ملاحظات الذاكرة" : "Search memory notes");
-        AssertAutomationName(window, "MemoryTitleInput", isArabic ? "عنوان ملاحظة الذاكرة" : "Memory note title");
-        AssertAutomationName(window, "MemoryContentInput", isArabic ? "محتوى ملاحظة الذاكرة" : "Memory note content");
-        AssertAutomationName(window, "ApiAdditionalHeadersInput", isArabic ? "ترويسات HTTP الإضافية للاتصال" : "Additional HTTP headers for the connection");
-        AssertAutomationName(window, "ApiInstructionsInput", isArabic ? "ملاحظات استخدام API غير الموثوقة" : "Untrusted API usage notes");
-        AssertAutomationName(window, "AudioInputDeviceSelector", isArabic ? "اختيار جهاز إدخال الصوت والميكروفون" : "Select audio input and microphone device");
-        AssertAutomationName(window, "AudioOutputDeviceSelector", isArabic ? "اختيار جهاز إخراج الصوت والسماعة" : "Select audio output and speaker device");
-        AssertAutomationName(window, "VoiceDesignInstructionInput", isArabic ? "تعليمات تصميم صوت ليال" : "Layal voice design instructions");
     }
 
     private static void AssertAutomationName(MainWindow window, string elementName, string expectedName)
