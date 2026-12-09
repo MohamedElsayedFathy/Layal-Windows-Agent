@@ -43,14 +43,32 @@ public sealed class NativePlanProposalParserTests
     }
 
     [TestMethod]
-    public void ParsesOneToSixCommandTextValuesFromStrictJson()
+    public void ParsesOneToTwelveCommandTextValuesFromStrictJson()
     {
-        var commands = NativePlanProposalParser.ParseCommands(
-            "{\"commands\":[\"list files\",\"read file notes.txt\"]}");
+        var commandValues = Enumerable.Range(1, NativePlanProposalParser.MaximumCommands)
+            .Select(index => "\"command-" + index + "\"");
+        var json = "{\"commands\":[" + string.Join(",", commandValues) + "]}";
 
-        Assert.AreEqual(2, commands.Count);
-        Assert.AreEqual("list files", commands[0]);
-        Assert.AreEqual("read file notes.txt", commands[1]);
+        var commands = NativePlanProposalParser.ParseCommands(json);
+
+        Assert.AreEqual(12, commands.Count);
+        Assert.AreEqual("command-1", commands[0]);
+        Assert.AreEqual("command-12", commands[^1]);
+    }
+
+    [TestMethod]
+    public void ParsesTwelveNodeDependencyGraphAtTheConfiguredBoundary()
+    {
+        var commandItems = Enumerable.Range(1, NativePlanProposalParser.MaximumCommands)
+            .Select(index => "{\"id\":\"n" + index + "\",\"command\":\"command-" + index + "\",\"dependsOn\":[]}");
+        var json = "{\"commands\":[" + string.Join(",", commandItems) + "]}";
+
+        var proposal = NativePlanProposalParser.ParsePlan(json);
+
+        Assert.AreEqual(12, proposal.Commands.Count);
+        Assert.AreEqual(12, NativePlanDependencyGraph.Order(
+            proposal.Commands.Select(item => new NativePlanDependencyNode<NativePlanProposalCommand>(
+                item.Id, item, item.DependsOn)).ToArray()).Count);
     }
 
     [TestMethod]
@@ -95,11 +113,11 @@ public sealed class NativePlanProposalParserTests
     }
 
     [TestMethod]
-    public void RejectsMoreThanSixCommandsAndOversizedJson()
+    public void RejectsMoreThanTwelveCommandsAndOversizedJson()
     {
+        var thirteenCommands = string.Join(",", Enumerable.Range(1, 13).Select(index => "\"command-" + index + "\""));
         Assert.ThrowsExactly<InvalidOperationException>(() =>
-            NativePlanProposalParser.ParseCommands(
-                "{\"commands\":[\"a\",\"b\",\"c\",\"d\",\"e\",\"f\",\"g\"]}"));
+            NativePlanProposalParser.ParseCommands("{\"commands\":[" + thirteenCommands + "]}"));
         Assert.ThrowsExactly<InvalidOperationException>(() =>
             NativePlanProposalParser.ParseCommands(
                 new string(' ', NativePlanProposalParser.MaximumResponseBytes + 1)));
