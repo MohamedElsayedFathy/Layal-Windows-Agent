@@ -198,6 +198,7 @@ public partial class MainWindow : Window
         VoiceReplyCheckbox.IsChecked = AppRuntime.Settings.VoiceRepliesEnabled;
         UpdateLocalChatModelStatusText();
         LocalMemoryRetrievalCheckBox.IsChecked = AppRuntime.Settings.UseMemoryContextInLocalChat;
+        LocalVectorRetrievalCheckBox.IsChecked = AppRuntime.Settings.UseVectorMemoryContextInLocalChat;
         // SettingsStore normalizes only invalid/empty IDs. Preserve every valid voice explicitly selected by the user.
         AssistantPersonaSelector.SelectedItem = AssistantPersonaSelector.Items.OfType<ComboBoxItem>()
             .FirstOrDefault(item => string.Equals(item.Tag?.ToString(), AppRuntime.Settings.AssistantPersona, StringComparison.Ordinal));
