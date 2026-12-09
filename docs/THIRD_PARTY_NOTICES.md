@@ -224,3 +224,13 @@ These packages are pulled transitively by the local OCR engine's dependency grap
 - License declared by NuGet: Apache-2.0; text: `licenses/Apache-2.0-SQLitePCLRaw.txt`.
 - Source/license: https://github.com/ericsink/SQLitePCL.raw and https://www.nuget.org/packages/SQLitePCLRaw.provider.e_sqlite3/3.0.5
 - Native SQLite engine licensing is inventoried separately; final binary redistribution review remains pending.
+
+
+## Qwen3-Embedding 0.6B (optional local model)
+
+- Model: `qwen3-embedding:0.6b`, optional user-managed Ollama runtime model; it is not bundled or auto-downloaded by Layal.
+- Upstream model card declares Apache-2.0: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B
+- Ollama model library: https://ollama.com/library/qwen3-embedding:0.6b
+- Layal uses Ollama `POST /api/embed` on loopback and records the model digest returned by `GET /api/tags`.
+- Language coverage and model performance are upstream claims; actual Arabic Egyptian/MSA/English retrieval quality must be measured on a consented, human-reviewed Layal corpus.
+- Model source/license noted; human legal review remains pending.

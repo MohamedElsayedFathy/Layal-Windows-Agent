@@ -80,6 +80,18 @@ public partial class App : Application
         AppRuntime.SkillPackageService = new SkillPackageService(Path.Combine(dataRoot, "Skills"));
         AppRuntime.SkillSandboxService = new SkillSandboxService(AppRuntime.SkillPackageService);
         AppRuntime.MemoryService = new MemoryService(Path.Combine(dataRoot, "memory-notes.dpapi"));
+        try
+        {
+            // The optional semantic index remains dormant until a caller obtains explicit consent.
+            AppRuntime.LocalVectorIndexService = new LocalVectorIndexService(
+                new OllamaEmbeddingClient(),
+                new ProtectedSqliteVectorIndexStore(Path.Combine(dataRoot, "vector-index.dpapi")));
+        }
+        catch (Exception exception)
+        {
+            WriteCrashLog("Initialize optional local vector index", exception);
+            AppRuntime.LocalVectorIndexService = null;
+        }
         AppRuntime.TaskHistoryService = new TaskHistoryService(Path.Combine(dataRoot, "agent-tasks.dpapi"));
         AppRuntime.ReminderService = new ReminderService(Path.Combine(dataRoot, "reminders.dpapi"));
         try
@@ -444,6 +456,8 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         AppRuntime.Tray?.Dispose();
+        try { AppRuntime.LocalVectorIndexService?.Dispose(); }
+        catch (Exception ex) { WriteCrashLog("Dispose local vector index", ex); }
         if (_ownsSingleInstanceMutex)
         {
             AppRuntime.IsExiting = true;

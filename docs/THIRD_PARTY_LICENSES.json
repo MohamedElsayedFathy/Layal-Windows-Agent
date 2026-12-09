@@ -611,6 +611,14 @@
       "distributionPolicy": "Resolved by pip into a per-user Python virtual environment after explicit consent; not bundled in Layal.",
       "integrityCheck": "PyTorch and torchaudio are pinned to 2.8.0; exact resolved dependency versions are captured in the local environment freeze receipt.",
       "reviewStatus": "Third-party dependency licenses are not homogenized under Apache-2.0; review the installed environment inventory before redistributing any of these dependencies."
+    },
+    {
+      "id": "Qwen3-Embedding 0.6B model (optional)",
+      "sourceUrl": "https://ollama.com/library/qwen3-embedding:0.6b",
+      "licenseExpression": "Apache-2.0 (upstream Qwen model card)",
+      "distributionPolicy": "Optional model managed by the user's Ollama installation after the user installs it explicitly; not pulled automatically and not bundled by Layal.",
+      "integrityCheck": "Layal verifies the exact model ID and SHA-256 digest returned by Ollama /api/tags before indexing or retrieval; a digest change blocks mixed-model use until explicit index rebuild.",
+      "reviewStatus": "Upstream model license and multilingual coverage recorded; human legal review and model-quality evaluation for the user's corpus remain pending."
     }
   ]
 }
