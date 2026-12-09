@@ -1,4 +1,4 @@
-namespace Layal.Desktop.Services;
+namespace Layal.Services;
 
 /// <summary>
 /// Central fail-closed policy for user-requested and periodic camera frame analysis.
