@@ -17,7 +17,6 @@ public sealed class ExperimentalNlmsEchoCancellerTests
         var random = new Random(12345);
         var render = new short[totalSamples];
         var microphone = new short[totalSamples];
-        var randomHistory = new short[delaySamples];
 
         for (var i = 0; i < totalSamples; i++)
         {
