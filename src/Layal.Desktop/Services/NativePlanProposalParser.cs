@@ -19,7 +19,7 @@ public sealed record NativePlanProposal(IReadOnlyList<NativePlanProposalCommand>
 public static class NativePlanProposalParser
 {
     public const int MaximumResponseBytes = 16 * 1024;
-    public const int MaximumCommands = 6;
+    public const int MaximumCommands = 12;
     public const int MaximumCommandCharacters = 600;
 
     public static NativePlanProposal ParsePlan(string? response)
