@@ -463,4 +463,23 @@ public sealed class SettingsStoreTests
         Assert.AreEqual(1, backups.Length, "A recoverable copy of the malformed settings must be created.");
         Assert.AreEqual(damagedJson, File.ReadAllText(backups[0]));
     }
+    [TestMethod]
+    public void VectorMemoryRetrievalIsOptInAndPersistsAcrossSaveCloneAndCopy()
+    {
+        using var temp = new TestTempDirectory();
+        var store = new SettingsStore(temp.Path);
+        var defaults = store.Load();
+        Assert.IsFalse(defaults.UseVectorMemoryContextInLocalChat);
+
+        var settings = new UserSettings { UseVectorMemoryContextInLocalChat = true };
+        var clone = settings.Clone();
+        Assert.IsTrue(clone.UseVectorMemoryContextInLocalChat);
+
+        var target = new UserSettings();
+        target.CopyFrom(clone);
+        Assert.IsTrue(target.UseVectorMemoryContextInLocalChat);
+
+        store.Save(target);
+        Assert.IsTrue(store.Load().UseVectorMemoryContextInLocalChat);
+    }
 }
