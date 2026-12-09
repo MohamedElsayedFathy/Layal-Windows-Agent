@@ -553,11 +553,11 @@ public partial class VisionCameraWindow : System.Windows.Window
             _isArabic
                 ? $"سيتم الاتصال بالكاميرا المحلية {cameraName} باستخدام بيانات الدخول التي أدخلتها" +
                   (camera is not null ? " وطلب عنوان بث ONVIF." : " وفتح عنوان RTSP الذي أدخلته.") +
-                  " ستظل المعاينة على هذا الكمبيوتر؛ لا تتوفر ميزة تحليل اللقطات ولا تُرسل إلى أي نموذج. لا تُحفظ بيانات الدخول. " +
+                  " ستظل المعاينة على هذا الكمبيوتر. يمكن طلب تحليل لقطة ثابتة يدويًا بعد موافقة منفصلة، وستُرسل فقط إلى نموذج صور محلي مُعد عبر loopback؛ لن يحدث إرسال سحابي أو حفظ تلقائي للصورة. التحليل الدوري كل 10 ثوانٍ يحتاج موافقة مستقلة أخرى. لا تُحفظ بيانات الدخول. " +
                   transportWarning + "هل لديك صلاحية مشاهدة هذا البث وتريد المتابعة؟"
                 : $"The app will connect to local camera {cameraName} using the credentials you entered" +
                   (camera is not null ? " and request its ONVIF stream URI." : " and open the RTSP address you supplied.") +
-                  " Preview stays on this computer; frame analysis is unavailable and no frame is sent to any model. Credentials are not saved. " +
+                  " Preview stays on this computer. A still frame can be analyzed manually after separate approval and is sent only to the configured local image model through loopback; there is no cloud upload or automatic image storage. Automatic observation every 10 seconds requires a second, separate approval. Credentials are not saved. " +
                   transportWarning + "Are you authorized to view this stream and do you want to continue?",
             _isArabic ? "تأكيد اتصال بكاميرا الشبكة" : "Confirm network camera connection",
             MessageBoxButton.YesNo, MessageBoxImage.Warning);
@@ -864,7 +864,14 @@ public partial class VisionCameraWindow : System.Windows.Window
             StopForPrivacyShield();
             return;
         }
-        if (!_captureReady || _isClosing || ContinuousObservationCheckBox.IsChecked != true || _latestJpeg is null)
+        if (!CameraFrameAnalysisPolicy.CanObserveAutomatically(
+                localVisionAvailable: _localVisionAvailable,
+                captureReady: _captureReady,
+                hasFrame: _latestJpeg is { Length: > 0 },
+                privacyShieldEnabled: AppRuntime.Settings.PrivacyShieldEnabled,
+                appExiting: AppRuntime.IsExiting,
+                windowClosing: _isClosing,
+                explicitUserConsent: ContinuousObservationCheckBox.IsChecked == true))
             return;
 
         ObserveRequested?.Invoke(_latestJpeg.ToArray());
@@ -948,6 +955,15 @@ public partial class VisionCameraWindow : System.Windows.Window
             CameraStatusText.Text = _isArabic ? "لا توجد لقطة متاحة للتحليل." : "No frame is available to analyze.";
             return;
         }
+
+        if (!CameraFrameAnalysisPolicy.CanAnalyzeManually(
+                localVisionAvailable: _localVisionAvailable,
+                captureReady: _captureReady,
+                hasFrame: _latestJpeg is { Length: > 0 },
+                privacyShieldEnabled: AppRuntime.Settings.PrivacyShieldEnabled,
+                appExiting: AppRuntime.IsExiting,
+                windowClosing: _isClosing))
+            return;
 
         AnalyzeRequested?.Invoke(_latestJpeg.ToArray());
     }
