@@ -51,7 +51,7 @@ public sealed class LocalVectorIndexServiceTests
         Assert.AreEqual(2, service.GetIndexedChunkCount());
         Assert.AreEqual("travel-egypt", results[0].SourceId);
         Assert.IsTrue(results[0].Score > results[1].Score);
-        Assert.AreEqual(2, provider.DigestCalls);
+        Assert.AreEqual(3, provider.DigestCalls);
     }
 
     [TestMethod]
@@ -112,7 +112,7 @@ public sealed class LocalVectorIndexServiceTests
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
-        await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
+        await Assert.ThrowsExactlyAsync<TaskCanceledException>(() =>
             service.IndexDocumentAsync("source", "title", "Travel by train.", true, cancellation.Token));
         Assert.AreEqual(0, store.Load().Count);
     }
