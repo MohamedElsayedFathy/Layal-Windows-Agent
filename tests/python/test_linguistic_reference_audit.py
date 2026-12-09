@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools" / "evaluation"))
 
 from audit_linguistic_reference import audit_reference
 REFERENCE_PATH = ROOT / "src" / "Layal.SpeechLanguage" / "Data" / "speech-language-reference.json"
