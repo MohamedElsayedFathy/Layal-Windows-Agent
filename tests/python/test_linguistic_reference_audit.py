@@ -51,7 +51,7 @@ class LinguisticReferenceAuditTests(unittest.TestCase):
 
     def test_invalid_dialect_evidence_weight_is_rejected(self) -> None:
         payload = json.loads(json.dumps(self.reference))
-        payload["entries"][0]["dialectEvidenceWeight"] = 99
+        payload["entries"][0]["dialectEvidenceWeight"] = -1
         report = audit_reference(payload)
         self.assertTrue(any("dialectEvidenceWeight" in error for error in report["errors"]))
 
