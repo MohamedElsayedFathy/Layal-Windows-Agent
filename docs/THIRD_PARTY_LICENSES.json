@@ -514,6 +514,16 @@
       "licenseTextPath": "licenses/Apache-2.0-SQLitePCLRaw.txt",
       "copyright": "Copyright 2014-2026 SourceGear, LLC",
       "reviewStatus": "NuGet declares Apache-2.0; native engine redistribution and final legal review remain pending."
+    },
+    {
+      "id": "WebRtcVad.NET",
+      "licenseExpression": "MIT",
+      "versionPolicy": "direct dependency pinned to 1.0.0 in Layal.SpeechLanguage; no package dependencies; upstream LICENSE also includes the original WebRTC BSD 3-Clause algorithm notice",
+      "sourceUrl": "https://github.com/devnull/WebRtcVad.NET/tree/mainline",
+      "licenseUrl": "https://github.com/devnull/WebRtcVad.NET/blob/mainline/LICENSE",
+      "licenseTextPath": "licenses/MIT-WebRtcVad.NET.txt",
+      "copyright": "Mike; WebRTC Project authors (2011), as identified by the upstream LICENSE",
+      "reviewStatus": "Upstream package and source license declarations checked; MIT and original WebRTC BSD algorithm notice are retained; project compatibility and human legal review remain pending."
     }
   ],
   "provenanceReview": {
