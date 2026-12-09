@@ -848,6 +848,8 @@ public partial class MainWindow
         AppRuntime.Tray?.SetLanguage(AppRuntime.Settings.Language);
         AppRuntime.MascotWindow?.UpdateLanguage();
         RefreshProviderStatus();
+        // Set explicit UI Automation names last, after every language-specific label assignment.
+        ApplyAdditionalControlNames(ar);
     }
 
     private void SetChatActivityStatus(string message) =>

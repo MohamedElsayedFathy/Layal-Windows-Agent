@@ -53,4 +53,40 @@ public partial class MainWindow
         AutomationProperties.SetName(MaximizeWindowButton, ar ? "تكبير أو استعادة النافذة" : "Maximize or restore window");
         AutomationProperties.SetName(CloseWindowButton, ar ? "إغلاق النافذة" : "Close window");
     }
+
+    private void ApplyAdditionalControlNames(bool ar)
+    {
+        // Explicit names cover controls whose visual content is symbolic, templated, or dynamic.
+        AutomationProperties.SetName(GoChatButton, ar ? "فتح المحادثة" : "Open chat");
+        AutomationProperties.SetName(GoSettingsButton, ar ? "فتح إعدادات الاتصال" : "Open connection settings");
+        AutomationProperties.SetName(OpenTasksButton, ar ? "فتح المهام" : "Open tasks");
+        AutomationProperties.SetName(OpenMemoryButton, ar ? "فتح الذاكرة" : "Open memory");
+        AutomationProperties.SetName(PrivacyShieldButton, ar ? "تبديل درع الخصوصية" : "Toggle Privacy Shield");
+        AutomationProperties.SetName(IncognitoModeButton, ar ? "تبديل المحادثة الخاصة" : "Toggle private conversation");
+        AutomationProperties.SetName(ClearVisionImageButton, ar ? "إزالة الصورة المرفقة" : "Remove attached image");
+        AutomationProperties.SetName(ClearDocumentButton, ar ? "إزالة المستند المرفق" : "Remove attached document");
+        AutomationProperties.SetName(CameraVisionButton, ar ? "فتح معاينة الكاميرا" : "Open camera preview");
+        AutomationProperties.SetName(VoiceConversationButton, ar ? "بدء جلسة محادثة صوتية" : "Start a voice conversation session");
+        AutomationProperties.SetName(EndVoiceConversationButton, ar ? "إنهاء جلسة المحادثة الصوتية" : "End the voice conversation session");
+        AutomationProperties.SetName(RunAgentTaskButton, ar ? "تنفيذ المهمة بعد مراجعة الموافقات" : "Run the task after reviewing approvals");
+        AutomationProperties.SetName(CancelAgentTaskButton, ar ? "إيقاف المهمة الحالية" : "Cancel the current task");
+        AutomationProperties.SetName(CopyTaskLogButton, ar ? "نسخ سجل أحداث المهمة" : "Copy task event log");
+        AutomationProperties.SetName(CopyTaskResultButton, ar ? "نسخ نتيجة المهمة" : "Copy task result");
+        AutomationProperties.SetName(ImportSkillButton, ar ? "استيراد حزمة مهارة ZIP" : "Import a ZIP skill package");
+        AutomationProperties.SetName(ImportGitHubSkillButton, ar ? "استيراد مهارة من GitHub" : "Import a skill from GitHub");
+        AutomationProperties.SetName(SaveMemoryButton, ar ? "حفظ ملاحظة الذاكرة" : "Save memory note");
+        AutomationProperties.SetName(ArchiveMemoryButton, ar ? "أرشفة ملاحظة الذاكرة" : "Archive memory note");
+        AutomationProperties.SetName(DeleteMemoryButton, ar ? "حذف ملاحظة الذاكرة" : "Delete memory note");
+        AutomationProperties.SetName(ApiConnectionSearchInput, ar ? "البحث في اتصالات API" : "Search API connections");
+        AutomationProperties.SetName(NewApiConnectionButton, ar ? "إضافة اتصال API جديد" : "Add a new API connection");
+        AutomationProperties.SetName(ManageMcpServersButton, ar ? "إدارة خوادم MCP" : "Manage MCP servers");
+        AutomationProperties.SetName(ManageDiagnosticsButton, ar ? "فتح التشخيص المحلي" : "Open local diagnostics");
+        AutomationProperties.SetName(SaveApiConnectionButton, ar ? "حفظ اتصال API" : "Save API connection");
+        AutomationProperties.SetName(UseAsLayalApiButton, ar ? "استخدام الاتصال كمزود محادثة ليال" : "Use this connection as Layal's chat provider");
+        AutomationProperties.SetName(TestApiConnectionButton, ar ? "اختبار اتصال API" : "Test API connection");
+        AutomationProperties.SetName(DeleteApiConnectionButton, ar ? "حذف اتصال API المحدد" : "Delete the selected API connection");
+        AutomationProperties.SetName(SaveWeatherLocationButton, ar ? "حفظ مدينة الطقس اليدوية" : "Save the manual weather city");
+        AutomationProperties.SetName(AlwaysOnTopCheckbox, ar ? "إبقاء شخصية ليال فوق النوافذ" : "Keep Layal above other windows");
+        AutomationProperties.SetName(AnimationsCheckbox, ar ? "تفعيل حركة الشخصية" : "Enable character animations");
+    }
 }
