@@ -328,7 +328,7 @@ public sealed class NativeAgentOrchestratorTests
     }
 
     [TestMethod]
-    public async Task SixCreateCommandsFitTheCommandLimitIncludingVerificationActions()
+    public async Task SixCreateCommandsFitTheTwelveStepVerificationLimit()
     {
         EnsureWindowsDpapi();
 
@@ -360,7 +360,7 @@ public sealed class NativeAgentOrchestratorTests
     }
 
     [TestMethod]
-    public async Task SequenceLongerThanSixCommandsIsRejectedBeforeApproval()
+    public async Task SequenceExceedingTwelveVerifiedPlanStepsIsRejectedBeforeApproval()
     {
         EnsureWindowsDpapi();
 
@@ -388,7 +388,7 @@ public sealed class NativeAgentOrchestratorTests
         Assert.AreEqual("Failed", task.Status);
         Assert.IsFalse(approvalCalled);
         Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
-        StringAssert.Contains(task.Result, "at most 6 explicit commands");
+        StringAssert.Contains(task.Result, "at most 12 plan steps");
     }
 
     [TestMethod]
