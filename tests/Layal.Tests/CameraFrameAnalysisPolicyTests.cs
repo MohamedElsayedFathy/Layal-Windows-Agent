@@ -1,4 +1,4 @@
-using Layal.Desktop.Services;
+using Layal.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Layal.Tests;
