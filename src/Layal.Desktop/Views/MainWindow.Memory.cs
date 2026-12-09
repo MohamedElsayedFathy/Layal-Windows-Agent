@@ -660,6 +660,23 @@ public partial class MainWindow
             MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
         if (answer != MessageBoxResult.Yes) return;
 
+        if (shouldArchive && AppRuntime.LocalVectorIndexService is not null)
+        {
+            try
+            {
+                AppRuntime.LocalVectorIndexService.RemoveSource(note.Id);
+            }
+            catch (Exception exception)
+            {
+                SetAccessibleStatusText(MemoryResult, UiLocalization.FormatTechnicalError(
+                    "تعذر إزالة نسخة الملاحظة من الفهرس الدلالي؛ لم تتم أرشفتها",
+                    "Could not remove the note's semantic-index copy; it was not archived",
+                    exception,
+                    IsArabic));
+                return;
+            }
+        }
+
         if (!AppRuntime.MemoryService.SetArchived(note.Id, shouldArchive))
         {
             SetAccessibleStatusText(MemoryResult,
