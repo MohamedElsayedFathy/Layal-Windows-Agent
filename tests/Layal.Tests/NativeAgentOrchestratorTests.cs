@@ -360,7 +360,7 @@ public sealed class NativeAgentOrchestratorTests
     }
 
     [TestMethod]
-    public async Task SequenceExceedingTwelveVerifiedPlanStepsIsRejectedBeforeApproval()
+    public async Task SequenceLongerThanTwelveExplicitCommandsIsRejectedBeforeApproval()
     {
         EnsureWindowsDpapi();
 
@@ -374,7 +374,7 @@ public sealed class NativeAgentOrchestratorTests
             new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
             new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
         var approvalCalled = false;
-        var commands = Enumerable.Range(1, 7)
+        var commands = Enumerable.Range(1, 13)
             .Select(index => $"create file file-{index}.txt with content Item {index}");
         var goal = string.Join(Environment.NewLine, commands);
 
@@ -388,7 +388,7 @@ public sealed class NativeAgentOrchestratorTests
         Assert.AreEqual("Failed", task.Status);
         Assert.IsFalse(approvalCalled);
         Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
-        StringAssert.Contains(task.Result, "at most 12 plan steps");
+        StringAssert.Contains(task.Result, "at most 12 explicit commands");
     }
 
     [TestMethod]
