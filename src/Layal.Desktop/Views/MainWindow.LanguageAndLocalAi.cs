@@ -665,6 +665,13 @@ public partial class MainWindow
         AutomationProperties.SetHelpText(LocalMemoryRetrievalCheckBox, ar
             ? "اختياري ومتوقف افتراضيًا. لا يستخدم في المحادثة الخاصة أو الصوت أو مسار مزود سحابي."
             : "Optional and off by default. Not used in private chat, voice turns, or cloud-provider paths.");
+        LocalVectorRetrievalCheckBox.Content = ar
+            ? "استرجاع دلالي من الفهرس المحلي (اختياري)"
+            : "Retrieve semantic matches from the local index (optional)";
+        AutomationProperties.SetName(LocalVectorRetrievalCheckBox, LocalVectorRetrievalCheckBox.Content?.ToString() ?? string.Empty);
+        AutomationProperties.SetHelpText(LocalVectorRetrievalCheckBox, ar
+            ? "متوقف افتراضيًا. يتطلب تثبيت نموذج embeddings محليًا في Ollama وفهرسة المستندات يدويًا بعد موافقة منفصلة. لا يستخدم في المحادثة الخاصة أو الصوت أو المسارات السحابية."
+            : "Off by default. Requires an embedding model explicitly installed in local Ollama and documents manually indexed after separate consent. Excluded from private chat, voice, and cloud paths.");
         AutomationProperties.SetName(LocalChatModelBaseUrlInput, LocalChatModelBaseUrlLabel.Text);
         AutomationProperties.SetName(LocalChatModelIdInput, LocalChatModelIdLabel.Text);
         AutomationProperties.SetName(SetupLocalChatModelButton, SetupLocalChatModelButton.Content?.ToString() ?? string.Empty);
@@ -778,6 +785,11 @@ public partial class MainWindow
         AutomationProperties.SetHelpText(ImportMemoryButton, ar ? "استيراد دمجي محدود الحجم؛ يتخطى معرّفات الملاحظات الموجودة ولا يستبدلها." : "Size-limited merge import; existing note IDs are skipped, never replaced.");
         ExportMemoryButton.Content = ar ? "تصدير JSON" : "Export JSON";
         AutomationProperties.SetName(ExportMemoryButton, ar ? "تصدير كل الملاحظات إلى JSON غير مشفر" : "Export all notes as unencrypted JSON");
+        IndexMemoryNoteButton.Content = ar ? "فهرسة دلالية" : "Index for semantic search";
+        AutomationProperties.SetName(IndexMemoryNoteButton, ar ? "فهرسة الملاحظة المحددة للبحث الدلالي" : "Index selected note for semantic search");
+        AutomationProperties.SetHelpText(IndexMemoryNoteButton, ar
+            ? "يرسل عنوان ومحتوى الملاحظة إلى نموذج embeddings المحلي بعد تأكيدك، ويحفظ المقاطع في الفهرس المحلي المحمي بـDPAPI."
+            : "After confirmation, sends the note title and content to the local embedding model and stores chunks in the DPAPI-protected local index.");
         ImportWorkspaceBackupButton.Content = ar ? "استعادة نسخة مساحة العمل" : "Restore workspace backup";
         ImportWorkspaceBackupButton.ToolTip = ar
             ? "معاينة النسخة أولًا؛ دمج المهام والذاكرة الجديدة فقط. استعادة الملفات اختيارية ولا تستبدل ملفًا موجودًا."
@@ -848,8 +860,6 @@ public partial class MainWindow
         AppRuntime.Tray?.SetLanguage(AppRuntime.Settings.Language);
         AppRuntime.MascotWindow?.UpdateLanguage();
         RefreshProviderStatus();
-        // Set explicit UI Automation names last, after every language-specific label assignment.
-        ApplyAdditionalControlNames(ar);
     }
 
     private void SetChatActivityStatus(string message) =>

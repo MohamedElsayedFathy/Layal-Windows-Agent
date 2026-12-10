@@ -952,6 +952,9 @@
                             <Button x:Name="NewMemoryButton" Content="ملاحظة جديدة" Click="NewMemoryButton_Click"/>
                             <Button x:Name="ImportMemoryButton" Content="استيراد JSON" Click="ImportMemoryButton_Click"/>
                             <Button x:Name="ExportMemoryButton" Content="تصدير JSON" Click="ExportMemoryButton_Click"/>
+                            <Button x:Name="IndexMemoryNoteButton" Content="فهرسة دلالية" Click="IndexMemoryNoteButton_Click"
+                                    AutomationProperties.Name="فهرسة الملاحظة المحددة للبحث الدلالي"
+                                    AutomationProperties.HelpText="يرسل عنوان ومحتوى الملاحظة إلى نموذج embeddings المحلي على هذا الجهاز بعد تأكيد منفصل، ويحفظ المقاطع في فهرس DPAPI محلي."/>
                             <Button x:Name="ImportWorkspaceBackupButton" Content="استعادة نسخة مساحة العمل"
                                     Click="ImportWorkspaceBackupButton_Click"
                                     ToolTip="معاينة ثم دمج المهام والذاكرة؛ استعادة الملفات المضمنة اختيارية ولا تستبدل ملفات موجودة."
@@ -1270,6 +1273,13 @@
                                   Unchecked="LocalMemoryRetrieval_Changed"
                                   AutomationProperties.Name="استرجاع الذاكرة المحلية في الشات"
                                   AutomationProperties.HelpText="اختياري ومتوقف افتراضيًا. لا يستخدم في المحادثة الخاصة أو الصوت أو مسار مزود سحابي."/>
+                        <CheckBox x:Name="LocalVectorRetrievalCheckBox"
+                                  Content="استرجاع دلالي من الفهرس المحلي (اختياري)"
+                                  IsChecked="False" Margin="4,4,4,4"
+                                  Checked="LocalVectorRetrieval_Changed"
+                                  Unchecked="LocalVectorRetrieval_Changed"
+                                  AutomationProperties.Name="استرجاع دلالي محلي باستخدام embeddings"
+                                  AutomationProperties.HelpText="متوقف افتراضيًا. يتطلب تثبيت نموذج embeddings محليًا في Ollama وفهرسة المستندات يدويًا بعد موافقة منفصلة. لا يستخدم في المحادثة الخاصة أو الصوت أو المسارات السحابية."/>
                         <WrapPanel Margin="4,6,4,0">
                             <Button x:Name="SaveLocalChatModelButton" Content="حفظ النموذج المحلي" Click="SaveLocalChatModelButton_Click"/>
                             <Button x:Name="TestLocalChatModelButton" Content="اختبار الخادم المحلي" Click="TestLocalChatModelButton_Click"/>
