@@ -1,16 +1,24 @@
 # بوابة اعتماد الإصدار والإعداد للنشر — Layal 0.5.8
 
-**تاريخ آخر تحديث للسجل:** 6 ديسمبر 2026  
+**تاريخ آخر تحديث للسجل:** 10 ديسمبر 2026  
 **الحالة:** **NO-GO — يمنع التوزيع العام/التجاري حاليًا**  
 **الفرع الأساسي:** `main`  
-**خط الأساس الحالي:** `096df227e027b079b9f62e8c874847e8ea5f2167` (دمج PR #349 فوق خط الأساس السابق `4fdf7802a5513775cc60b64e9de4c05a388997f9`)
+**خط أساس الكود المرجعي (main قبل تحديثات التوثيق الحالية):** `864236c6d51f7877d89048b2a7049b5cecee26e4` (بعد دمج PR #471–#473 فوق الأعمال السابقة)
 
-## ملخص الأدلة الآلية على خط الأساس الحالي
+## أدلة CI على خط أساس الكود المرجعي — 10 ديسمبر 2026
 
-- اجتازت رؤوس PR #349 الفحوص المطلوبة على commit `ac8ef9f11ec30a3298bf79ffd9eb746e6778d353`: [Windows build run 47624476046](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47624476046)، [PowerShell final acceptance run 47624476079](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47624476079)، و[Security/supply-chain run 47624476151](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47624476151). هذه أدلة CI على رأس PR وليست قبولًا يدويًا.
-- نجحت فحوص `main` بعد دمج PR #349 على `096df227e027b079b9f62e8c874847e8ea5f2167`: [Windows build run 47626280592](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47626280592)، [Security/supply-chain run 47626280652](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47626280652)، و[CodeQL run 47626280610](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/47626280610). هذه نتائج CI ولا تحل محل قبول الجهاز الفعلي أو الموافقة القانونية.
-- هذه نتائج CI بعد الدمج وليست قبولًا يدويًا. تظل أدلة Narrator/NVDA وWindows High Contrast وRTL/LTR والتحجيم متعدد الشاشات والميكروفون/السماعة مطلوبة على جهاز Windows فعلي.
-- يمكن مراجعة تشغيلات `main` عبر [Windows build](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/workflows/windows-build.yml?query=branch%3Amain) و[Security/Supply Chain](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/workflows/security-supply-chain.yml?query=branch%3Amain).
+نجحت فحوص GitHub Actions على مرجع كود `main` `864236c6d51f7877d89048b2a7049b5cecee26e4`:
+
+- [Windows build run 48536245607 (#3051)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245607): نجح على `864236c6d51f7877d89048b2a7049b5cecee26e4`، مع **0 Warning(s) / 0 Error(s)**، ونجاح اختبارات Windows المضمنة.
+- [Security/supply-chain run 48536245343 (#2740)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245343): فحص الأسرار في التاريخ وتدقيق NuGet/التراخيص نجحا.
+- [CodeQL run 48536245458 (#147)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245458): نجح تحليل C# على الرأس نفسه.
+
+نتائج الاختبار على مرجع الكود هذا: 1,168 ناجحًا، 0 فشل، 1 متجاوز؛ ثم نجح اختبار Ollama Registry الحي المنفصل 1/1. اجتاز اختبار لوحة المفاتيح 32/32 حالة. سجل البناء على الرأس الحالي صفر تحذيرات وصفر أخطاء.
+
+**هذه نتائج آلية وليست قبولًا ميدانيًا.** اختبار DPI في CI اكتشف شاشة نشطة واحدة فقط، ووضع بوابة الشاشتين المختلفتي DPI `not-certified`. كما لا تغطي هذه النتائج قبول Narrator/NVDA أو High Contrast أو جودة الميكروفون/السماعة أو المراجعة البصرية على جهاز المستخدم.
+
+كان خط الأساس السابق قد أظهر تسع مرات تحذير من مواضع nullable وMSTEST0044؛ عالجت PRs #471 و#472 و#473 هذه المصادر. على مرجع كود `main`، سجل Windows build #3051 **0 Warning(s) / 0 Error(s)**. لا تعني نتائج CI إغلاق القبول اليدوي أو الموافقات القانونية.
+
 
 ## بوابات الإطلاق
 
@@ -24,7 +32,7 @@
 | حقوق الأصول | **OPEN — مانع نشر** | مصدر وترخيص وإذن إعادة توزيع لكل أصل، مسجلة ومراجعة |
 | اعتماديات NuGet وSBOM | **OPEN — مانع نشر** | مراجع بشري لكل اعتماد، وحل بيانات الترخيص الناقصة وتوثيق الأدلة |
 | توقيع Code Signing | **NOT CONFIGURED/NOT VERIFIED** | شهادة موثوقة وأسرار Actions وإثبات نجاح tag build مع Authenticode + RFC 3161 |
-| حماية فرع main | **ENABLED — تم التحقق 6 ديسمبر 2026** | الفرع محمي ويتطلب `build` و`Scan Git commit range for exposed secrets` و`Audit NuGet advisories and license inventory` |
+| حماية فرع main | **ENABLED — تم التحقق 10 ديسمبر 2026** | الفرع محمي ويتطلب `build` و`Scan Git commit range for exposed secrets` و`Audit NuGet advisories and license inventory` |
 | tag وحزمة الإصدار المنشور | **NOT STARTED** | بعد الإغلاق فقط، tag على commit من `main` وحزمة موقعة وتحقق مستقل للبصمات |
 
 ## بوابة الحماية من النشر المبكر
@@ -52,12 +60,11 @@
 
 ## القرار النهائي الحالي
 
-- فحوص PR #349 على الرأس `ac8ef9f1`: **PASS** — Windows build وPowerShell final acceptance وSecurity/supply-chain (روابطها أعلاه).
-- فحوص ما بعد الدمج على `main` عند `096df227e027b079b9f62e8c874847e8ea5f2167`: **PASS** — Windows build وSecurity/supply-chain وCodeQL (روابط التشغيل أعلاه).
-- قبول Windows الحي: **PENDING**.
-- الرخصة والأصول: **OPEN**.
+- فحوص مرجع كود `main` على `864236c6d51f7877d89048b2a7049b5cecee26e4`: **PASS** — Windows build run 48536245607، Security/supply-chain run 48536245343، وCodeQL run 48536245458.
+- قبول Windows الحي وNarrator/NVDA وHigh Contrast وRTL/LTR والشاشتين المختلفتي DPI: **PENDING**.
+- رخصة المشروع وحقوق الأصول: **OPEN / PENDING**؛ لا يوجد ملف `LICENSE` معتمد في الجذر، وجميع سجلات الأصول الـ16 تنتظر قرار/مراجعة الحقوق.
 - التوقيع الموثوق: **NOT CONFIGURED/NOT VERIFIED**.
-- حماية main: **ENABLED** مع فحوص إلزامية للبناء والأسرار وجرد NuGet.
+- حماية main: **مفعّلة**؛ أُعيد التحقق منها في 10 ديسمبر 2026. الفحوص الإلزامية هي `build` و`Scan Git commit range for exposed secrets` و`Audit NuGet advisories and license inventory`.
 - القرار: **NO-GO — استخدام تطوير/اختبار داخلي فقط**.
 
 انظر [خطة إغلاق القبول النهائي](FINAL_RELEASE_CLOSURE_AR.md) للتعليمات التنفيذية وسجل البنود المتبقية.
