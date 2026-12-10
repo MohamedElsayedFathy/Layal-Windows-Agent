@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "referenceVersion": "2.5.0",
-  "coverageNote": "Expanded curated practical reference 2.5.0 for Egyptian Arabic, Modern Standard Arabic, and English. Extends everyday conversation and under-covered friendship, culture, creative work, cyber safety, budgeting, maintenance, media, emotions, transport, and sports, and adds healthcare, banking, public services, emergencies, environment, careers, housing, social media, and cooking. This remains a reviewed, non-exhaustive subset; it is not a complete dictionary and does not establish audio quality. Audio quality still requires consented recordings and human evaluation.",
+  "referenceVersion": "2.6.0",
+  "coverageNote": "Expanded curated practical reference 2.6.0 for Egyptian Arabic, Modern Standard Arabic, and English. Adds multilingual voice interaction, speech repair, spoken command patterns, and task-control language with politeness and approval boundaries. The reference remains a reviewed, non-exhaustive subset; intent classification and phrase matches never authorize or execute actions and do not establish audio quality.",
   "entries": [
     {
       "id": "msa-greeting",
@@ -11520,6 +11520,560 @@
       ],
       "isDialectMarker": false,
       "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-sp26-show-me",
+      "term": "وريني",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "صيغة مصرية دارجة لطلب عرض شيء أو إظهاره.",
+      "meaningEnglish": "An Egyptian colloquial imperative asking someone to show or display something.",
+      "pronunciation": "warriini",
+      "transliteration": "warriini",
+      "partOfSpeech": "verb phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "غالبًا يتبعها الشيء المطلوب عرضه. لا تحدد وحدها صلاحية الوصول إليه.",
+      "usageNotesEnglish": "Usually followed by the item to display; it does not grant access by itself.",
+      "synonyms": [
+        "اعرض لي"
+      ],
+      "antonyms": [],
+      "forms": [
+        "وريني",
+        "ورينيه",
+        "ورّيني"
+      ],
+      "examples": [
+        "وريني الملفات الموجودة في مساحة العمل."
+      ],
+      "topics": [
+        "voice-interaction",
+        "spoken-task-control"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-sp26-open-for-me",
+      "term": "افتحلي",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب مصري دارج بفتح عنصر أو صفحة لشخص المتحدث.",
+      "meaningEnglish": "An Egyptian colloquial request to open an item or page for the speaker.",
+      "pronunciation": "eftaḥli",
+      "transliteration": "eftahli",
+      "partOfSpeech": "verb phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "قد تحتاج العبارة إلى تحديد العنصر المقصود قبل التنفيذ.",
+      "usageNotesEnglish": "The target may need clarification before any action.",
+      "synonyms": [
+        "افتح لي"
+      ],
+      "antonyms": [],
+      "forms": [
+        "افتحلي",
+        "افتح لي",
+        "افتحهالي"
+      ],
+      "examples": [
+        "افتحلي صفحة الإعدادات."
+      ],
+      "topics": [
+        "voice-interaction",
+        "spoken-task-control"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-sp26-close",
+      "term": "اقفل",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "أمر مصري دارج بإغلاق شيء محدد.",
+      "meaningEnglish": "An Egyptian colloquial imperative to close a specified item.",
+      "pronunciation": "eʾfel",
+      "transliteration": "e2fel",
+      "partOfSpeech": "verb",
+      "register": "colloquial",
+      "usageNotesArabic": "يلزم تحديد الشيء المراد إغلاقه؛ لا يعني إيقاف النظام كله.",
+      "usageNotesEnglish": "The target must be specified; it does not mean shutting down the whole system.",
+      "synonyms": [
+        "أغلق"
+      ],
+      "antonyms": [],
+      "forms": [
+        "اقفل",
+        "اقفلي",
+        "اقفلوا"
+      ],
+      "examples": [
+        "اقفل جلسة الصوت بعد ما أخلص."
+      ],
+      "topics": [
+        "voice-interaction",
+        "spoken-task-control"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-sp26-repeat",
+      "term": "عيد الكلام",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب إعادة الجملة أو الرد مرة أخرى.",
+      "meaningEnglish": "A request to repeat a sentence or response.",
+      "pronunciation": "ʿiid el-kalaam",
+      "transliteration": "eid el-kalam",
+      "partOfSpeech": "request phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "يستخدم عند عدم سماع الكلام أو فهمه.",
+      "usageNotesEnglish": "Used when speech was not heard or understood.",
+      "synonyms": [
+        "كرر الكلام"
+      ],
+      "antonyms": [],
+      "forms": [
+        "عيد الكلام",
+        "ممكن تعيد الكلام"
+      ],
+      "examples": [
+        "عيد الكلام من فضلك."
+      ],
+      "topics": [
+        "voice-interaction"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-sp26-slower",
+      "term": "بطّأ شوية",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب تقليل سرعة الكلام المنطوق.",
+      "meaningEnglish": "A request to slow down spoken output.",
+      "pronunciation": "baṭṭaʾ shwayya",
+      "transliteration": "batta2 shwaya",
+      "partOfSpeech": "request phrase",
+      "register": "colloquial",
+      "usageNotesArabic": "طلب متعلق بسرعة النطق، وليس تغيير محتوى الإجابة.",
+      "usageNotesEnglish": "Changes speech rate, not the answer content.",
+      "synonyms": [
+        "اتكلم أبطأ"
+      ],
+      "antonyms": [],
+      "forms": [
+        "بطّأ شوية",
+        "اتكلم أبطأ شوية"
+      ],
+      "examples": [
+        "بطّأ شوية عشان ألحق أسمع."
+      ],
+      "topics": [
+        "voice-interaction"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "eg-sp26-continue",
+      "term": "كمّل",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "طلب متابعة الشرح أو الكلام من النقطة الحالية.",
+      "meaningEnglish": "A request to continue from the current point.",
+      "pronunciation": "kammel",
+      "transliteration": "kammel",
+      "partOfSpeech": "verb",
+      "register": "colloquial",
+      "usageNotesArabic": "قد يحتاج السياق إلى تحديد ما الذي ينبغي استكماله.",
+      "usageNotesEnglish": "Context may be needed to determine what should continue.",
+      "synonyms": [
+        "تابع"
+      ],
+      "antonyms": [],
+      "forms": [
+        "كمّل",
+        "كملي",
+        "كملوا"
+      ],
+      "examples": [
+        "كمّل من آخر نقطة وقفنا عندها."
+      ],
+      "topics": [
+        "voice-interaction",
+        "spoken-task-control"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-sp26-show-me",
+      "term": "اعرض لي",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "صيغة طلب فصيحة لعرض معلومات أو عنصر محدد.",
+      "meaningEnglish": "A formal Arabic request to display specified information or an item.",
+      "pronunciation": "iʿriḍ lii",
+      "transliteration": "e3red li",
+      "partOfSpeech": "request phrase",
+      "register": "formal",
+      "usageNotesArabic": "يجب التحقق من نطاق العرض والعنصر المقصود قبل التنفيذ.",
+      "usageNotesEnglish": "The display scope and target should be checked before acting.",
+      "synonyms": [
+        "أرني",
+        "أظهر لي"
+      ],
+      "antonyms": [],
+      "forms": [
+        "اعرض لي",
+        "أرني",
+        "أظهر لي"
+      ],
+      "examples": [
+        "اعرض لي الملفات المتاحة."
+      ],
+      "topics": [
+        "voice-interaction",
+        "spoken-task-control"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-sp26-open",
+      "term": "افتح من فضلك",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "طلب مهذب بفتح عنصر محدد.",
+      "meaningEnglish": "A polite formal Arabic request to open a specified item.",
+      "pronunciation": "iftaḥ min faḍlik",
+      "transliteration": "efta7 men fadlak",
+      "partOfSpeech": "request phrase",
+      "register": "formal",
+      "usageNotesArabic": "ينبغي تحديد العنصر عند وجود أكثر من اختيار محتمل.",
+      "usageNotesEnglish": "Specify the target when more than one item is possible.",
+      "synonyms": [
+        "يرجى فتح"
+      ],
+      "antonyms": [],
+      "forms": [
+        "افتح من فضلك",
+        "يرجى فتح"
+      ],
+      "examples": [
+        "افتح صفحة الإعدادات من فضلك."
+      ],
+      "topics": [
+        "voice-interaction",
+        "spoken-task-control"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-sp26-stop-listening",
+      "term": "أوقف الاستماع",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "طلب إيقاف التقاط الصوت أو الاستماع.",
+      "meaningEnglish": "A request to stop microphone capture or listening.",
+      "pronunciation": "awqif al-istimaaʿ",
+      "transliteration": "awqef el-estema3",
+      "partOfSpeech": "verb phrase",
+      "register": "formal",
+      "usageNotesArabic": "يجب أن يؤدي إلى إيقاف الالتقاط لا إلى حذف التسجيلات تلقائيًا.",
+      "usageNotesEnglish": "It means stopping capture, not automatically deleting recordings.",
+      "synonyms": [
+        "أوقف التسجيل"
+      ],
+      "antonyms": [],
+      "forms": [
+        "أوقف الاستماع",
+        "أوقف التسجيل"
+      ],
+      "examples": [
+        "أوقف الاستماع الآن من فضلك."
+      ],
+      "topics": [
+        "voice-interaction"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-sp26-repeat",
+      "term": "أعد من فضلك",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "طلب إعادة الكلام أو الشرح مرة أخرى.",
+      "meaningEnglish": "A polite request to repeat speech or an explanation.",
+      "pronunciation": "aʿid min faḍlik",
+      "transliteration": "a3ed men fadlak",
+      "partOfSpeech": "request phrase",
+      "register": "formal",
+      "usageNotesArabic": "قد يقصد المتحدث إعادة الصوت أو إعادة صياغة الشرح؛ يلزم السياق.",
+      "usageNotesEnglish": "The speaker may mean replaying audio or rephrasing; context matters.",
+      "synonyms": [
+        "كرر من فضلك"
+      ],
+      "antonyms": [],
+      "forms": [
+        "أعد من فضلك",
+        "كرر من فضلك"
+      ],
+      "examples": [
+        "أعد من فضلك الجملة الأخيرة."
+      ],
+      "topics": [
+        "voice-interaction"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-sp26-speak-slowly",
+      "term": "تحدث ببطء",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "طلب خفض سرعة الكلام المنطوق.",
+      "meaningEnglish": "A request to reduce spoken output speed.",
+      "pronunciation": "taḥaddath bibṭʾ",
+      "transliteration": "tahaddath bebota",
+      "partOfSpeech": "request phrase",
+      "register": "formal",
+      "usageNotesArabic": "يغيّر سرعة الصوت فقط ولا يغيّر اللغة أو مضمون الرد.",
+      "usageNotesEnglish": "Changes speech rate only, not language or answer meaning.",
+      "synonyms": [
+        "تكلم ببطء"
+      ],
+      "antonyms": [],
+      "forms": [
+        "تحدث ببطء",
+        "تكلم ببطء"
+      ],
+      "examples": [
+        "تحدث ببطء حتى أتمكن من المتابعة."
+      ],
+      "topics": [
+        "voice-interaction"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "msa-sp26-cancel-task",
+      "term": "ألغِ المهمة",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "طلب إلغاء مهمة جارية أو مقترحة.",
+      "meaningEnglish": "A request to cancel a running or proposed task.",
+      "pronunciation": "alghi al-muhimma",
+      "transliteration": "elghi el-mohimma",
+      "partOfSpeech": "verb phrase",
+      "register": "formal",
+      "usageNotesArabic": "يتطلب تحديد المهمة والتحقق من حالتها قبل الإلغاء.",
+      "usageNotesEnglish": "The task and its current state must be identified before cancellation.",
+      "synonyms": [
+        "أوقف المهمة"
+      ],
+      "antonyms": [],
+      "forms": [
+        "ألغِ المهمة",
+        "أوقف المهمة"
+      ],
+      "examples": [
+        "ألغِ المهمة الحالية من فضلك."
+      ],
+      "topics": [
+        "spoken-task-control"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-sp26-show-me",
+      "term": "show me",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A request to display or present specified information.",
+      "meaningEnglish": "طلب عرض أو إظهار معلومات محددة.",
+      "pronunciation": "",
+      "transliteration": "show me",
+      "partOfSpeech": "request phrase",
+      "register": "neutral",
+      "usageNotesArabic": "The target and disclosure scope should be clear before showing private information.",
+      "usageNotesEnglish": "يجب تحديد العنصر ونطاق الإفصاح قبل عرض بيانات خاصة.",
+      "synonyms": [
+        "display for me"
+      ],
+      "antonyms": [],
+      "forms": [
+        "show me",
+        "show us"
+      ],
+      "examples": [
+        "Show me the available files."
+      ],
+      "topics": [
+        "voice-interaction",
+        "spoken-task-control"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-sp26-open",
+      "term": "open for me",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A request to open a specified item or page.",
+      "meaningEnglish": "طلب فتح عنصر أو صفحة محددة.",
+      "pronunciation": "",
+      "transliteration": "open for me",
+      "partOfSpeech": "request phrase",
+      "register": "neutral",
+      "usageNotesArabic": "The target should be unambiguous; this phrase alone is not authorization for high-impact actions.",
+      "usageNotesEnglish": "يجب أن يكون الهدف واضحًا؛ العبارة وحدها ليست إذنًا لفعل عالي الأثر.",
+      "synonyms": [
+        "please open"
+      ],
+      "antonyms": [],
+      "forms": [
+        "open for me",
+        "please open"
+      ],
+      "examples": [
+        "Open the settings page for me."
+      ],
+      "topics": [
+        "voice-interaction",
+        "spoken-task-control"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-sp26-stop-listening",
+      "term": "stop listening",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A request to stop microphone capture or listening.",
+      "meaningEnglish": "طلب إيقاف التقاط الصوت أو الاستماع.",
+      "pronunciation": "",
+      "transliteration": "stop listening",
+      "partOfSpeech": "verb phrase",
+      "register": "neutral",
+      "usageNotesArabic": "This stops capture; recording deletion follows the separate retention and privacy policy.",
+      "usageNotesEnglish": "يوقف الالتقاط؛ أما حذف التسجيل فيخضع لسياسة الخصوصية والاحتفاظ.",
+      "synonyms": [
+        "stop recording"
+      ],
+      "antonyms": [],
+      "forms": [
+        "stop listening",
+        "stop recording"
+      ],
+      "examples": [
+        "Stop listening now, please."
+      ],
+      "topics": [
+        "voice-interaction"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-sp26-repeat",
+      "term": "repeat that",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A request to repeat the previous spoken sentence or answer.",
+      "meaningEnglish": "طلب إعادة الجملة أو الإجابة المنطوقة السابقة.",
+      "pronunciation": "",
+      "transliteration": "repeat that",
+      "partOfSpeech": "request phrase",
+      "register": "neutral",
+      "usageNotesArabic": "It may request audio replay or a rephrased explanation; context determines which.",
+      "usageNotesEnglish": "قد يقصد إعادة الصوت أو إعادة صياغة الشرح؛ السياق يحدد ذلك.",
+      "synonyms": [
+        "say that again"
+      ],
+      "antonyms": [],
+      "forms": [
+        "repeat that",
+        "say that again"
+      ],
+      "examples": [
+        "Could you repeat that, please?"
+      ],
+      "topics": [
+        "voice-interaction"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-sp26-speak-slowly",
+      "term": "speak more slowly",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A request to reduce the speed of spoken output.",
+      "meaningEnglish": "طلب تقليل سرعة الكلام المنطوق.",
+      "pronunciation": "",
+      "transliteration": "speak more slowly",
+      "partOfSpeech": "request phrase",
+      "register": "neutral",
+      "usageNotesArabic": "Changes speech rate, not answer content.",
+      "usageNotesEnglish": "يغيّر سرعة الصوت لا مضمون الإجابة.",
+      "synonyms": [
+        "slow down"
+      ],
+      "antonyms": [],
+      "forms": [
+        "speak more slowly",
+        "slow down"
+      ],
+      "examples": [
+        "Please speak more slowly."
+      ],
+      "topics": [
+        "voice-interaction"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
+    },
+    {
+      "id": "en-sp26-cancel-task",
+      "term": "cancel the task",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "A request to cancel a running or proposed task.",
+      "meaningEnglish": "طلب إلغاء مهمة جارية أو مقترحة.",
+      "pronunciation": "",
+      "transliteration": "cancel the task",
+      "partOfSpeech": "verb phrase",
+      "register": "neutral",
+      "usageNotesArabic": "The task and its state must be identified before cancellation.",
+      "usageNotesEnglish": "يجب تحديد المهمة وحالتها قبل الإلغاء.",
+      "synonyms": [
+        "stop the task"
+      ],
+      "antonyms": [],
+      "forms": [
+        "cancel the task",
+        "stop the task"
+      ],
+      "examples": [
+        "Cancel the task that is currently running."
+      ],
+      "topics": [
+        "spoken-task-control"
+      ],
+      "isDialectMarker": false,
+      "dialectEvidenceWeight": 0
     }
   ],
   "topics": [
@@ -12840,6 +13394,70 @@
       "promptsEnglish": [
         "What recipe do you enjoy preparing?",
         "Which ingredient or cooking technique would you like to learn?"
+      ]
+    },
+    {
+      "id": "voice-interaction",
+      "nameArabic": "التفاعل الصوتي وإصلاح الكلام",
+      "nameEnglish": "Voice interaction and speech repair",
+      "descriptionArabic": "طلب إعادة الكلام أو إبطائه أو إيقاف الاستماع وتصحيح سوء الفهم أثناء المحادثة الصوتية.",
+      "descriptionEnglish": "Requesting repetition, slower speech, stopping listening, and repairing misunderstandings during voice conversations.",
+      "keywords": [
+        "إعادة الكلام",
+        "كرر",
+        "بطّأ",
+        "أوقف الاستماع",
+        "تصحيح الكلام",
+        "repeat",
+        "slow down",
+        "stop listening",
+        "speech repair",
+        "voice interaction"
+      ],
+      "promptsArabicFusha": [
+        "كيف تطلب إعادة جملة لم تسمعها بوضوح؟",
+        "ما الطريقة المناسبة لتصحيح سوء الفهم في محادثة صوتية؟"
+      ],
+      "promptsEgyptian": [
+        "لو ما سمعتش الجملة كويس، تطلب من ليال إيه؟",
+        "إزاي تقول لليال تهدي سرعة الكلام أو تعيد آخر رد؟"
+      ],
+      "promptsEnglish": [
+        "How would you ask an assistant to repeat a sentence you missed?",
+        "What is a clear way to correct a misunderstanding in a voice conversation?"
+      ]
+    },
+    {
+      "id": "spoken-task-control",
+      "nameArabic": "الأوامر الصوتية وإدارة المهام",
+      "nameEnglish": "Spoken commands and task control",
+      "descriptionArabic": "صياغة طلبات العرض والفتح والبحث والإيقاف والإلغاء، مع توضيح الهدف والتحقق والموافقة قبل الأفعال المؤثرة.",
+      "descriptionEnglish": "Phrasing display, open, search, stop, and cancel requests while clarifying targets and retaining approval before impactful actions.",
+      "keywords": [
+        "أمر صوتي",
+        "وريني",
+        "افتحلي",
+        "إلغاء المهمة",
+        "إيقاف",
+        "موافقة",
+        "spoken command",
+        "task control",
+        "show me",
+        "open",
+        "cancel task",
+        "approval"
+      ],
+      "promptsArabicFusha": [
+        "كيف تصوغ أمرًا صوتيًا واضحًا يحدد العنصر المطلوب؟",
+        "متى يجب طلب توضيح أو موافقة قبل تنفيذ المهمة؟"
+      ],
+      "promptsEgyptian": [
+        "إزاي تطلب من ليال تفتح أو تعرض حاجة من غير ما يكون فيه لبس؟",
+        "إمتى لازم ليال تسألك توضيح أو موافقة قبل ما تنفذ؟"
+      ],
+      "promptsEnglish": [
+        "How can you phrase a spoken command so its target is unambiguous?",
+        "When should an assistant ask for clarification or approval before acting?"
       ]
     }
   ],
@@ -14923,6 +15541,81 @@
         "just to clarify",
         "could you confirm",
         "follow-up question"
+      ]
+    },
+    {
+      "id": "sp26-eg-polite-voice-imperative",
+      "language": "ar",
+      "dialect": "egyptian",
+      "category": "pragmatics",
+      "titleArabic": "صياغة الأمر المهذب في الكلام المصري",
+      "titleEnglish": "Polite imperatives in Egyptian spoken requests",
+      "explanationArabic": "تستخدم المصرية صيغًا مثل «ممكن + فعل» أو فعل الأمر مع «لو سمحت» لتلطيف الطلب. الصياغة المهذبة لا تعني موافقة على أثر جانبي أو تخطي التأكيد.",
+      "explanationEnglish": "Egyptian spoken requests often use mumkin plus a verb or an imperative with law samaht. Politeness does not authorize side effects or replace confirmation.",
+      "pattern": "ممكن + فعل؟ / فعل أمر + لو سمحت",
+      "examples": [
+        "ممكن توريني الملفات؟",
+        "افتحلي صفحة الإعدادات لو سمحت."
+      ],
+      "commonErrors": [
+        "اعتبار الطلب المهذب موافقة على تنفيذ فعل ذي أثر."
+      ],
+      "keywords": [
+        "ممكن",
+        "لو سمحت",
+        "طلب مهذب",
+        "أمر صوتي",
+        "تأكيد"
+      ]
+    },
+    {
+      "id": "sp26-msa-polite-voice-imperative",
+      "language": "ar",
+      "dialect": "msa",
+      "category": "pragmatics",
+      "titleArabic": "صياغة الأمر المهذب في الفصحى",
+      "titleEnglish": "Polite imperatives in Modern Standard Arabic",
+      "explanationArabic": "يمكن تقديم فعل الأمر بعبارة «من فضلك» أو صيغة «هل يمكنك» لتوضيح أن الجملة طلب. لا تُعد الصياغة وحدها إذنًا لتنفيذ إجراء مؤثر.",
+      "explanationEnglish": "Modern Standard Arabic can soften an imperative with min faḍlik or a هل يمكنك construction. Wording alone is not permission to perform an impactful action.",
+      "pattern": "من فضلك + فعل أمر / هل يمكنك + أن + فعل؟",
+      "examples": [
+        "اعرض لي النتيجة من فضلك.",
+        "هل يمكنك إيقاف الاستماع؟"
+      ],
+      "commonErrors": [
+        "الخلط بين صيغة الطلب والموافقة على التنفيذ."
+      ],
+      "keywords": [
+        "من فضلك",
+        "هل يمكنك",
+        "طلب مهذب",
+        "أمر صوتي",
+        "موافقة"
+      ]
+    },
+    {
+      "id": "sp26-en-polite-voice-imperative",
+      "language": "en",
+      "dialect": "general",
+      "category": "pragmatics",
+      "titleArabic": "صياغة الطلب المهذب بالإنجليزية",
+      "titleEnglish": "Polite spoken requests in English",
+      "explanationArabic": "تستخدم الإنجليزية Please مع صيغة الفعل الأساسية أو Could you مع الفعل لتلطيف الطلب. لا تعني صيغة الطلب وحدها تفويضًا لفعل ذي أثر.",
+      "explanationEnglish": "English often uses please plus a base verb or could you plus a base verb to soften requests. Request wording alone does not authorize side effects.",
+      "pattern": "Please + base verb / Could you + base verb ...?",
+      "examples": [
+        "Please show me the available files.",
+        "Could you stop listening now?"
+      ],
+      "commonErrors": [
+        "Treating a polite request as explicit approval for a consequential action."
+      ],
+      "keywords": [
+        "please",
+        "could you",
+        "polite request",
+        "spoken command",
+        "approval"
       ]
     }
   ],
@@ -17699,6 +18392,78 @@
         "Certainly. I can explain the general meaning and context."
       ],
       "notesArabic": "Language template only; it does not perform the described service."
+    },
+    {
+      "id": "sp26-command-eg",
+      "intent": "Command",
+      "language": "ar",
+      "dialect": "egyptian",
+      "situationArabic": "أوامر صوتية مصرية لعرض عنصر أو فتحه أو البحث عنه أو إيقافه.",
+      "situationEnglish": "Egyptian Arabic spoken commands to display, open, find, or stop an item.",
+      "triggers": [
+        "وريني",
+        "افتحلي",
+        "اعرضلي",
+        "دورلي على",
+        "اقفل"
+      ],
+      "utterances": [
+        "وريني الملفات الموجودة في مساحة العمل.",
+        "افتحلي صفحة الإعدادات.",
+        "دورلي على ملف التقرير."
+      ],
+      "replies": [
+        "فهمت نوع الطلب. هحدد الهدف والتفاصيل المطلوبة، وأي إجراء مؤثر هيحتاج موافقتك قبل التنفيذ."
+      ],
+      "notesArabic": "تصنيف لغوي فقط؛ لا ينفذ أمرًا ولا يمنح صلاحية أو موافقة."
+    },
+    {
+      "id": "sp26-command-msa",
+      "intent": "Command",
+      "language": "ar",
+      "dialect": "msa",
+      "situationArabic": "أوامر صوتية بالفصحى لعرض عنصر أو فتحه أو البحث عنه أو إيقافه.",
+      "situationEnglish": "Modern Standard Arabic spoken commands to display, open, find, or stop an item.",
+      "triggers": [
+        "اعرض لي",
+        "افتح من فضلك",
+        "ابحث عن",
+        "أوقف الاستماع",
+        "ألغ المهمة"
+      ],
+      "utterances": [
+        "اعرض لي الملفات المتاحة.",
+        "افتح صفحة الإعدادات من فضلك.",
+        "أوقف الاستماع الآن."
+      ],
+      "replies": [
+        "فهمت صيغة الطلب. سأتحقق من الهدف والتفاصيل، وأطلب موافقتك قبل أي إجراء يتطلبها."
+      ],
+      "notesArabic": "تصنيف لغوي فقط؛ لا ينفذ أمرًا ولا يمنح صلاحية أو موافقة."
+    },
+    {
+      "id": "sp26-command-en",
+      "intent": "Command",
+      "language": "en",
+      "dialect": "general",
+      "situationArabic": "أوامر صوتية باللغة الإنجليزية لعرض عنصر أو فتحه أو البحث عنه أو إيقافه.",
+      "situationEnglish": "English spoken commands to display, open, find, or stop an item.",
+      "triggers": [
+        "show me",
+        "open for me",
+        "find the",
+        "stop listening",
+        "cancel the task"
+      ],
+      "utterances": [
+        "Show me the available files.",
+        "Open the settings page for me.",
+        "Stop listening now."
+      ],
+      "replies": [
+        "I understand the request type. I will clarify the target, and ask for approval before any action that requires it."
+      ],
+      "notesArabic": "Language classification only; it does not execute a command or grant permission."
     }
   ],
   "verbParadigms": [
@@ -18541,6 +19306,48 @@
       "imperative": "repair",
       "verbalNoun": "repair / repairing",
       "notesArabic": "يمكن استخدام fix في الحديث غير الرسمي."
+    },
+    {
+      "id": "sp26-eg-open",
+      "lemma": "يفتح",
+      "language": "ar",
+      "dialect": "egyptian",
+      "meaningArabic": "فتح شيء أو إتاحة الوصول إليه.",
+      "meaningEnglish": "to open something (Egyptian Arabic)",
+      "past": "فتحت / فتح / فتحوا",
+      "present": "بفتح / بتفتح / بيفتح",
+      "future": "هفتح / هيفتح / هنفتح",
+      "imperative": "افتح / افتحي / افتحوا",
+      "verbalNoun": "فتح",
+      "notesArabic": "تختلف الصيغة باختلاف المتكلم والمخاطب؛ تحديد الشيء المطلوب يظل ضروريًا."
+    },
+    {
+      "id": "sp26-msa-open",
+      "lemma": "فتح",
+      "language": "ar",
+      "dialect": "msa",
+      "meaningArabic": "إزالة الإغلاق عن شيء أو جعله متاحًا.",
+      "meaningEnglish": "to open or make something accessible",
+      "past": "فتح / فتحت / فتحوا",
+      "present": "أفتح / تفتح / يفتح / نفتح",
+      "future": "سأفتح / سنفتح",
+      "imperative": "افتح / افتحي / افتحوا",
+      "verbalNoun": "فتح",
+      "notesArabic": "تتغير الصيغة بحسب الشخص والجنس والعدد."
+    },
+    {
+      "id": "sp26-en-open",
+      "lemma": "open",
+      "language": "en",
+      "dialect": "general",
+      "meaningArabic": "فتح شيء أو إتاحة الوصول إليه.",
+      "meaningEnglish": "to make something accessible or not closed",
+      "past": "opened",
+      "present": "open / opens",
+      "future": "will open",
+      "imperative": "open",
+      "verbalNoun": "opening",
+      "notesArabic": "فعل منتظم في الإنجليزية."
     }
   ]
 }

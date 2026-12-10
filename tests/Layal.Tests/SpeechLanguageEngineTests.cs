@@ -154,12 +154,12 @@ public sealed class SpeechLanguageEngineTests
     public void ReferenceCoverageIncludesLexiconGrammarDialogueAndVerbs()
     {
         var coverage = _engine.Reference.GetCoverage();
-        Assert.AreEqual("2.5.0", coverage.ReferenceVersion);
-        Assert.IsTrue(coverage.LexicalEntries >= 430);
-        Assert.IsTrue(coverage.ConversationTopics >= 50);
-        Assert.IsTrue(coverage.GrammarRules >= 95);
-        Assert.IsTrue(coverage.DialoguePatterns >= 145);
-        Assert.IsTrue(coverage.VerbParadigms >= 60);
+        Assert.AreEqual("2.6.0", coverage.ReferenceVersion);
+        Assert.IsTrue(coverage.LexicalEntries >= 450);
+        Assert.IsTrue(coverage.ConversationTopics >= 52);
+        Assert.IsTrue(coverage.GrammarRules >= 98);
+        Assert.IsTrue(coverage.DialoguePatterns >= 150);
+        Assert.IsTrue(coverage.VerbParadigms >= 63);
     }
 
     [TestMethod]
@@ -655,22 +655,57 @@ public sealed class SpeechLanguageEngineTests
         Assert.AreEqual(reference.VerbParadigms.Count,
             reference.VerbParadigms.Select(verb => verb.Id).Distinct(StringComparer.Ordinal).Count());
         var coverage = reference.GetCoverage();
-        Assert.AreEqual(95, coverage.GrammarRules);
-        Assert.AreEqual(147, coverage.DialoguePatterns);
-        Assert.AreEqual(60, coverage.VerbParadigms);
+        Assert.AreEqual(98, coverage.GrammarRules);
+        Assert.AreEqual(150, coverage.DialoguePatterns);
+        Assert.AreEqual(63, coverage.VerbParadigms);
     }
 
+
+    [TestMethod]
+    public void Reference26AddsVoiceRepairAndSpokenTaskControlAcrossThreeLanguageStyles()
+    {
+        var reference = _engine.Reference;
+        foreach (var id in new[] { "voice-interaction", "spoken-task-control" })
+        {
+            var topic = reference.GetTopic(id);
+            Assert.IsNotNull(topic, $"Missing topic {id}");
+            Assert.IsTrue(topic!.PromptsArabicFusha.Count >= 2);
+            Assert.IsTrue(topic.PromptsEgyptian.Count >= 2);
+            Assert.IsTrue(topic.PromptsEnglish.Count >= 2);
+        }
+
+        var egyptian = _engine.Analyze("وريني الملفات الموجودة في مساحة العمل");
+        Assert.AreEqual(DialogueIntent.Command, egyptian.Intent);
+        Assert.IsTrue(egyptian.MatchingDialoguePatterns.Any(pattern => pattern.Id == "sp26-command-eg"));
+
+        var msa = _engine.Analyze("اعرض لي الملفات المتاحة");
+        Assert.AreEqual(DialogueIntent.Command, msa.Intent);
+        Assert.IsTrue(msa.MatchingDialoguePatterns.Any(pattern => pattern.Id == "sp26-command-msa"));
+
+        var english = _engine.Analyze("Show me the available files");
+        Assert.AreEqual(DialogueIntent.Command, english.Intent);
+        Assert.IsTrue(english.MatchingDialoguePatterns.Any(pattern => pattern.Id == "sp26-command-en"));
+
+        Assert.IsTrue(reference.Find("عيد الكلام", SpeechLanguageKind.EgyptianArabic)
+            .Any(entry => entry.Id == "eg-sp26-repeat"));
+        Assert.IsTrue(reference.Find("stop listening", SpeechLanguageKind.English)
+            .Any(entry => entry.Id == "en-sp26-stop-listening"));
+        Assert.IsTrue(reference.FindGrammar("ممكن توريني الملفات", SpeechLanguageKind.EgyptianArabic)
+            .Any(rule => rule.Id == "sp26-eg-polite-voice-imperative"));
+        Assert.IsTrue(reference.FindVerbParadigms("افتح", SpeechLanguageKind.EgyptianArabic)
+            .Any(verb => verb.Id == "sp26-eg-open"));
+    }
 
     [TestMethod]
     public void Reference24AddsWorkTechnologySafetyAndPracticalTopicsAcrossLanguages()
     {
         var reference = _engine.Reference;
-        Assert.AreEqual("2.5.0", reference.ReferenceVersion);
-        Assert.AreEqual(434, reference.Entries.Count);
-        Assert.AreEqual(50, reference.Topics.Count);
-        Assert.AreEqual(95, reference.GrammarRules.Count);
-        Assert.AreEqual(147, reference.DialoguePatterns.Count);
-        Assert.AreEqual(60, reference.VerbParadigms.Count);
+        Assert.AreEqual("2.6.0", reference.ReferenceVersion);
+        Assert.AreEqual(452, reference.Entries.Count);
+        Assert.AreEqual(52, reference.Topics.Count);
+        Assert.AreEqual(98, reference.GrammarRules.Count);
+        Assert.AreEqual(150, reference.DialoguePatterns.Count);
+        Assert.AreEqual(63, reference.VerbParadigms.Count);
 
         Assert.IsNotNull(reference.GetTopic("office-meetings"));
         Assert.IsNotNull(reference.GetTopic("software-development"));
