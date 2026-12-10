@@ -13,7 +13,8 @@ public enum NativeIntent
     OpenUrl, LaunchProgram, BuildProject, TestProject, SaveMemory, TeachAlias,
     NavigateBrowser, ReadBrowserPage, ListOpenWindows, InspectWindowControls, ActivateWindow,
     ClickUiControl, FillUiText, SetUiCheckbox, ClickBrowser, FillBrowser, DownloadBrowser, UploadBrowser,
-    ListAppApiConnections, CallAppApi, ListMcpTools, CallMcpTool
+    ListAppApiConnections, CallAppApi, ListMcpTools, CallMcpTool,
+    ReplaceTextInFile, FactCheckClaim
 }
 
 public sealed record NativeCommand(
@@ -37,7 +38,8 @@ public sealed record NativeCommand(
     string? Method = null,
     string? QueryJson = null,
     string? BodyJson = null,
-    string? McpArgumentsJson = null);
+    string? McpArgumentsJson = null,
+    string? OldText = null);
 
 /// <summary>Bilingual deterministic intent parser. It executes no text as code and never calls a model.</summary>
 public sealed class NativeLanguageParser
@@ -47,6 +49,12 @@ public sealed class NativeLanguageParser
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ReadFilePattern = new(
         @"^\s*(?:اقرا|اقرأ|اقرئي|read)\s+(?:(?:الملف|ملف|file)\s+)?(?<path>[^\s]+)\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex ReplaceTextPattern = new(
+        @"^\s*replace\s+text\s+in\s+file\s+""(?<path>[^""]{1,512})""\s+old-text:\s*""(?<old>[^""]{1,6000})""\s+new-text:\s*""(?<new>[^""]{0,6000})""\s*$|^\s*استبدل(?:ي)?\s+نص\s+في\s+الملف\s+""(?<path>[^""]{1,512})""\s+من\s+""(?<old>[^""]{1,6000})""\s+إلى\s+""(?<new>[^""]{0,6000})""\s*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex FactCheckClaimPattern = new(
+        @"^\s*fact[- ]check\s+claim:\s*(?<claim>.+?)\s*$|^\s*تحقق(?:ي)?\s+من\s+صحة\s+الادعاء\s*[:：]\s*(?<claim>.+?)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex SearchPattern = new(
         @"^\s*(?:ابحث|ابحثي|دور|دوري)\s+(?:عن|على)\s+(?<query>.+?)\s*$|^\s*search\s+for\s+(?<query>.+?)\s*$",
@@ -275,6 +283,30 @@ public sealed class NativeLanguageParser
         var openUrl = OpenUrlPattern.Match(original);
         if (openUrl.Success)
             return new NativeCommand(NativeIntent.OpenUrl, original, Url: TrimTrailingPunctuation(openUrl.Groups["url"].Value));
+
+        var replaceText = ReplaceTextPattern.Match(original);
+        if (replaceText.Success)
+        {
+            var oldText = replaceText.Groups["old"].Value;
+            var newText = replaceText.Groups["new"].Value;
+            if (oldText.Length == 0)
+                return new NativeCommand(NativeIntent.Unknown, original);
+            return new NativeCommand(
+                NativeIntent.ReplaceTextInFile,
+                original,
+                Path: replaceText.Groups["path"].Value.Trim(),
+                Content: newText,
+                OldText: oldText);
+        }
+
+        var factCheck = FactCheckClaimPattern.Match(original);
+        if (factCheck.Success)
+        {
+            var claim = factCheck.Groups["claim"].Value.Trim();
+            if (claim.Length is >= 8 and <= 350)
+                return new NativeCommand(NativeIntent.FactCheckClaim, original, Query: claim);
+            return new NativeCommand(NativeIntent.Unknown, original);
+        }
 
         var createFile = CreateFilePattern.Match(original);
         if (createFile.Success)
