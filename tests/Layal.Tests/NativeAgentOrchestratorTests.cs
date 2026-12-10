@@ -328,7 +328,7 @@ public sealed class NativeAgentOrchestratorTests
     }
 
     [TestMethod]
-    public async Task SixCreateCommandsFitTheCommandLimitIncludingVerificationActions()
+    public async Task TwelveCreateCommandsFitWithinTwelveCommandNodes()
     {
         EnsureWindowsDpapi();
 
@@ -342,7 +342,7 @@ public sealed class NativeAgentOrchestratorTests
             new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
             new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
         var approvals = 0;
-        var commands = Enumerable.Range(1, 6)
+        var commands = Enumerable.Range(1, 12)
             .Select(index => $"create file file-{index}.txt with content Item {index}");
         var goal = string.Join(Environment.NewLine, commands);
 
@@ -354,13 +354,13 @@ public sealed class NativeAgentOrchestratorTests
             "en");
 
         Assert.AreEqual("Completed", task.Status, task.Result);
-        Assert.AreEqual(12, approvals, "Six creates each require a separate creation and read-back approval.");
-        Assert.AreEqual(6, task.Artifacts.Count);
-        Assert.AreEqual(6, Directory.GetFiles(workspace, "*.txt", SearchOption.TopDirectoryOnly).Length);
+        Assert.AreEqual(24, approvals, "Each create requires a separate creation and read-back approval; read-back is not a DAG node.");
+        Assert.AreEqual(12, task.Artifacts.Count);
+        Assert.AreEqual(12, Directory.GetFiles(workspace, "*.txt", SearchOption.TopDirectoryOnly).Length);
     }
 
     [TestMethod]
-    public async Task SequenceLongerThanSixCommandsIsRejectedBeforeApproval()
+    public async Task SequenceLongerThanTwelveExplicitCommandsIsRejectedBeforeApproval()
     {
         EnsureWindowsDpapi();
 
@@ -374,7 +374,7 @@ public sealed class NativeAgentOrchestratorTests
             new AgentToolExecutor(workspace, new MemoryService(Path.Combine(temp.Path, "memory.dpapi"))),
             new TaskHistoryService(Path.Combine(temp.Path, "tasks.dpapi")));
         var approvalCalled = false;
-        var commands = Enumerable.Range(1, 7)
+        var commands = Enumerable.Range(1, 13)
             .Select(index => $"create file file-{index}.txt with content Item {index}");
         var goal = string.Join(Environment.NewLine, commands);
 
@@ -388,7 +388,7 @@ public sealed class NativeAgentOrchestratorTests
         Assert.AreEqual("Failed", task.Status);
         Assert.IsFalse(approvalCalled);
         Assert.AreEqual(0, Directory.GetFiles(workspace, "*", SearchOption.AllDirectories).Length);
-        StringAssert.Contains(task.Result, "at most 6 explicit commands");
+        StringAssert.Contains(task.Result, "at most 12 explicit commands");
     }
 
     [TestMethod]
