@@ -204,7 +204,12 @@ public sealed class NativeAgentOrchestrator
                         "Original user goal:\n" + goal.Trim() +
                         "\n\nA read-only planning/precondition step could not be completed: " + step.Description +
                         "\nPropose a revised bounded list of command text using only details already present in the original goal. Do not invent targets or values.";
-                    var revisedProposal = await proposeLocalPlan(recoveryRequest, cancellationToken).ConfigureAwait(false);
+                    var localPlanner = proposeLocalPlan;
+                    if (localPlanner is null)
+                        throw new InvalidOperationException(
+                            "The local planner is unavailable; no revised action was started.");
+
+                    var revisedProposal = await localPlanner(recoveryRequest, cancellationToken).ConfigureAwait(false);
                     var revisedCommands = ValidateProposedCommands(revisedProposal, goal);
                     var revisedPlan = BuildProposedVerifiedPlan(revisedCommands);
                     if (revisedPlan.Count == 0 || revisedPlan.Count > MaximumPlanSteps)
