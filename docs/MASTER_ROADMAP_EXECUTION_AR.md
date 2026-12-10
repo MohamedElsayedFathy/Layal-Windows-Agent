@@ -16,7 +16,7 @@
 هذا الملحق هو المرجع الأحدث لحالة المستودع، ويحل محل أرقام الفروع وطلبات الدمج ورؤوس commits الواردة في اللقطات الأقدم أدناه.
 
 **رأس main:** `864236c6d51f7877d89048b2a7049b5cecee26e4`  
-**فحوص main على هذا الرأس:** Windows build وCodeQL وفحص الأسرار وتدقيق NuGet/التراخيص كلها نجحت. تشغيلات GitHub Actions: [Windows build #3029](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48503776528)، [Security and supply-chain #2718](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48503776562)، [CodeQL #144](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48503776453).
+**فحوص main على هذا الرأس:** Windows build وCodeQL وفحص الأسرار وتدقيق NuGet/التراخيص كلها نجحت. تشغيلات GitHub Actions: [Windows build #3051](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245607)، [Security and supply-chain #2740](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245343)، [CodeQL #147](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245458).
 
 ### الأعمال المدمجة بعد لقطة 9 ديسمبر
 
@@ -41,7 +41,7 @@
 - اختبار click-through والسحب وGLB preview اجتازت مسارات Windows CI.
 - اختبار DPI رصد شاشة نشطة واحدة؛ لذلك ظل اعتماد الانتقال بين شاشتين مختلفتي DPI `not-certified`.
 - قبول Narrator/NVDA وHigh Contrast والفحص المرئي وRTL/LTR على جهاز المستخدم ما زال يتطلب أدلة فعلية. لا تخلط نتائج CI مع هذه الموافقات اليدوية.
-- أظهر خط الأساس السابق 9 مرات تحذير، وعولجت الأنواع الثلاثة في PRs المدمجة: #471 عالج `CS8604` في إطار الكاميرا، و#472 عالج `CS8602` في إعادة التخطيط، و#473 استبدل `DataTestMethod` بـ`TestMethod`. على رأس #473 بعد إدخال الإصلاحات الثلاثة، سجل Windows build **0 Warning(s) / 0 Error(s)**، واجتازت الاختبارات **1,168** حالة مع **0 فشل** و**1 متجاوز**، ونجح اختبار Ollama Registry المنفصل **1/1**. روابط التحقق: [build 3050](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48534430059)، [PowerShell acceptance 1346](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48534430093)، [security 2739](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48534430777).
+- أظهر خط الأساس السابق 9 مرات تحذير، وعولجت الأنواع الثلاثة في PRs المدمجة: #471 عالج `CS8604` في إطار الكاميرا، و#472 عالج `CS8602` في إعادة التخطيط، و#473 استبدل `DataTestMethod` بـ`TestMethod`. على رأس main الحالي `864236c6d51f7877d89048b2a7049b5cecee26e4` (Windows build #3051)، سجل البناء **0 Warning(s) / 0 Error(s)**، واجتازت اختبارات C# **1,168** حالة مع **0 فشل** و**1 متجاوز**، ثم نجح اختبار Ollama Registry الحي المنفصل **1/1**؛ كما اجتاز قبول لوحة المفاتيح الآلي **32/32**. روابط التحقق: [Windows build #3051](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245607)، [Security and supply-chain #2740](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245343)، [CodeQL #147](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245458).
 
 ### موانع الإصدار غير البرمجية
 
