@@ -242,6 +242,13 @@ public sealed class NativeAgentOrchestrator
                     if (!string.IsNullOrWhiteSpace(relative) && !task.Artifacts.Contains(relative, StringComparer.OrdinalIgnoreCase))
                         task.Artifacts.Add(relative);
                 }
+                else if (step.ToolName == "replace_text_in_file" && output.StartsWith("Updated file: ", StringComparison.Ordinal))
+                {
+                    var relative = output["Updated file: ".Length..]
+                        .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)[0].Trim();
+                    if (!string.IsNullOrWhiteSpace(relative) && !task.Artifacts.Contains(relative, StringComparer.OrdinalIgnoreCase))
+                        task.Artifacts.Add(relative);
+                }
 
                 if (step.VerifyToolName is not null)
                 {
@@ -436,6 +443,8 @@ public sealed class NativeAgentOrchestrator
             NativeIntent.ListWorkspaceFiles => new[] { command.Directory },
             NativeIntent.ReadTextFile => new[] { command.Path },
             NativeIntent.CreateTextFile => new[] { command.Path, command.Content },
+            NativeIntent.ReplaceTextInFile => new[] { command.Path, command.OldText, command.Content },
+            NativeIntent.FactCheckClaim => new[] { command.Query },
             NativeIntent.SearchWeb => new[] { command.Query },
             NativeIntent.OpenUrl or NativeIntent.NavigateBrowser => new[] { command.Url },
             NativeIntent.InspectWindowControls => new[] { command.WindowTitle },
@@ -461,6 +470,8 @@ public sealed class NativeAgentOrchestrator
         NativeIntent.ListWorkspaceFiles or
         NativeIntent.ReadTextFile or
         NativeIntent.CreateTextFile or
+        NativeIntent.ReplaceTextInFile or
+        NativeIntent.FactCheckClaim or
         NativeIntent.SearchWeb or
         NativeIntent.OpenUrl or
         NativeIntent.NavigateBrowser or
@@ -552,6 +563,29 @@ public sealed class NativeAgentOrchestrator
                     VerifyArgumentsJson: JsonSerializer.Serialize(new { path = command.Path, start_character = 0, max_characters = 18000 }),
                     ExpectedText: command.Content,
                     VerificationDescription: "Read the created file back locally and compare its content."));
+                break;
+            case NativeIntent.ReplaceTextInFile when !string.IsNullOrWhiteSpace(command.Path) &&
+                                                         !string.IsNullOrWhiteSpace(command.OldText) &&
+                                                         command.Content is not null:
+                plan.Add(new NativePlanStep(
+                    "Replace one exact unique text span in an approved workspace file after showing both texts for local approval",
+                    "replace_text_in_file",
+                    JsonSerializer.Serialize(new
+                    {
+                        path = command.Path,
+                        old_text = command.OldText,
+                        new_text = command.Content
+                    }),
+                    VerificationDescription: "The bounded file editor revalidates the approved snapshot, atomically replaces one unique match, and retains a byte-identical backup.",
+                    ToolResultIsSufficientEvidence: true));
+                break;
+            case NativeIntent.FactCheckClaim when !string.IsNullOrWhiteSpace(command.Query):
+                plan.Add(new NativePlanStep(
+                    "Collect claim-related and contrary-source evidence through separately approved searches and source pages; do not produce an automatic truth verdict",
+                    "fact_check_claim",
+                    JsonSerializer.Serialize(new { claim = command.Query }),
+                    VerificationDescription: "A bounded source-evidence register was returned. It is evidence for human or model synthesis, not a truth verdict.",
+                    ToolResultIsSufficientEvidence: true));
                 break;
             case NativeIntent.SearchWeb when !string.IsNullOrWhiteSpace(command.Query):
                 plan.Add(new NativePlanStep("Search the web through the dedicated browser after local approval", "web_search",
