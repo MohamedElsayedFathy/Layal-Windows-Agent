@@ -449,7 +449,7 @@ public partial class MainWindow
             : (ar
                 ? "تفعيل مفتاح واحد يمنع بدء الميكروفون والكاميرا وقص الشاشة وفحص العناصر وقراءة الحافظة."
                 : "One switch blocks starting the microphone, camera, screen cropping, UI element inspection, and clipboard reads.");
-        AutomationProperties.SetName(PrivacyShieldButton, ar ? "مفتاح خصوصية شامل" : "Master privacy shield");
+        AutomationProperties.SetName(PrivacyShieldButton, ar ? "تبديل درع الخصوصية" : "Toggle Privacy Shield");
         AutomationProperties.SetHelpText(PrivacyShieldButton, ar
             ? "عند التفعيل يمنع بدء التسجيل والكاميرا وقص الشاشة وفحص العناصر وقراءة الحافظة، ويحاول إيقاف الالتقاطات الجارية. تظل الدردشة النصية متاحة. لا يمكن التراجع عن بيانات أُرسلت بالفعل."
             : "When enabled, blocks new recording, camera, screen crop, UI element inspection, and clipboard-read operations, and requests stopping active captures. Text chat remains available. Data already sent cannot be recalled.");
@@ -629,9 +629,7 @@ public partial class MainWindow
         IncognitoModeButton.ToolTip = _incognitoMode
             ? (ar ? "إنهاء الجلسة المؤقتة والتخلص من رسائلها غير المحفوظة." : "End this temporary session and discard its unsaved messages.")
             : (ar ? "بدء سياق فارغ لا يحفظ رسائل الدردشة محليًا. قد تُرسل الرسائل إلى مزودك حسب الإعدادات." : "Start a blank chat that does not save messages locally. Messages may still be sent to your provider.");
-        AutomationProperties.SetName(IncognitoModeButton, _incognitoMode
-            ? (ar ? "إنهاء المحادثة الخاصة" : "Exit private chat")
-            : (ar ? "بدء محادثة خاصة" : "Start private chat"));
+        AutomationProperties.SetName(IncognitoModeButton, ar ? "تبديل المحادثة الخاصة" : "Toggle private conversation");
         AutomationProperties.SetHelpText(IncognitoModeButton, ar
             ? "جلسة مؤقتة لا تُكتب رسائلها أو تغييرات سجل المحادثات إلى القرص. تُحجب المهام وسجلها والروتينات والتذكيرات المرتبطة بها ومساحة العمل والذاكرة الشخصية. تبقى البيانات المحفوظة سابقًا كما هي وتعود بعد الخروج. قد تصل الرسائل المرسلة إلى مزود AI وتخضع لاحتفاظه."
             : "A temporary session: its messages and conversation-history changes are never written to disk. Tasks, task history, saved routines, task-linked reminders, the workspace hub, and personal memory are blocked. Previously saved data remains unchanged and returns on exit. Messages you send may still reach your AI provider and follow its retention policy.");

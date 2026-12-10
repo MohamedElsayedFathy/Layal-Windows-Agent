@@ -51,3 +51,16 @@
 - مرجع المراجعة الحالي بعد دمج PR #443 وPR #452 وPR #456 هو `47f48fb61b394781c659bb56757482d01464f5fa`.
 - PR #457 يضيف مدققًا محليًا لقياس Recall@k وMRR وNDCG وصحة الإحالات والخصوصية بعد وجود تنفيذ embeddings/index منفصل.
 - المدقق لا ينشئ نموذج embeddings ولا فهرسًا متجهيًا؛ تظل Vector RAG غير منفذة حتى اعتماد النموذج والحقوق ودمج التنفيذ الفعلي.
+
+## تحديث تنفيذ فهرس Embeddings — 9 ديسمبر 2026
+
+يضيف PR #466 خدمة اختيارية `LocalVectorIndexService` وعميل Ollama `/api/embed`:
+
+- النموذج المقترح اختياريًا هو `qwen3-embedding:0.6b`. بطاقة Qwen الرسمية توثق دعمًا متعدد اللغات يشمل العربية المصرية والفصحى والإنجليزية؛ حجم نسخة Ollama المنشور يقارب 639 MB. لا يثبت ذلك جودة الاسترجاع على بيانات Layal.
+- لا تنزّل Layal النموذج ولا تستدعي `/api/pull`. يجب أن يثبته المستخدم صراحةً داخل Ollama بعد مراجعة المصدر والرخصة.
+- يتحقق التطبيق من exact model ID وSHA-256 digest عبر `/api/tags` قبل الفهرسة أو الاسترجاع، ويمنع مزج vectors من digest مختلف.
+- الاتصال مقيد إلى `localhost/127.0.0.1/::1`، وكل مقطع ومصدر ومتجه يُحفظ في ProtectedSqliteCollectionStore المشفر لكل سجل بـDPAPI.
+- تتطلب الفهرسة والبحث موافقة صريحة من المستدعي؛ لا تتم فهرسة المحادثات أو الذاكرة تلقائيًا في هذا PR.
+- يوفر PR محرك فهرسة/بحث متجهي قابلًا للاستخدام والاختبار، لكنه لا يربطه تلقائيًا بردود المحادثة أو كل الملاحظات. يظل الاسترجاع المعجمي هو المسار الافتراضي حتى دمج باتش الربط وقياس Recall@k/MRR/NDCG وصحة الإحالات على corpus مصرح به.
+
+مراجع تقنية: [Ollama API — embeddings](https://github.com/ollama/ollama/blob/main/docs/api.md)، [Qwen3-Embedding model card](https://github.com/QwenLM/Qwen3-Embedding/blob/main/README.md)، [Ollama qwen3-embedding:0.6b](https://ollama.com/library/qwen3-embedding:0.6b).
