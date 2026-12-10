@@ -995,7 +995,7 @@ public partial class MainWindow
         VoiceConversationButton.ToolTip = sessionActive
             ? (IsArabic ? "جلسة صوتية بموافقة واحدة: الميكروفون يعمل بين الأدوار فقط ويتوقف أثناء رد ليال. استخدم زر إنهاء الجلسة لإيقاف الاستماع." : "One-consent voice session: the microphone is active between turns only and stops during Layal's reply. Use End voice session to stop listening.")
             : (IsArabic ? "بدء جلسة محادثة صوتية محلية بعد موافقة صريحة." : "Start a local voice-conversation session after explicit consent.");
-        AutomationProperties.SetName(VoiceConversationButton, VoiceConversationButton.Content?.ToString() ?? string.Empty);
+        AutomationProperties.SetName(VoiceConversationButton, IsArabic ? "بدء جلسة محادثة صوتية" : "Start a voice conversation session");
         AutomationProperties.SetHelpText(VoiceConversationButton, IsArabic
             ? "محادثة نصف مزدوجة: الميكروفون يتوقف أثناء التحويل والرد، ثم يعود بين الأدوار حتى إنهاء الجلسة أو تفعيل درع الخصوصية."
             : "Half-duplex conversation: the microphone stops during transcription and replies, then resumes between turns until the session ends or the privacy shield is enabled.");
@@ -1020,7 +1020,7 @@ public partial class MainWindow
             transcribing || _localVoiceRecordingActive || sessionActive;
         EndVoiceConversationButton.Visibility = sessionActive ? Visibility.Visible : Visibility.Collapsed;
         EndVoiceConversationButton.IsEnabled = sessionActive;
-        AutomationProperties.SetName(EndVoiceConversationButton, IsArabic ? "إنهاء الجلسة الصوتية" : "End voice session");
+        AutomationProperties.SetName(EndVoiceConversationButton, IsArabic ? "إنهاء جلسة المحادثة الصوتية" : "End the voice conversation session");
         AutomationProperties.SetHelpText(EndVoiceConversationButton, IsArabic
             ? "أوقف إعادة تشغيل الميكروفون بعد الدور الحالي، ويلغي التسجيل أو التحويل الجاري."
             : "Stops the microphone from restarting after the current turn and cancels an active recording or transcription.");
