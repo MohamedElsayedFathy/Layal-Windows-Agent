@@ -17,7 +17,7 @@ public sealed class VectorMemoryRetrievalPolicyTests
             retrievalOptedIn: true));
     }
 
-    [DataTestMethod]
+    [TestMethod]
     [DataRow(false, false, false, false, true)]
     [DataRow(true, true, false, false, true)]
     [DataRow(true, false, true, false, true)]
