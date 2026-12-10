@@ -300,4 +300,36 @@ public partial class MainWindow
                     IsArabic));
         }
     }
+
+    private void LocalVectorRetrieval_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || LocalVectorRetrievalCheckBox is null)
+            return;
+
+        try
+        {
+            var settings = AppRuntime.Settings.Clone();
+            settings.UseVectorMemoryContextInLocalChat = LocalVectorRetrievalCheckBox.IsChecked == true;
+            AppRuntime.SettingsStore.Save(settings);
+            AppRuntime.Settings.CopyFrom(settings);
+            SetAccessibleStatusText(
+                LocalChatModelStatusText,
+                settings.UseVectorMemoryContextInLocalChat
+                    ? (IsArabic
+                        ? "تم تفعيل الاسترجاع الدلالي في الشات المحلي العادي فقط. يلزم تثبيت نموذج embeddings وفهرسة المستندات يدويًا بعد الموافقة."
+                        : "Semantic retrieval is enabled for ordinary local text chat only. Install an embedding model and manually index documents after consent.")
+                    : (IsArabic ? "الاسترجاع الدلالي متوقف." : "Semantic retrieval is disabled."));
+        }
+        catch (Exception ex)
+        {
+            LocalVectorRetrievalCheckBox.IsChecked = AppRuntime.Settings.UseVectorMemoryContextInLocalChat;
+            SetAccessibleStatusText(
+                LocalChatModelStatusText,
+                UiLocalization.FormatTechnicalError(
+                    "تعذر حفظ إعداد الاسترجاع الدلالي",
+                    "Could not save the semantic retrieval setting",
+                    ex,
+                    IsArabic));
+        }
+    }
 }
