@@ -234,3 +234,12 @@ These packages are pulled transitively by the local OCR engine's dependency grap
 - The upstream LICENSE also reproduces the WebRTC VAD algorithm's BSD 3-Clause notice. Both notices are retained in `licenses/MIT-WebRtcVad.NET.txt`.
 - This is the classic GMM-based WebRTC VAD port, not a neural VAD. The adapter uses 16 kHz mono PCM16 frames of 10 ms and maps the binary result to 0/1 only to satisfy Layal's existing probability-shaped contract; this value is not a calibrated probability.
 - Project compatibility, acoustic performance, and legal release review remain separate gates.
+
+## Qwen3-Embedding 0.6B (optional local model)
+
+- Model: `qwen3-embedding:0.6b`, optional user-managed Ollama runtime model; it is not bundled or auto-downloaded by Layal.
+- Upstream model card declares Apache-2.0: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B
+- Ollama model library: https://ollama.com/library/qwen3-embedding:0.6b
+- Layal uses Ollama `POST /api/embed` on loopback and records the model digest returned by `GET /api/tags`.
+- Language coverage and model performance are upstream claims; actual Arabic Egyptian/MSA/English retrieval quality must be measured on a consented, human-reviewed Layal corpus.
+- Model source/license noted; human legal review remains pending.
