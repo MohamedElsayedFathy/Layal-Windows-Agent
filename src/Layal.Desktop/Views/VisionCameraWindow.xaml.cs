@@ -864,17 +864,21 @@ public partial class VisionCameraWindow : System.Windows.Window
             StopForPrivacyShield();
             return;
         }
+        var latestJpeg = _latestJpeg;
+        if (latestJpeg is not { Length: > 0 })
+            return;
+
         if (!CameraFrameAnalysisPolicy.CanObserveAutomatically(
                 localVisionAvailable: _localVisionAvailable,
                 captureReady: _captureReady,
-                hasFrame: _latestJpeg is { Length: > 0 },
+                hasFrame: true,
                 privacyShieldEnabled: AppRuntime.Settings.PrivacyShieldEnabled,
                 appExiting: AppRuntime.IsExiting,
                 windowClosing: _isClosing,
                 explicitUserConsent: ContinuousObservationCheckBox.IsChecked == true))
             return;
 
-        ObserveRequested?.Invoke(_latestJpeg.ToArray());
+        ObserveRequested?.Invoke(latestJpeg.ToArray());
     }
 
     private void ContinuousObservationCheckBox_Click(object sender, RoutedEventArgs e)
