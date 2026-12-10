@@ -7,7 +7,7 @@ namespace Layal.Tests;
 [TestClass]
 public sealed class PermissionRequestClassifierTests
 {
-    [DataTestMethod]
+    [TestMethod]
     [DataRow("list_app_api_connections")]
     [DataRow("get_open_window_titles")]
     [DataRow("inspect_window_controls")]
@@ -27,7 +27,7 @@ public sealed class PermissionRequestClassifierTests
         Assert.IsFalse((request.Category & PermissionActionCategory.ExternalShare) != PermissionActionCategory.None);
     }
 
-    [DataTestMethod]
+    [TestMethod]
     [DataRow("list_app_api_connections")]
     [DataRow("get_open_window_titles")]
     [DataRow("inspect_window_controls")]

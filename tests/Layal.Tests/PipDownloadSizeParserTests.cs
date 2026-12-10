@@ -6,7 +6,7 @@ namespace Layal.Tests;
 [TestClass]
 public sealed class PipDownloadSizeParserTests
 {
-    [DataTestMethod]
+    [TestMethod]
     [DataRow("Downloading torch-2.8.0-cp313-win_amd64.whl (619.4 MB)", 619_400_000L)]
     [DataRow("Downloading dependency.whl (2.5 MB)", 2_500_000L)]
     [DataRow("Downloading source.tar.gz (12.25 MB)", 12_250_000L)]
@@ -65,7 +65,7 @@ public sealed class PipDownloadSizeParserTests
         Assert.AreEqual(300_000d / 50_000d, progress.RemainingSeconds!.Value, 0.0001);
     }
 
-    [DataTestMethod]
+    [TestMethod]
     [DataRow("Downloading package.whl")]
     [DataRow("Installing collected packages: torch, numpy")]
     [DataRow("Downloading package.whl (0 MB)")]
