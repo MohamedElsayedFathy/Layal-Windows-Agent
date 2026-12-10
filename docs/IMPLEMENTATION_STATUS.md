@@ -1,6 +1,50 @@
 # Layal implementation status register
 
-## Current source audit — 6 December 2026
+## Current source audit — 10 December 2026
+
+**Authoritative source-code baseline (main before documentation-only updates):** `864236c6d51f7877d89048b2a7049b5cecee26e4`  
+**Current source version label:** 0.5.8 (internal source metadata; not a signed public release).  
+**Current release decision:** internal development / public release NO-GO.  
+**Current detailed roadmap:** `docs/MASTER_ROADMAP_EXECUTION_AR.md` (10 December 2026 addendum).  
+**Requirement-level status:** `docs/REQUIREMENT_TRACEABILITY.csv`; historical rows remain snapshots and must not be interpreted as current proof without a matching commit/evidence record.
+
+### Additional confirmed merges since the 6 December audit
+
+- PR #460: localized UI Automation names for main-window controls; screen-reader and High Contrast acceptance remain manual.
+- PR #461: read-only Git branch inventory tooling.
+- PR #462: structural linguistic-reference coverage audit; not an audio-quality or semantic-understanding benchmark.
+- PR #463: roadmap and README reconciliation.
+- PR #464: optional classic WebRTC VAD adapter; no claim of a production neural VAD.
+- PR #465: experimental normalized-LMS echo canceller; not an accepted production AEC.
+- PR #466: opt-in local vector embedding index.
+- PR #467: separately opted-in local semantic chat retrieval.
+- PR #468: bounded native planner intake extended to twelve explicit command nodes.
+- PR #469: explicit camera frame-analysis consent boundaries.
+- PR #470: bounded file replacement and fact-check evidence commands.
+
+Earlier capabilities listed in the 6 December audit remain present subject to their documented limits. Do not infer broader capability from the existence of a service or command.
+
+### Current automated evidence on main
+
+- Windows build workflow: [run 48536245607 (#3051)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245607) — success on `864236c6d51f7877d89048b2a7049b5cecee26e4`; build reported 0 warnings and 0 errors.
+- Security and supply-chain workflow: [run 48536245343 (#2740)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245343) — full-history exposed-secret scan and NuGet advisory/license inventory succeeded.
+- CodeQL: [run 48536245458 (#147)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245458) — success on the same main head.
+- C# test suite: 1,168 passed, 0 failed, 1 skipped; the separate live Ollama Registry test passed 1/1.
+- Keyboard navigation acceptance: 32/32 automated cases passed.
+- Native click-through, drag, GLB preview, and installer lifecycle jobs succeeded. The CI display/DPI runner detected only one monitor; mixed-DPI two-monitor behavior remains uncertified.
+- The earlier maintenance baseline had 9 warning occurrences (nullable-flow and MSTEST0044). PRs #471, #472, and #473 resolved those warning sources. On the `main` source-code baseline `864236c6d51f7877d89048b2a7049b5cecee26e4`, Windows build #3051 reports **0 Warning(s) / 0 Error(s)**; the C# suite reports **1,168 passed, 0 failed, 1 skipped**, the separate live Ollama Registry test passes **1/1**, and keyboard acceptance passes **32/32**. The single-monitor CI runner still cannot certify mixed-DPI multi-monitor behavior, and manual accessibility/visual acceptance remains pending.
+
+### Remaining product and release gates
+
+- **Speech:** measured, human-reviewed WAV evidence for Egyptian Arabic, MSA, English, and mixed speech (WER/CER/RTF and listening/MOS) remains incomplete. VAD/AEC additions do not prove field speech quality or full-duplex acceptance.
+- **Vision/camera:** owned-camera, codec, playback/export, and semantic-quality acceptance remain incomplete. OpenCV geometric regions are not object/person recognition or general video understanding.
+- **Planning/understanding:** 12 explicit native command nodes are bounded command intake, not unrestricted natural-language planning. General reasoning, postconditions, and broader intent coverage remain incomplete.
+- **Tools/MCP/Sandbox/storage:** real authorized app/site/API/MCP/Sandbox integration tests and user-profile backup/restore remain required.
+- **Accessibility and Windows:** physical-device Narrator/NVDA, High Contrast, RTL/LTR visual checks, and mixed-DPI transitions remain pending.
+- **Performance:** repeat captures on low/mid/high physical hardware remain pending.
+- **Legal/release:** project-wide license is undeclared; all 16 asset rights-review records remain pending; three older assets still lack verified source/redistribution permission; trusted Authenticode signing is not configured/verified. NuGet CI is not legal clearance.
+
+## Historical source audit — 6 December 2026 (superseded by the 10 December addendum)
 
 **Authoritative main baseline:** 096df227e027b079b9f62e8c874847e8ea5f2167  
 **Current source version label:** 0.5.8 (internal source metadata; not a signed public release).  
