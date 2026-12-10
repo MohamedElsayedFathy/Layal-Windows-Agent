@@ -57,13 +57,13 @@ public sealed class NativeLanguageParser
         @"^\s*fact[- ]check\s+claim:\s*(?<claim>.+?)\s*$|^\s*تحقق(?:ي)?\s+من\s+صحة\s+الادعاء\s*[:：]\s*(?<claim>.+?)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex SearchPattern = new(
-        @"^\s*(?:ابحث|ابحثي|دور|دوري)\s+(?:عن|على)\s+(?<query>.+?)\s*$|^\s*search\s+for\s+(?<query>.+?)\s*$",
+        @"^\s*(?:ابحث|ابحثي)\s+(?:عن|على)\s+(?<query>.+?)\s*$|^\s*(?:دور|دوري|دورلي|دور\s+لي)\s+(?:عن|على)\s+(?<query>.+?)\s*$|^\s*(?:search\s+for|look\s+for|find)\s+(?<query>.+?)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex OpenUrlPattern = new(
-        @"^\s*(?:افتح|افتحي|open)\s+(?<url>https?://[^\s]+)\s*$",
+        @"^\s*(?:افتح|افتحي|افتحلي|افتح\s+لي|open(?:\s+for\s+me)?)\s+(?<url>https?://[^\s]+)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ListFilesPattern = new(
-        @"^\s*(?:اعرض\s+الملفات|اعرضي\s+الملفات|قائمة\s+الملفات|قائمه\s+الملفات|list\s+files|show\s+files)(?:\s+(?:في|داخل|بداخل|under)\s+(?<directory>[A-Za-z0-9_.\\/-]+))?\s*$",
+        @"^\s*(?:(?:اعرض|اعرضي)(?:\s+لي)?|اعرضلي|وريني|ورينيلي|قائمة|قائمه)\s+(?:الملفات|ملفات)(?:\s+(?:المتاحة|الموجودة))?(?:(?:\s+(?:في|داخل|بداخل)\s+(?<directory>[A-Za-z0-9_.\\/-]+))|\s+في\s+مساحة\s+العمل)?\s*[.!؟?،,]?\s*$|^\s*(?:show|list)\s+(?:me\s+)?(?:the\s+)?(?:available\s+)?files(?:\s+(?:under|in)\s+(?<directory>[A-Za-z0-9_.\\/-]+))?\s*[.!؟?،,]?\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex BuildPattern = new(
         @"^\s*(?:ابني|ابنيلي|build)\s+(?<path>[^\s]+\.(?:sln|csproj))\s*$",
