@@ -387,7 +387,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--force", action="store_true", help="Replace an existing report file.")
     args = parser.parse_args(argv)
 
-    manifest = args.manifest.expanduser().resolve()
+    manifest = Path(os.path.abspath(args.manifest.expanduser()))
     output = (args.output or manifest.parent / "speech-recording-audit.json").expanduser()
     try:
         report = build_audit_report(manifest)
