@@ -227,6 +227,50 @@ public sealed class SpokenCommandRoutingTests
         }
     }
 
+    [TestMethod]
+    public void EgyptianColloquialBrowserWindowsAndIntegrationCommandsKeepExplicitTargets()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+
+        var cases = new[]
+        {
+            ("افتحلي في متصفح ليال https://example.com", NativeIntent.NavigateBrowser),
+            ("اقرالي الصفحة الحالية في متصفح ليال", NativeIntent.ReadBrowserPage),
+            ("وريني النوافذ المفتوحة", NativeIntent.ListOpenWindows),
+            ("افحصلي النافذة \"Layal\"", NativeIntent.InspectWindowControls),
+            ("فعّللي النافذة \"Calculator\"", NativeIntent.ActivateWindow),
+            ("اضغطلي عنصر UI من نوع Button بمعرف \"save\" في نافذة \"Layal\"", NativeIntent.ClickUiControl),
+            ("املالي حقل UI بمعرف \"name\" في نافذة \"Layal\" بالنص: Mohamed", NativeIntent.FillUiText),
+            ("اضبطلي مربع UI بمعرف \"enabled\" في نافذة \"Layal\" إلى checked", NativeIntent.SetUiCheckbox),
+            ("اضغطلي عنصر المتصفح بمحدد \"#continue\"", NativeIntent.ClickBrowser),
+            ("اكتبلي في حقل المتصفح بمحدد \"#query\" بالنص: hello", NativeIntent.FillBrowser),
+            ("نزلي ملف المتصفح بمحدد \"a.download\"", NativeIntent.DownloadBrowser),
+            ("ارفعلي ملف مساحة العمل \"report.pdf\" من خلال محدد المتصفح \"input[type=file]\"", NativeIntent.UploadBrowser),
+            ("وريني اتصالات API", NativeIntent.ListAppApiConnections),
+            ("وريني أدوات MCP في \"local-tools\"", NativeIntent.ListMcpTools)
+        };
+
+        foreach (var (transcript, expectedIntent) in cases)
+        {
+            var decision = SpokenCommandRoutingPolicy.Evaluate(transcript, engine, parser);
+            Assert.AreEqual(
+                SpokenCommandRouteKind.ExecuteNativeTask,
+                decision.Kind,
+                $"Egyptian command did not route: {transcript}");
+            Assert.AreEqual(expectedIntent, decision.Command?.Intent, transcript);
+        }
+
+        var incomplete = SpokenCommandRoutingPolicy.Evaluate(
+            "وريني أدوات MCP",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.UnsupportedCommand, incomplete.Kind);
+        Assert.IsNull(incomplete.Command);
+    }
+
     private static NativeLanguageParser CreateParser(string root) =>
         new(new NativeLearningService(Path.Combine(root, "native-learning.dpapi")));
 
