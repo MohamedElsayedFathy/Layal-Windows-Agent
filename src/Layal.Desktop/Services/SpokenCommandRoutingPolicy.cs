@@ -26,8 +26,11 @@ public static class SpokenCommandRoutingPolicy
     private static readonly string[] ExplicitCommandPrefixes =
     [
         "وريني", "ورينيلي", "افتحلي", "اعرضلي", "اعرض لي", "دورلي على", "دور لي على",
-        "افتح من فضلك", "ابحث عن", "أوقف الاستماع", "ألغ المهمة",
+        "اقرالي", "اقرألي", "اقرأ لي", "اقرأ الملف", "اعمليلي", "اعمللي", "اكتبلي",
+        "أنشئ لي", "ابنيلي", "ابني لي", "اختبرلي", "اختبر لي", "شغل الاختبارات", "شغل اختبارات",
+        "شغللي", "شغل لي", "افتح من فضلك", "ابحث عن", "أوقف الاستماع", "ألغ المهمة",
         "show me", "open for me", "find the", "look for", "stop listening", "cancel the task",
+        "read file", "create file", "run tests for", "launch", "start",
         "open", "create", "make", "run", "execute", "search", "read", "build", "test"
     ];
 
