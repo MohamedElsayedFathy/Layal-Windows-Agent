@@ -531,7 +531,7 @@ def _validate_schema_bundle(manifest: object) -> list[str]:
         errors.append("testedCommitSha must be a full 40-character Git SHA.")
     reports = manifest.get("reports")
     if not isinstance(reports, dict) or set(reports) != REQUIRED_REPORTS:
-        errors.append("reports must contain exactly the documented accessibility, camera, microphone, integration, storage, release, ASR, TTS, performance, legal, and threshold paths.")
+        errors.append("reports must contain exactly the documented product, ASR/TTS, performance, legal, vector-retrieval, semantic-vision, and duplex-audio evidence paths.")
     return errors
 
 
