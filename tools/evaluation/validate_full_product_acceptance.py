@@ -35,6 +35,14 @@ REQUIRED_REPORTS = {
     "performanceComparison",
     "legalDecision",
     "qualityThresholds",
+    "vectorRetrieval",
+    "semanticVision",
+    "duplexAudio",
+}
+DOMAIN_VALIDATORS = {
+    "vectorRetrieval": "validate_vector_retrieval_acceptance.py",
+    "semanticVision": "validate_semantic_vision_acceptance.py",
+    "duplexAudio": "validate_duplex_audio_acceptance.py",
 }
 ASR_LOCALES = {"ar-EG", "ar-MSA", "en", "mixed"}
 MINIMUM_ASR_RECORDED_CASES_PER_LOCALE = 30
@@ -527,6 +535,26 @@ def _validate_schema_bundle(manifest: object) -> list[str]:
     return errors
 
 
+def validate_domain_acceptance_report(
+    key: str,
+    payload: object,
+    report_path: Path,
+    expected_commit_sha: str,
+) -> list[str]:
+    """Run the domain-specific evidence validator using the exact bundle commit."""
+    filename = DOMAIN_VALIDATORS.get(key)
+    if filename is None:
+        raise ValueError(f"Unknown domain acceptance report: {key}")
+    module = _load_module(
+        f"layal_full_acceptance_{key}",
+        REPO_ROOT / "tools" / "evaluation" / filename,
+    )
+    if key == "duplexAudio":
+        # Duplex evidence includes local WAV files relative to its own manifest.
+        return module.validate_report(payload, report_path, expected_commit_sha)
+    return module.validate_report(payload, expected_commit_sha)
+
+
 def validate_bundle(manifest: object, manifest_path: Path) -> tuple[dict[str, Any], list[str]]:
     errors = _validate_schema_bundle(manifest)
     summary: dict[str, Any] = {
@@ -568,6 +596,21 @@ def validate_bundle(manifest: object, manifest_path: Path) -> tuple[dict[str, An
             app_commit = payload.get("appCommit") if isinstance(payload, dict) else None
             if not isinstance(app_commit, str) or app_commit.lower() != tested_sha:
                 report_errors.append(f"{key} appCommit must equal testedCommitSha in the bundle.")
+            if report_errors:
+                errors.extend(f"{key}: {item}" for item in report_errors)
+                summary["gates"][key] = "FAIL"
+            else:
+                summary["gates"][key] = "PASS"
+        except Exception as error:
+            errors.append(f"{key}: {error}")
+            summary["gates"][key] = "FAIL"
+
+    for key in sorted(DOMAIN_VALIDATORS):
+        try:
+            payload = load_json(paths[key], f"{key} acceptance report")
+            report_errors = validate_domain_acceptance_report(
+                key, payload, paths[key], tested_sha
+            )
             if report_errors:
                 errors.extend(f"{key}: {item}" for item in report_errors)
                 summary["gates"][key] = "FAIL"
