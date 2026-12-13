@@ -369,6 +369,7 @@ def build_audit_report(manifest_path: Path) -> dict[str, Any]:
 
 def write_report(report: dict[str, Any], output_path: Path, force: bool = False) -> None:
     parent = output_path.parent
+    _reject_reparse_ancestors(parent, "The audit output path")
     parent.mkdir(parents=True, exist_ok=True)
     _reject_reparse_ancestors(parent, "The audit output path")
     if _is_within(parent.resolve(strict=True), REPO_ROOT):
