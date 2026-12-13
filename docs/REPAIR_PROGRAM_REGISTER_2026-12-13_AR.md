@@ -26,6 +26,7 @@
 | [#498](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/498) | `acceptance/wire-product-acceptance-domain-validators-20261213` | acceptance code | جعل validators الخاصة بالذاكرة المتجهية والرؤية الدلالية وFull-duplex مطلوبة في full-product manifest | Windows build + Python tests + PowerShell acceptance + security على الرأس الحالي |
 | [#499](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/499) | `speech/tts-model-candidate-evaluation-20261213` | TTS / model evaluation | مقارنة VoiceTut وSILMA وNAMAA وAudar؛ وثّقنا أن صوت SILMA المرجعي الافتراضي غير تجاري وأن رخصة Audar لها حدود Community Entity | build + security؛ لا اعتماد أو تنزيل/تغيير default قبل WAV/MOS/RTF وحقوق معتمدة |
 | [#500](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/500) | `work/repair-program-register-20261213` | program control | سجل موحد للفروع والاعتمادات والبوابات | build + security؛ مراجعة القائمة وتحديثها مع كل دفعة |
+| [#501](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/501) | `training/model-weight-customization-governance-20261213` | model training / LAYAL-028 | خطة مستقلة للمتطلب غير المنفذ: حوكمة بيانات التدريب والموافقة والترخيص والتقييم والإصدارات والرجوع؛ لا يجري تدريب أوزان | build + security؛ قرار المالك وبيانات مرخصة وعتاد وتقييم مستقل قبل التنفيذ |
 
 ## 2. قواعد العمل المشتركة
 
@@ -38,6 +39,10 @@
 6. لا تحذف فروع ولا تعيد كتابة التاريخ ولا تضف رخصة للمشروع ولا تختار محرك صوت أو شهادة توقيع بالنيابة عن صاحب القرار.
 7. لا يدمج PR قبل التحقق من base/head والـ diff وتعارضاته مع الدفعات الأخرى. التغييرات على manifests المشتركة تتطلب إعادة تشغيل القبول على SHA النهائي بعد الدمج.
 8. كل تغيير يبقى قابلًا للمراجعة منفصلًا. يمكن إعادة تأسيس الفروع المتعارضة على main بعد موافقة المالك، دون دمج دفعة واحدة.
+
+## تغطية المتطلب غير المنفذ LAYAL-028
+
+أُضيف PR #501 بعد مراجعة سجل المتطلبات: لا يغطي أي من PRs #484–#500 تدريب/تخصيص الأوزان نفسه. يحدد #501 حوكمة وقرار التنفيذ ومراحل مستقلة دون الادعاء أن التدريب أصبح متاحًا. يبقى LAYAL-028 غير منفذ حتى تنفيذ prototype حقيقي مع بيانات مصرّح بها وتقييم ونسخ/رجوع مثبت.
 
 ## 3. موانع خارج المستودع
 
