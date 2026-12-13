@@ -60,7 +60,7 @@
 - قبول Windows الحي وNarrator/NVDA وHigh Contrast وRTL/LTR والشاشتين المختلفتي DPI: **PENDING**.
 - رخصة المشروع وحقوق الأصول: **OPEN / PENDING**؛ لا يوجد ملف `LICENSE` معتمد في الجذر، وجميع سجلات الأصول الـ16 تنتظر قرار/مراجعة الحقوق.
 - التوقيع الموثوق: **NOT CONFIGURED/NOT VERIFIED**.
-- حماية main: **مفعّلة**؛ أُعيد التحقق منها في 10 ديسمبر 2026. الفحوص الإلزامية هي `build` و`Scan Git commit range for exposed secrets` و`Audit NuGet advisories and license inventory`.
+- حماية main: **مفعّلة**؛ أُعيدت قراءة إعدادات الحماية في 13 ديسمبر 2026. الفحوص الإلزامية هي `build` و`Scan Git commit range for exposed secrets` و`Audit NuGet advisories and license inventory`.
 - القرار: **NO-GO — استخدام تطوير/اختبار داخلي فقط**.
 
 انظر [خطة إغلاق القبول النهائي](FINAL_RELEASE_CLOSURE_AR.md) للتعليمات التنفيذية وسجل البنود المتبقية.
