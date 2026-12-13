@@ -32,6 +32,24 @@ LOW_LEVEL_SAMPLE_THRESHOLD = 64
 CLIPPING_REVIEW_PERCENT = 0.1
 LOW_LEVEL_REVIEW_PERCENT = 99.5
 DBFS_FLOOR = -120.0
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _is_within(path: Path, parent: Path) -> bool:
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def _reject_reparse_ancestors(path: Path, label: str) -> None:
+    absolute = Path(os.path.abspath(path))
+    current = Path(absolute.anchor)
+    for component in absolute.parts[1:]:
+        current = current / component
+        if _is_reparse_point(current):
+            raise ValueError(f"{label} must not pass through symbolic links or Windows reparse points.")
 
 
 def _load_scorer():
@@ -215,6 +233,10 @@ def inspect_wav(path: Path) -> dict[str, Any]:
 
 def build_audit_report(manifest_path: Path) -> dict[str, Any]:
     """Validate the collection and calculate privacy-minimized waveform diagnostics."""
+    _reject_reparse_ancestors(manifest_path, "The manifest path")
+    manifest_root = manifest_path.parent.absolute()
+    if _is_within(manifest_root.resolve(strict=True), REPO_ROOT):
+        raise ValueError("The speech collection manifest must be stored outside the Git repository.")
     if _is_reparse_point(manifest_path):
         raise ValueError("The manifest must not be a symbolic link or Windows reparse point.")
     try:
@@ -235,7 +257,7 @@ def build_audit_report(manifest_path: Path) -> dict[str, Any]:
     recorded_records: list[dict[str, Any]] = []
     digest_to_indices: dict[str, list[int]] = defaultdict(list)
 
-    for case in cases:
+    for case_index, case in enumerate(cases, start=1):
         locale = case["locale"]
         locale_summary = locale_counts.setdefault(
             locale,
@@ -258,7 +280,7 @@ def build_audit_report(manifest_path: Path) -> dict[str, Any]:
         speaker_counts[locale][speaker_id] += 1
 
         record = {
-            "caseId": case["id"],
+            "caseIndex": case_index,
             "locale": locale,
             "referenceApproved": approved,
             "humanReviewRequired": True,
@@ -348,6 +370,9 @@ def build_audit_report(manifest_path: Path) -> dict[str, Any]:
 def write_report(report: dict[str, Any], output_path: Path, force: bool = False) -> None:
     parent = output_path.parent
     parent.mkdir(parents=True, exist_ok=True)
+    _reject_reparse_ancestors(parent, "The audit output path")
+    if _is_within(parent.resolve(strict=True), REPO_ROOT):
+        raise ValueError("The speech audit report must be stored outside the Git repository.")
     if _is_reparse_point(parent) or _is_reparse_point(output_path):
         raise ValueError("The audit output path must not be a symbolic link or Windows reparse point.")
     if output_path.exists() and not force:
@@ -388,7 +413,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     manifest = Path(os.path.abspath(args.manifest.expanduser()))
-    output = (args.output or manifest.parent / "speech-recording-audit.json").expanduser()
+    output = Path(os.path.abspath((args.output or manifest.parent / "speech-recording-audit.json").expanduser()))
     try:
         report = build_audit_report(manifest)
         write_report(report, output, force=args.force)
