@@ -115,7 +115,7 @@ public sealed class NativeLanguageParser
         @"^\s*(?:list\s+app\s+API\s+connections|اعرض(?:ي)?\s+اتصالات\s+API|وريني\s+اتصالات\s+API)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex CallAppApiPrefixPattern = new(
-        @"^\s*(?:call|send)\s+API\s+""(?<connection>[^""]{1,100})""\s+(?<method>GET|POST|PUT|PATCH|DELETE)\s+""(?<path>[^""]{1,512})""(?<options>.*)$",
+        @"^\s*(?:call|send)\s+API\s+""(?<connection>[^""]{1,100})""\s+(?<method>GET|POST|PUT|PATCH|DELETE)\s+""(?<path>[^""]{1,512})""(?<options>.*)$|^\s*(?:ابعتلي|نفذلي|شغللي)\s+طلب\s+API\s+""(?<connection>[^""]{1,100})""\s+(?<method>GET|POST|PUT|PATCH|DELETE)\s+""(?<path>[^""]{1,512})""(?<options>.*)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ListMcpToolsPattern = new(
         @"^\s*(?:list\s+MCP\s+tools\s+in|اعرض(?:ي)?\s+أدوات\s+MCP\s+في|وريني\s+أدوات\s+MCP\s+في)\s+""(?<server>[^""]{2,80})""\s*$",
