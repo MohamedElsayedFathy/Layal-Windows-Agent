@@ -131,6 +131,9 @@ class SpeechRecordingAuditTests(unittest.TestCase):
         self.assertEqual(1, report["summary"]["approvedReferenceSamples"])
         self.assertEqual(1, report["summary"]["pendingReferenceSamples"])
         self.assertEqual(2, report["summary"]["distinctSpeakers"])
+        locale_coverage = {item["locale"]: item for item in report["locales"]}
+        self.assertEqual(1, locale_coverage["ar-EG"]["distinctSpeakerCount"])
+        self.assertEqual(100.0, locale_coverage["ar-EG"]["largestSpeakerSharePercent"])
         egyptian, english = report["samples"]
         self.assertEqual([1, 2], [item["caseIndex"] for item in report["samples"]])
         self.assertEqual([], egyptian["flags"])
@@ -169,7 +172,7 @@ class SpeechRecordingAuditTests(unittest.TestCase):
     def test_rejects_unsupported_wav_format(self):
         self.write_wav(self.root / "audio" / "bad.wav", [10] * 100, sample_rate=8000)
         self.write_manifest([self.recorded_case("eg-001", audio_asset="audio/bad.wav")])
-        with self.assertRaisesRegex(ValueError, "WAV must be uncompressed mono 16 kHz"):
+        with self.assertRaisesRegex(ValueError, "WAV must be mono 16 kHz"):
             MODULE.build_audit_report(self.manifest)
 
     def test_rejects_traversal_audio_asset(self):
