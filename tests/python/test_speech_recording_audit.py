@@ -1,11 +1,11 @@
 import importlib.util
 import json
+import math
 import struct
 import sys
 import tempfile
 import unittest
 import wave
-from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -114,7 +114,7 @@ class SpeechRecordingAuditTests(unittest.TestCase):
 
     def test_signal_metrics_and_speaker_coverage_are_reported_without_private_identifiers(self):
         clean_samples = [
-            int(8000 * __import__("math").sin(2 * __import__("math").pi * 440 * i / 16000))
+            int(8000 * math.sin(2 * math.pi * 440 * i / 16000))
             for i in range(16000)
         ]
         self.write_wav(self.root / "audio" / "eg-001.wav", clean_samples)
@@ -155,7 +155,7 @@ class SpeechRecordingAuditTests(unittest.TestCase):
         self.assertTrue(all(item["humanReviewRequired"] for item in report["samples"]))
 
     def test_identical_audio_content_is_flagged_without_disclosing_digest(self):
-        samples = [int(5000 * __import__("math").sin(2 * __import__("math").pi * 300 * i / 16000)) for i in range(8000)]
+        samples = [int(5000 * math.sin(2 * math.pi * 300 * i / 16000)) for i in range(8000)]
         self.write_wav(self.root / "audio" / "one.wav", samples)
         self.write_wav(self.root / "audio" / "two.wav", samples)
         self.write_manifest([
