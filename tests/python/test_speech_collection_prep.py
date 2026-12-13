@@ -215,8 +215,11 @@ class SpeechCollectionPreparationTests(unittest.TestCase):
             for locale in ("ar-EG", "ar-MSA", "en", "mixed")
         }
 
-        self.assertEqual(150, len(cases))
-        self.assertEqual({"ar-EG": 40, "ar-MSA": 36, "en": 36, "mixed": 38}, counts)
+        self.assertEqual(200, len(cases))
+        self.assertEqual({"ar-EG": 50, "ar-MSA": 50, "en": 50, "mixed": 50}, counts)
+        self.assertTrue(all(case["recordingStatus"] == "not-recorded" for case in cases))
+        self.assertTrue(all(case["audioAsset"] is None and case["speakerId"] is None for case in cases))
+        self.assertTrue(all(case["hypotheses"] == {} for case in cases))
         self.assertEqual(len(cases), len({case["id"] for case in cases}))
         self.assertEqual("not-recorded", payload["recordingStatus"])
         for case in cases:
