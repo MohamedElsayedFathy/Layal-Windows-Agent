@@ -6,6 +6,9 @@
 
 - قبول النافذة الرئيسية وإمكانية الوصول.
 - قبول الكاميرا الفعلية.
+- قبول الرؤية الدلالية على الصور الثابتة وإطارات الكاميرا بمراجعين مستقلين وعتبات معتمدة.
+- قبول الذاكرة الدلالية/الاسترجاع المتجهي عبر corpus مرخص، مقاييس Recall@k/MRR/NDCG، وضوابط الحذف والخصوصية.
+- قبول مسار Full-duplex/AEC/VAD على WAV حقيقي بموافقة، وقياسات ERLE/echo leakage/double-talk/latency وسياسة إلغاء الخصوصية.
 - قبول الميكروفون والجلسات الصوتية لكل من ar-EG وar-MSA وen وmixed.
 - قبول MCP والمتصفح وREST/API وWindows Sandbox.
 - ترحيل DPAPI/SQLite والنسخ والاستعادة.
@@ -23,7 +26,10 @@
 
 - `schemaVersion = 1`.
 - `testedCommitSha`: SHA كامل للنسخة التي اختُبرت.
-- `reports`: مسارات نسبية إلى تقارير كل بوابة، وASR manifest الناتج عن benchmark، وتقرير Whisper RTF المطابق له، وTTS manifest، ومقارنة الأداء، والقرار القانوني، وملف حدود الجودة المعتمدة.
+- `reports`: مسارات نسبية إلى تقارير كل بوابة، وتشمل الآن مفاتيح `vectorRetrieval` و`semanticVision` و`duplexAudio` بالإضافة إلى تقارير accessibility/camera/microphone/integration/storage/release، وASR manifest وWhisper RTF وTTS manifest ومقارنة الأداء والقرار القانوني وحدود الجودة المعتمدة.
+- تقرير `vectorRetrieval` يتحقق من نموذج embedding محلي مرخص، corpus بموافقة، جودة الاسترجاع، دعم اللغات، privacy، وحذف vectors.
+- تقرير `semanticVision` يتحقق من مصدر/ترخيص نموذج محلي، تغطية static/camera-frame، مراجعة بشرية، precision/recall والادعاءات غير المدعومة.
+- تقرير `duplexAudio` يربط WAVs محلية بتقرير الموافقة والسياسات والمقاييس، ولذلك يجب أن تكون المسارات النسبية إلى WAV صحيحة داخل مجلد التقرير.
 
 يجب أن تكون كل التقارير وملفات الأدلة داخل جذر مجلد الحزمة. ترفض الأداة المسارات المطلقة، و`..`، والروابط الرمزية.
 
