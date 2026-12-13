@@ -149,6 +149,124 @@ public partial class MainWindow
         NotifyLiveRegion(TaskEventsList);
     }
 
+    private async Task<string> ExecuteVoiceNativeTaskAsync(string goal, CancellationToken voiceCancellationToken)
+    {
+        if (!PrivateChatModePolicy.CanStartAgentTask(AppRuntime.IsPrivateChatActive))
+            return IsArabic
+                ? "تنفيذ المهام غير متاح داخل المحادثة الخاصة. لم يبدأ أي إجراء."
+                : "Native task execution is unavailable in private chat. No action was started.";
+
+        if (_agentTaskCancellation is not null)
+            return IsArabic
+                ? "هناك مهمة محلية أخرى قيد التنفيذ بالفعل. لم أبدأ الأمر الصوتي الجديد."
+                : "Another native task is already running. The new spoken command was not started.";
+
+        var cancellation = CancellationTokenSource.CreateLinkedTokenSource(voiceCancellationToken);
+        _agentTaskCancellation = cancellation;
+        TaskEvents.Clear();
+        _rawTaskEvents.Clear();
+        TaskProgressBar.Minimum = 0;
+        TaskProgressBar.Maximum = 1;
+        TaskProgressBar.Value = 0;
+        TaskProgressStatus.Text = IsArabic
+            ? "تم تمرير الأمر الصوتي إلى المحلل المحلي. كل خطوة ستطلب موافقتك عند الحاجة."
+            : "The spoken command was handed to the native parser. Each action will request approval when required.";
+        SetAccessibleStatusText(TaskResult, IsArabic
+            ? "جارٍ تحليل الأمر الصوتي وتجهيز خطة محلية محدودة. لم يبدأ أي إجراء قبل التحقق والموافقة."
+            : "Analyzing the spoken command and preparing a bounded native plan. No action starts before validation and approval.");
+        SetAccessibleStatusText(TaskCopyStatus, string.Empty);
+        RunAgentTaskButton.IsEnabled = false;
+        CancelAgentTaskButton.IsEnabled = true;
+        AppRuntime.MascotWindow?.SetTaskActive(true);
+        AppRuntime.MascotWindow?.SetMood("thinking");
+        AddTaskEvent("Voice command routed to the deterministic native parser and approval workflow.");
+
+        try
+        {
+            var record = await AppRuntime.NativeAgentOrchestrator.RunTaskAsync(
+                goal,
+                ConfirmToolActionAsync,
+                AddTaskEvent,
+                cancellation.Token,
+                AppRuntime.Settings.Language);
+
+            SetAccessibleStatusText(TaskResult, UiLocalization.FormatTaskResult(record, IsArabic));
+            TaskResult.Foreground = record.Status == "Completed"
+                ? ThemeBrush("Layal.Success", System.Windows.Media.Brushes.ForestGreen)
+                : record.Status is "CompletedWithWarnings" or "Stopped" or "Cancelled"
+                    ? ThemeBrush("Layal.Warning", System.Windows.Media.Brushes.DarkGoldenrod)
+                    : ThemeBrush("Layal.Danger", System.Windows.Media.Brushes.Firebrick);
+            RefreshRecentTasks(record.Id);
+            AppRuntime.MascotWindow?.SetMood(record.Status switch
+            {
+                "Completed" => "success",
+                "CompletedWithWarnings" or "Stopped" => "warning",
+                "Cancelled" => "paused",
+                _ => "error"
+            });
+            return FormatVoiceNativeTaskReply(record);
+        }
+        catch (OperationCanceledException)
+        {
+            SetAccessibleStatusText(TaskResult, IsArabic ? "تم إلغاء الأمر الصوتي." : "The spoken task was cancelled.");
+            AddTaskEvent("Voice task cancelled. No new action will be started.");
+            return IsArabic
+                ? "تم إلغاء المهمة الصوتية. لن تبدأ ليال أي خطوة جديدة."
+                : "The spoken task was cancelled. Layal will not start another step.";
+        }
+        catch (Exception exception)
+        {
+            SetAccessibleStatusText(TaskResult, UiLocalization.FormatTechnicalError(
+                "تعذر تنفيذ الأمر الصوتي",
+                "Could not execute spoken command",
+                exception,
+                IsArabic));
+            AddTaskEvent("Voice task failed: " + exception.Message);
+            return IsArabic
+                ? "تعذر تنفيذ الأمر الصوتي: " + exception.Message
+                : "The spoken command could not be executed: " + exception.Message;
+        }
+        finally
+        {
+            cancellation.Dispose();
+            if (ReferenceEquals(_agentTaskCancellation, cancellation))
+                _agentTaskCancellation = null;
+            RunAgentTaskButton.IsEnabled = true;
+            CancelAgentTaskButton.IsEnabled = false;
+            AppRuntime.MascotWindow?.SetTaskActive(false);
+            NotifyLiveRegion(TaskEventsList);
+        }
+    }
+
+    private string FormatVoiceNativeTaskReply(AgentTaskRecord record)
+    {
+        var summary = record.Status switch
+        {
+            "Completed" => IsArabic
+                ? "تم تنفيذ المهمة المحلية واجتازت خطوات التحقق المتاحة."
+                : "The native task completed and passed its available verification steps.",
+            "CompletedWithWarnings" => IsArabic
+                ? "تم تنفيذ الإجراء، لكن النتيجة الخارجية ما زالت تحتاج إلى تحقق."
+                : "The action was dispatched, but its external outcome still needs verification.",
+            "Stopped" => IsArabic
+                ? "لم أستكمل المهمة لأن الموافقة على إجراء مطلوب لم تُمنح."
+                : "The task was stopped because a required action was not approved.",
+            "Cancelled" => IsArabic
+                ? "تم إلغاء المهمة."
+                : "The task was cancelled.",
+            _ => IsArabic
+                ? "تعذر إكمال المهمة."
+                : "The task could not be completed."
+        };
+
+        var detail = (record.Result ?? string.Empty).Trim();
+        if (detail.Length > 1_200)
+            detail = detail[..1_200] + (IsArabic ? "… (تم اختصار النتيجة المنطوقة)." : "… (spoken result truncated).");
+        return string.IsNullOrWhiteSpace(detail)
+            ? summary
+            : summary + Environment.NewLine + detail;
+    }
+
     private void CopyTaskResultButton_Click(object sender, RoutedEventArgs e) =>
         CopyTaskTextToClipboard(TaskResult.Text, IsArabic ? "النتيجة" : "task result");
 

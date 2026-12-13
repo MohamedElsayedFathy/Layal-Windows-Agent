@@ -548,7 +548,29 @@ public partial class MainWindow
         try
         {
             string response;
-            if (useConfiguredLocalModel)
+            var spokenCommandRoute = voiceChannel
+                ? SpokenCommandRoutingPolicy.Evaluate(text, _speechLanguageEngine, AppRuntime.NativeLanguageParser)
+                : null;
+
+            if (spokenCommandRoute?.Kind == SpokenCommandRouteKind.EndVoiceSession)
+            {
+                _continuousVoiceSessionActive = false;
+                _startVoiceConversationAfterSpeechCancellation = false;
+                response = IsArabic
+                    ? "تم إنهاء جلسة الاستماع. الميكروفون متوقف الآن."
+                    : "The voice-listening session has ended. The microphone is off.";
+            }
+            else if (spokenCommandRoute?.Kind == SpokenCommandRouteKind.UnsupportedCommand)
+            {
+                response = IsArabic
+                    ? "فهمت أن كلامك طلب تنفيذ، لكن صياغته لا تطابق أمرًا محليًا مدعومًا بصورة واضحة. لم أنفذ أي إجراء. حدّد العنصر المطلوب أو استخدم صيغة أمر مدعومة."
+                    : "I understood that as an action request, but it does not match a clearly supported native command. Nothing was executed. Specify the target or use a supported command form.";
+            }
+            else if (spokenCommandRoute?.Kind == SpokenCommandRouteKind.ExecuteNativeTask)
+            {
+                response = await ExecuteVoiceNativeTaskAsync(text, _chatCancellation.Token);
+            }
+            else if (useConfiguredLocalModel)
             {
                 var conversation = writesVisibleChat
                     ? ChatMessages.ToList()
