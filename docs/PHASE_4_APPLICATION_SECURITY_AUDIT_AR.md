@@ -91,12 +91,12 @@
 
 ## نطاق مساحة العمل وصلاحياتها
 
-- مساحة العمل الوحيدة المعتمدة للمشروع هي `C:\Users\mohamed.fathy.MELHEGAZ\Desktop\Code\AI\Layal-Windows-Agent`. اقتصر الفحص على هذا الجذر وجميع العناصر التي أمكن تعدادها تحته، ولم يُفحص أي مسار خارجه أو المجلد الأب.
-- أظهر فحص جذر المستودع المالك `MELHEGAZ\Mohamed.Fathy`، مع `AreAccessRulesProtected = False`؛ أي إن وراثة NTFS مفعّلة. قواعد الجذر الثلاث هي `NT AUTHORITY\SYSTEM` و`BUILTIN\Administrators` و`MELHEGAZ\Mohamed.Fathy`، ولكل منها `FullControl / Allow` وهي موروثة.
+- مساحة العمل الوحيدة المعتمدة للمشروع هي `<WORKSPACE_ROOT>`. اقتصر الفحص على هذا الجذر وجميع العناصر التي أمكن تعدادها تحته، ولم يُفحص أي مسار خارجه أو المجلد الأب.
+- أظهر فحص جذر المستودع المالك `<WINDOWS_ACCOUNT>`، مع `AreAccessRulesProtected = False`؛ أي إن وراثة NTFS مفعّلة. قواعد الجذر الثلاث هي `NT AUTHORITY\SYSTEM` و`BUILTIN\Administrators` و`<WINDOWS_ACCOUNT>`، ولكل منها `FullControl / Allow` وهي موروثة.
 - أظهر الجرد التكراري للقراءة فقط `65,547` عنصرًا تم تعدادها، و`23` عنصرًا له قواعد صريحة أو وراثة محمية تستحق الفحص التفصيلي، و`0` أخطاء، و`0` نقاط Reparse مستبعدة.
 - في ملفي `Layal\chat-sessions.dpapi` و`Layal\settings.json`: المالك هو حساب المستخدم الحالي. القواعد الصريحة تمنح `FullControl / Allow` للمستخدم و`BUILTIN\Administrators`، مع قواعد موروثة لهذين الحسابين و`NT AUTHORITY\SYSTEM`. لم تظهر هويات عامة في القواعد المعروضة لهذين الملفين.
 - في مجلدي `Layal\SpeechEvaluation` اللذين ظهرا في النتائج: الوراثة محمية (`AreAccessRulesProtected = True`). القواعد الصريحة الظاهرة هي `FullControl / Allow` لكل من `OWNER RIGHTS` و`NT AUTHORITY\SYSTEM` و`BUILTIN\Administrators`. المالك المسجل هو حساب المستخدم الحالي؛ و`OWNER RIGHTS` هو SID خاص بصاحب العنصر، وليس مجموعة مستخدمين عامة.
-- في عناصر `artifacts\windows-live-acceptance` التسعة عشر: المالك هو حساب المستخدم الحالي، والقواعد المعروضة تقتصر على `MELHEGAZ\Mohamed.Fathy` و`BUILTIN\Administrators` و`NT AUTHORITY\SYSTEM` بصلاحية `FullControl / Allow`. ظهرت في بعض العناصر قواعد صريحة تكرر قواعد موروثة مماثلة؛ وهو تكرار في ACL لا يثبت بحد ذاته وجود وصول إضافي.
+- في عناصر `artifacts\windows-live-acceptance` التسعة عشر: المالك هو حساب المستخدم الحالي، والقواعد المعروضة تقتصر على `<WINDOWS_ACCOUNT>` و`BUILTIN\Administrators` و`NT AUTHORITY\SYSTEM` بصلاحية `FullControl / Allow`. ظهرت في بعض العناصر قواعد صريحة تكرر قواعد موروثة مماثلة؛ وهو تكرار في ACL لا يثبت بحد ذاته وجود وصول إضافي.
 - لم تظهر قواعد `Deny` أو هويات عامة مثل `Everyone` أو `Users` أو حسابات غير متوقعة في القواعد الكاملة للعناصر الـ23 المفحوصة تفصيليًا. العناصر الأخرى التي لم تُدرج ضمن النتائج لم يكن لديها قواعد صريحة أو وراثة محمية وفق شرط الاكتشاف المستخدم، ولذلك تعتمد على وراثة ACL من المسار الأب.
 - لم يجرِ أي تعديل على ACL أو على ملفات بيانات المستخدم نتيجة هذه المراجعة.
 
