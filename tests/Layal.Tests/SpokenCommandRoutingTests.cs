@@ -205,7 +205,7 @@ public sealed class SpokenCommandRoutingTests
 
         var incomplete = new[]
         {
-            "اقرالي ملف",
+            "اقرالي",
             "اعمليلي ملف notes.txt",
             "ابنيلي المشروع",
             "شغللي برنامج المحاسبة",
