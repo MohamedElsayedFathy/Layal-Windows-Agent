@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "referenceVersion": "2.6.0",
-  "coverageNote": "Expanded curated practical reference 2.6.0 for Egyptian Arabic, Modern Standard Arabic, and English. Adds multilingual voice interaction, speech repair, spoken command patterns, and task-control language with politeness and approval boundaries. The reference remains a reviewed, non-exhaustive subset; intent classification and phrase matches never authorize or execute actions and do not establish audio quality.",
+  "referenceVersion": "2.6.1",
+  "coverageNote": "Expanded curated practical reference 2.6.1 for Egyptian Arabic, Modern Standard Arabic, and English. Adds colloquial Egyptian spoken task aliases aligned to bounded native command grammar while retaining explicit targets and approval boundaries. The reference remains a reviewed, non-exhaustive subset; phrase matches never authorize or execute actions and do not establish audio quality.",
   "entries": [
     {
       "id": "msa-greeting",
@@ -13445,7 +13445,14 @@
         "show me",
         "open",
         "cancel task",
-        "approval"
+        "approval",
+        "احفظلي",
+        "بدللي",
+        "تحققلي",
+        "ارفعلي",
+        "نزلي",
+        "MCP",
+        "REST API"
       ],
       "promptsArabicFusha": [
         "كيف تصوغ أمرًا صوتيًا واضحًا يحدد العنصر المطلوب؟",
@@ -13453,7 +13460,8 @@
       ],
       "promptsEgyptian": [
         "إزاي تطلب من ليال تفتح أو تعرض حاجة من غير ما يكون فيه لبس؟",
-        "إمتى لازم ليال تسألك توضيح أو موافقة قبل ما تنفذ؟"
+        "إمتى لازم ليال تسألك توضيح أو موافقة قبل ما تنفذ؟",
+        "إزاي تطلب من ليال تحفظ ملاحظة أو تستبدل نص محدد في ملف؟"
       ],
       "promptsEnglish": [
         "How can you phrase a spoken command so its target is unambiguous?",
@@ -18415,12 +18423,34 @@
         "ابنيلي",
         "اختبرلي",
         "شغل الاختبارات",
-        "شغللي"
+        "شغللي",
+        "هاتلي",
+        "تحققلي",
+        "فحصلي",
+        "بدللي",
+        "احفظلي",
+        "سجللي",
+        "اضغطلي",
+        "املالي",
+        "اضبطلي",
+        "نزلي",
+        "ارفعلي",
+        "افحصلي",
+        "فعّللي",
+        "فعللي",
+        "ابعتلي",
+        "نفذلي"
       ],
       "utterances": [
         "وريني الملفات الموجودة في مساحة العمل.",
         "افتحلي صفحة الإعدادات.",
-        "دورلي على ملف التقرير."
+        "دورلي على ملف التقرير.",
+        "هاتلي الملفات الموجودة في مساحة العمل.",
+        "احفظلي في الذاكرة تفضيل الصوت: استخدم الرد المختصر عند طلب الوقت.",
+        "تحققلي من صحة الادعاء: عمر البطارية يتضاعف عند تشغيل وضع توفير الطاقة.",
+        "بدللي نص في الملف notes.txt من قديم إلى جديد.",
+        "ارفعلي ملف مساحة العمل المحدد من خلال محدد المتصفح.",
+        "نزلي ملف المتصفح المحدد بعد الموافقة."
       ],
       "replies": [
         "فهمت نوع الطلب. هحدد الهدف والتفاصيل المطلوبة، وأي إجراء مؤثر هيحتاج موافقتك قبل التنفيذ."
