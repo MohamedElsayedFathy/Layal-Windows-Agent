@@ -59,12 +59,6 @@ public sealed class LocalSpeechLanguageProvider : ISpeechRecognitionProvider, IS
     }
 
     /// <summary>
-    /// Maps text-language classifications to VoiceTut's accepted runtime identifiers.
-    /// Egyptian Arabic uses "arz"; MSA and unspecified Arabic use the generic "ar" route.
-    /// Mixed text follows its Arabic segments instead of treating every Arabic mixture as Egyptian.
-    /// These routes are language hints, not evidence of human-approved pronunciation quality.
-    /// </summary>
-    /// <summary>
     /// Maps Layal's text-language classifications to VoiceTut's runtime identifiers.
     /// VoiceTut's accepted "ar" alias is not an independent MSA voice route; MSA remains
     /// exploratory on the Egyptian Arabic route until a separately verified MSA model is adopted.
