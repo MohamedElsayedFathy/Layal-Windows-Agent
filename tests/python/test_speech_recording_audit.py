@@ -123,10 +123,12 @@ class SpeechRecordingAuditTests(unittest.TestCase):
             self.recorded_case("eg-001", "ar-EG", "spk-secret-alpha"),
             self.recorded_case("en-001", "en", "spk-secret-beta", approved=False),
         ]
-        self.write_manifest(cases)
+        original_manifest = self.write_manifest(cases)
+        original_bytes = self.manifest.read_bytes()
 
         report = MODULE.build_audit_report(self.manifest)
 
+        self.assertEqual(original_bytes, self.manifest.read_bytes())
         self.assertEqual(2, report["summary"]["recordedSamples"])
         self.assertEqual(1, report["summary"]["approvedReferenceSamples"])
         self.assertEqual(1, report["summary"]["pendingReferenceSamples"])
@@ -197,6 +199,13 @@ class SpeechRecordingAuditTests(unittest.TestCase):
         self.assertIn("veryLowPeakLevel", flags)
         self.assertIn("mostlyLowLevelSamples", flags)
         self.assertTrue(report["policy"]["reviewFlagsAreNotAutomaticPassFail"])
+
+    def test_write_report_refuses_repository_destinations(self):
+        with tempfile.TemporaryDirectory(dir=MODULE.REPO_ROOT) as directory:
+            target = Path(directory) / "report.json"
+            with self.assertRaisesRegex(ValueError, "outside the Git repository"):
+                MODULE.write_report({"schemaVersion": 1}, target)
+            self.assertFalse(target.exists())
 
     def test_write_report_refuses_overwrite_without_force(self):
         target = self.root / "report.json"
