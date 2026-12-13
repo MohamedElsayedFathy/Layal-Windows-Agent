@@ -51,10 +51,10 @@ public sealed class NativeLanguageParser
         @"^\s*(?:اقرا|اقرأ|اقرئي|read)(?:لي|\s+لي)?\s+(?:(?:الملف|ملف|file)\s+)?(?<path>[^\s]+)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ReplaceTextPattern = new(
-        @"^\s*replace\s+text\s+in\s+file\s+""(?<path>[^""]{1,512})""\s+old-text:\s*""(?<old>[^""]{1,6000})""\s+new-text:\s*""(?<new>[^""]{0,6000})""\s*$|^\s*استبدل(?:ي)?\s+نص\s+في\s+الملف\s+""(?<path>[^""]{1,512})""\s+من\s+""(?<old>[^""]{1,6000})""\s+إلى\s+""(?<new>[^""]{0,6000})""\s*$",
+        @"^\s*replace\s+text\s+in\s+file\s+""(?<path>[^""]{1,512})""\s+old-text:\s*""(?<old>[^""]{1,6000})""\s+new-text:\s*""(?<new>[^""]{0,6000})""\s*$|^\s*(?:استبدل(?:ي)?|بدللي|بدل\s+لي)\s+نص\s+في\s+الملف\s+""(?<path>[^""]{1,512})""\s+من\s+""(?<old>[^""]{1,6000})""\s+إلى\s+""(?<new>[^""]{0,6000})""\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex FactCheckClaimPattern = new(
-        @"^\s*fact[- ]check\s+claim:\s*(?<claim>.+?)\s*$|^\s*تحقق(?:ي)?\s+من\s+صحة\s+الادعاء\s*[:：]\s*(?<claim>.+?)\s*$",
+        @"^\s*fact[- ]check\s+claim:\s*(?<claim>.+?)\s*$|^\s*(?:تحقق(?:ي)?|تحققلي|فحصلي)\s+من\s+صحة\s+الادعاء\s*[:：]\s*(?<claim>.+?)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex SearchPattern = new(
         @"^\s*(?:ابحث|ابحثي)\s+(?:عن|على)\s+(?<query>.+?)\s*$|^\s*(?:دور|دوري|دورلي|دور\s+لي)\s+(?:عن|على)\s+(?<query>.+?)\s*$|^\s*(?:search\s+for|look\s+for|find)\s+(?<query>.+?)\s*$",
@@ -72,7 +72,7 @@ public sealed class NativeLanguageParser
         @"^\s*(?:اختبر(?:ي)?(?:لي)?|اختبر\s+لي|شغل(?:ي)?\s+الاختبارات(?:\s+على)?|شغل(?:ي)?\s+اختبارات(?:\s+على)?|run\s+tests(?:\s+for)?|test)\s+(?<path>[^\s]+\.(?:sln|csproj))\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex SaveMemoryPattern = new(
-        @"^\s*(?:احفظ|احفظي|سجل|سجلي)\s+(?:في\s+)?(?:الذاكره|الذاكرة|memory)\s+(?<title>[^:：]{2,80})[:：]\s*(?<content>.+?)\s*$",
+        @"^\s*(?:احفظ(?:ي|لي)?|احفظ\s+لي|سجل(?:ي|لي)?|سجل\s+لي)\s+(?:في\s+)?(?:الذاكره|الذاكرة|memory)\s+(?<title>[^:：]{2,80})[:：]\s*(?<content>.+?)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static readonly Regex BrowserNavigatePattern = new(
