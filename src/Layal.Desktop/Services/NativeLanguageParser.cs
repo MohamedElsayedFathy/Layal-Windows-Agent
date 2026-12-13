@@ -316,7 +316,16 @@ public sealed class NativeLanguageParser
 
         var readFile = ReadFilePattern.Match(original);
         if (readFile.Success)
-            return new NativeCommand(NativeIntent.ReadTextFile, original, Path: readFile.Groups["path"].Value.Trim());
+        {
+            var path = readFile.Groups["path"].Value.Trim();
+            // Do not treat a generic file noun as an explicit filename (e.g. "read me a file").
+            // A real target must be supplied; otherwise the spoken request is rejected.
+            if (new[] { "ملف", "الملف", "ملفات", "الملفات", "file", "files" }
+                .Contains(path, StringComparer.OrdinalIgnoreCase))
+                return new NativeCommand(NativeIntent.Unknown, original);
+
+            return new NativeCommand(NativeIntent.ReadTextFile, original, Path: path);
+        }
 
         var search = SearchPattern.Match(original);
         if (search.Success)
