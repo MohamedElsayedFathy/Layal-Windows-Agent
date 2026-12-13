@@ -28,6 +28,10 @@ public sealed class SpokenCommandRoutingTests
             "Show me the available files",
             engine,
             parser);
+        var egyptianAlias = SpokenCommandRoutingPolicy.Evaluate(
+            "هاتلي الملفات",
+            engine,
+            parser);
 
         Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, egyptian.Kind);
         Assert.AreEqual(NativeIntent.ListWorkspaceFiles, egyptian.Command?.Intent);
@@ -35,6 +39,8 @@ public sealed class SpokenCommandRoutingTests
         Assert.AreEqual(NativeIntent.ListWorkspaceFiles, msa.Command?.Intent);
         Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, english.Kind);
         Assert.AreEqual(NativeIntent.ListWorkspaceFiles, english.Command?.Intent);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, egyptianAlias.Kind);
+        Assert.AreEqual(NativeIntent.ListWorkspaceFiles, egyptianAlias.Command?.Intent);
     }
 
     [TestMethod]
