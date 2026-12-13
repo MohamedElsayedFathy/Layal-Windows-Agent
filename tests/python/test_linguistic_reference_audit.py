@@ -21,7 +21,7 @@ class LinguisticReferenceAuditTests(unittest.TestCase):
         report = audit_reference(self.reference)
         self.assertEqual([], report["errors"])
         self.assertEqual("PASS_WITH_WARNINGS", report["status"])
-        self.assertEqual("2.6.0", report["referenceVersion"])
+        self.assertEqual("2.6.1", report["referenceVersion"])
         self.assertEqual(452, report["summary"]["entries"])
         self.assertEqual(52, report["summary"]["topics"])
         self.assertEqual(98, report["summary"]["grammarRules"])
