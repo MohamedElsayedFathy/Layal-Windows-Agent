@@ -63,7 +63,7 @@ public sealed class NativeLanguageParser
         @"^\s*(?:افتح|افتحي|افتحلي|افتح\s+لي|open(?:\s+for\s+me)?)\s+(?<url>https?://[^\s]+)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ListFilesPattern = new(
-        @"^\s*(?:(?:اعرض|اعرضي)(?:\s+لي)?|اعرضلي|وريني|ورينيلي|قائمة|قائمه)\s+(?:الملفات|ملفات)(?:\s+(?:المتاحة|الموجودة))?(?:(?:\s+(?:في|داخل|بداخل)\s+(?<directory>[A-Za-z0-9_.\\/-]+))|\s+في\s+مساحة\s+العمل)?\s*[.!؟?،,]?\s*$|^\s*(?:show|list)\s+(?:me\s+)?(?:the\s+)?(?:available\s+)?files(?:\s+(?:under|in)\s+(?<directory>[A-Za-z0-9_.\\/-]+))?\s*[.!؟?،,]?\s*$",
+        @"^\s*(?:(?:اعرض|اعرضي)(?:\s+لي)?|اعرضلي|وريني|ورينيلي|هاتلي|قائمة|قائمه)\s+(?:الملفات|ملفات)(?:\s+(?:المتاحة|الموجودة))?(?:(?:\s+(?:في|داخل|بداخل)\s+(?<directory>[A-Za-z0-9_.\\/-]+))|\s+في\s+مساحة\s+العمل)?\s*[.!؟?،,]?\s*$|^\s*(?:show|list)\s+(?:me\s+)?(?:the\s+)?(?:available\s+)?files(?:\s+(?:under|in)\s+(?<directory>[A-Za-z0-9_.\\/-]+))?\s*[.!؟?،,]?\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex BuildPattern = new(
         @"^\s*(?:ابني(?:لي)?|ابني\s+لي|build(?:\s+for)?)\s+(?<path>[^\s]+\.(?:sln|csproj))\s*$",
