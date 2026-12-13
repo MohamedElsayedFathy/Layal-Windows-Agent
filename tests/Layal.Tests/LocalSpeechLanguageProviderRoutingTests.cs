@@ -18,15 +18,15 @@ public sealed class LocalSpeechLanguageProviderRoutingTests
     }
 
     [TestMethod]
-    public void ModernStandardArabicUsesGenericArabicRoute()
+    public void ModernStandardArabicUsesExploratoryEgyptianRouteUntilIndependentMsaVoiceExists()
     {
         var analysis = _engine.Analyze("كيف حالك؟ أحتاج إلى معرفة التفاصيل.");
         Assert.AreEqual(SpeechLanguageKind.ArabicStandard, analysis.Language.PrimaryLanguage);
-        Assert.AreEqual("ar", LocalSpeechLanguageProvider.SelectLanguageCode(analysis));
+        Assert.AreEqual("arz", LocalSpeechLanguageProvider.SelectLanguageCode(analysis));
     }
 
     [TestMethod]
-    public void ArabicWithWeakDialectEvidenceUsesGenericArabicVoiceRoute()
+    public void ArabicWithWeakDialectEvidenceUsesDefaultEgyptianArabicRoute()
     {
         var analysis = _engine.Analyze("تمام، شكرًا لك.");
         Assert.AreEqual(SpeechLanguageKind.ArabicUnspecified, analysis.Language.PrimaryLanguage);
