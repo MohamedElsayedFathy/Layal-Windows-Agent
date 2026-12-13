@@ -179,7 +179,7 @@ class SpeechRecordingAuditTests(unittest.TestCase):
 
     def test_rejects_traversal_audio_asset(self):
         self.write_manifest([self.recorded_case("eg-001", audio_asset="audio/../outside.wav")])
-        with self.assertRaisesRegex(ValueError, "Manifest validation failed"):
+        with self.assertRaisesRegex(ValueError, "Speech manifest validation failed"):
             MODULE.build_audit_report(self.manifest)
 
     def test_rejects_recorded_sample_without_explicit_consent(self):
