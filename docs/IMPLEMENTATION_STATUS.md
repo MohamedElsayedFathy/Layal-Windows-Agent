@@ -1,12 +1,27 @@
 # Layal implementation status register
 
-## Current source audit — 10 December 2026
+## Current source audit — 13 December 2026
 
-**Authoritative source-code baseline (main before documentation-only updates):** `864236c6d51f7877d89048b2a7049b5cecee26e4`  
+**Authoritative source-code baseline:** `main` at `224c30e913f8d88c546f69ea55425c5c9f886583` (includes the speech-recording signal audit tool #483; last application C# source commit remains `151532a23c6f2df316ecae9cee18f653cef8c561`).  
 **Current source version label:** 0.5.8 (internal source metadata; not a signed public release).  
 **Current release decision:** internal development / public release NO-GO.  
-**Current detailed roadmap:** `docs/MASTER_ROADMAP_EXECUTION_AR.md` (10 December 2026 addendum).  
-**Requirement-level status:** `docs/REQUIREMENT_TRACEABILITY.csv`; historical rows remain snapshots and must not be interpreted as current proof without a matching commit/evidence record.
+**Current detailed roadmap:** `docs/MASTER_ROADMAP_EXECUTION_AR.md` (13 December 2026 addendum).  
+**Requirement-level status:** `docs/REQUIREMENT_TRACEABILITY.csv`; its `status_snapshot_2026_12_08` column is a historical snapshot, not a claim about the 13 December main head. Use this status register and the dated evidence below for current status.
+
+### Confirmed changes after the 10 December source baseline
+
+- PR #477: linguistic reference 2.6.0 — 452 lexical entries, 52 topics, 98 grammar rules, 150 dialogue patterns, and 63 verb paradigms. This is reference coverage, not speech accuracy evidence.
+- PR #478 and #479: voice transcripts for supported commands are routed into the bounded native task executor; supported reading/creating/build/test/open-app commands require explicit targets and retain approvals. This is not unrestricted command understanding.
+- PR #482: 200 balanced recording prompts, 50 per ar-EG, ar-MSA, en, and mixed locale. They remain unrecorded pending consented volunteers.
+- PR #483: local WAV signal/corpus audit tool. It audits existing authorized recordings; it does not record speech, grant consent, transcribe audio, or calculate WER/CER.
+
+### Current automated evidence on main (13 December 2026)
+
+- Windows build run [49092934417](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/49092934417): success; Release build reported 0 warnings and 0 errors; installer lifecycle completed.
+- C# tests: 1,178 passed, 0 failed, 1 skipped out of 1,179; the separate live Ollama Registry test passed 1/1.
+- Security and supply-chain run [49092934477](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/49092934477): full-history secret scan and NuGet advisory/license audit succeeded.
+- CodeQL run [49092934429](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/49092934429): success.
+- The CI display runner still detects one monitor; it does not certify mixed-DPI multi-monitor use or Narrator/NVDA/High Contrast acceptance on the owner’s desktop.
 
 ### Additional confirmed merges since the 6 December audit
 
