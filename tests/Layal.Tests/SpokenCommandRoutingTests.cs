@@ -206,12 +206,15 @@ public sealed class SpokenCommandRoutingTests
         var incomplete = new[]
         {
             "اقرالي",
+            "اقرالي ملف",
+            "اقرالي الملف",
             "اعمليلي ملف notes.txt",
             "ابنيلي المشروع",
             "شغللي برنامج المحاسبة",
             "أنشئ لي ملف"
         };
 
+        Assert.AreEqual(NativeIntent.Unknown, parser.Parse("read file").Intent);
         foreach (var transcript in incomplete)
         {
             var decision = SpokenCommandRoutingPolicy.Evaluate(transcript, engine, parser);
