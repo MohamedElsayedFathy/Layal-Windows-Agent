@@ -6,7 +6,7 @@
 **Current source version label:** 0.5.8 (internal source metadata; not a signed public release).  
 **Current release decision:** internal development / public release NO-GO.  
 **Current detailed roadmap:** `docs/MASTER_ROADMAP_EXECUTION_AR.md` (13 December 2026 addendum).  
-**Requirement-level status:** `docs/REQUIREMENT_TRACEABILITY.csv`; its `status_snapshot_2026_12_08` column is a historical snapshot, not a claim about the 13 December main head. Use this status register and the dated evidence below for current status.
+**Requirement-level status:** `docs/REQUIREMENT_TRACEABILITY.csv`; the `status_snapshot_2026_12_08` column preserves the historical snapshot, and new columns `status_snapshot_2026_12_13` / `evidence_snapshot_2026_12_13` record the current 39-requirement review against this exact main SHA. The new snapshot classifies 13 as source-present/manual acceptance pending, 25 as partial, 1 as not implemented, and 0 as fully complete with all evidence.
 
 ### Confirmed changes after the 10 December source baseline
 
