@@ -334,6 +334,51 @@ public sealed class SpokenCommandRoutingTests
         Assert.AreEqual("استخدم الرد المختصر عند طلب الوقت", saveMemory.Command?.Content);
     }
 
+    [TestMethod]
+    public void EgyptianApiAndMcpCommandsRejectMalformedOrOversizedPayloads()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+
+        var invalidApiJson = SpokenCommandRoutingPolicy.Evaluate(
+            "ابعتلي طلب API \"test-api\" POST \"/submit\" body-json: {\"value\":}",
+            engine,
+            parser);
+        var getWithBody = SpokenCommandRoutingPolicy.Evaluate(
+            "ابعتلي طلب API \"test-api\" GET \"/health\" body-json: {\"value\":1}",
+            engine,
+            parser);
+        var oversizedApi = SpokenCommandRoutingPolicy.Evaluate(
+            "ابعتلي طلب API \"test-api\" POST \"/submit\" body-json: {\"value\":\"" +
+            new string('x', 33_000) + "\"}",
+            engine,
+            parser);
+        var invalidMcpJson = SpokenCommandRoutingPolicy.Evaluate(
+            "شغللي أداة MCP \"local-tools\" \"get_status\" args-json: {not-json}",
+            engine,
+            parser);
+        var oversizedMcp = SpokenCommandRoutingPolicy.Evaluate(
+            "شغللي أداة MCP \"local-tools\" \"get_status\" args-json: {\"value\":\"" +
+            new string('x', 65_536) + "\"}",
+            engine,
+            parser);
+
+        foreach (var decision in new[]
+        {
+            invalidApiJson,
+            getWithBody,
+            oversizedApi,
+            invalidMcpJson,
+            oversizedMcp
+        })
+        {
+            Assert.AreEqual(SpokenCommandRouteKind.UnsupportedCommand, decision.Kind);
+            Assert.IsNull(decision.Command);
+        }
+    }
+
     private static NativeLanguageParser CreateParser(string root) =>
         new(new NativeLearningService(Path.Combine(root, "native-learning.dpapi")));
 
