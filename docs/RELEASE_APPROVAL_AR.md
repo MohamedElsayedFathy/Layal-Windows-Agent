@@ -1,24 +1,20 @@
 # بوابة اعتماد الإصدار والإعداد للنشر — Layal 0.5.8
 
-**تاريخ آخر تحديث للسجل:** 10 ديسمبر 2026  
+**تاريخ آخر تحديث للسجل:** 13 ديسمبر 2026  
 **الحالة:** **NO-GO — يمنع التوزيع العام/التجاري حاليًا**  
 **الفرع الأساسي:** `main`  
-**خط أساس الكود المرجعي (main قبل تحديثات التوثيق الحالية):** `864236c6d51f7877d89048b2a7049b5cecee26e4` (بعد دمج PR #471–#473 فوق الأعمال السابقة)
+**خط أساس main الحالي:** `224c30e913f8d88c546f69ea55425c5c9f886583` (13 ديسمبر 2026). آخر commit رئيسي غيّر ملفات تطبيق C# هو `151532a23c6f2df316ecae9cee18f653cef8c561`؛ وتضمنت commits #482/#483 أدوات وتجهيزات جمع وتدقيق التسجيلات.
 
-## أدلة CI على خط أساس الكود المرجعي — 10 ديسمبر 2026
+## أدلة CI على رأس main الحالي — 13 ديسمبر 2026
 
-نجحت فحوص GitHub Actions على مرجع كود `main` `864236c6d51f7877d89048b2a7049b5cecee26e4`:
+نجحت فحوص GitHub Actions على commit `224c30e913f8d88c546f69ea55425c5c9f886583`:
 
-- [Windows build run 48536245607 (#3051)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245607): نجح على `864236c6d51f7877d89048b2a7049b5cecee26e4`، مع **0 Warning(s) / 0 Error(s)**، ونجاح اختبارات Windows المضمنة.
-- [Security/supply-chain run 48536245343 (#2740)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245343): فحص الأسرار في التاريخ وتدقيق NuGet/التراخيص نجحا.
-- [CodeQL run 48536245458 (#147)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245458): نجح تحليل C# على الرأس نفسه.
+- [Windows build run 49092934417](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/49092934417): **success**؛ Release build سجّل **0 Warning(s) / 0 Error(s)**؛ واكتمل اختبار دورة حياة المثبّت غير الموقّع.
+- اختبارات C#: **1,178 passed / 0 failed / 1 skipped** من أصل 1,179؛ والاختبار الحي المنفصل لـOllama Registry نجح **1/1**.
+- [Security and supply-chain run 49092934477](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/49092934477): full-history secret scan وNuGet advisory/license audit نجحا.
+- [CodeQL run 49092934429](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/49092934429): تحليل C# نجح.
 
-نتائج الاختبار على مرجع الكود هذا: 1,168 ناجحًا، 0 فشل، 1 متجاوز؛ ثم نجح اختبار Ollama Registry الحي المنفصل 1/1. اجتاز اختبار لوحة المفاتيح 32/32 حالة. سجل البناء على الرأس الحالي صفر تحذيرات وصفر أخطاء.
-
-**هذه نتائج آلية وليست قبولًا ميدانيًا.** اختبار DPI في CI اكتشف شاشة نشطة واحدة فقط، ووضع بوابة الشاشتين المختلفتي DPI `not-certified`. كما لا تغطي هذه النتائج قبول Narrator/NVDA أو High Contrast أو جودة الميكروفون/السماعة أو المراجعة البصرية على جهاز المستخدم.
-
-كان خط الأساس السابق قد أظهر تسع مرات تحذير من مواضع nullable وMSTEST0044؛ عالجت PRs #471 و#472 و#473 هذه المصادر. على مرجع كود `main`، سجل Windows build #3051 **0 Warning(s) / 0 Error(s)**. لا تعني نتائج CI إغلاق القبول اليدوي أو الموافقات القانونية.
-
+**هذه نتائج آلية مرتبطة بهذا الرأس فقط وليست قبولًا ميدانيًا أو قانونيًا.** اختبار شاشة CI رصد شاشة نشطة واحدة؛ لا يثبت انتقالًا بين شاشتين مختلفتي DPI. كما لا تغطي هذه النتائج Narrator/NVDA أو High Contrast أو جودة ميكروفون/سماعة حقيقيين أو تقييمًا لغويًا بشريًا.
 
 ## بوابات الإطلاق
 
@@ -32,7 +28,7 @@
 | حقوق الأصول | **OPEN — مانع نشر** | مصدر وترخيص وإذن إعادة توزيع لكل أصل، مسجلة ومراجعة |
 | اعتماديات NuGet وSBOM | **OPEN — مانع نشر** | مراجع بشري لكل اعتماد، وحل بيانات الترخيص الناقصة وتوثيق الأدلة |
 | توقيع Code Signing | **NOT CONFIGURED/NOT VERIFIED** | شهادة موثوقة وأسرار Actions وإثبات نجاح tag build مع Authenticode + RFC 3161 |
-| حماية فرع main | **ENABLED — تم التحقق 10 ديسمبر 2026** | الفرع محمي ويتطلب `build` و`Scan Git commit range for exposed secrets` و`Audit NuGet advisories and license inventory` |
+| حماية فرع main | **ENABLED — تمت إعادة القراءة 13 ديسمبر 2026** | الفرع محمي ويتطلب `build` و`Scan Git commit range for exposed secrets` و`Audit NuGet advisories and license inventory` |
 | tag وحزمة الإصدار المنشور | **NOT STARTED** | بعد الإغلاق فقط، tag على commit من `main` وحزمة موقعة وتحقق مستقل للبصمات |
 
 ## بوابة الحماية من النشر المبكر
@@ -60,7 +56,7 @@
 
 ## القرار النهائي الحالي
 
-- فحوص مرجع كود `main` على `864236c6d51f7877d89048b2a7049b5cecee26e4`: **PASS** — Windows build run 48536245607، Security/supply-chain run 48536245343، وCodeQL run 48536245458.
+- فحوص `main` على `224c30e913f8d88c546f69ea55425c5c9f886583`: **PASS** — Windows build run 49092934417، Security/supply-chain run 49092934477، وCodeQL run 49092934429؛ 1,178 اختبارًا ناجحًا، صفر فشل، وواحد متجاوز، مع 0 تحذير و0 خطأ في Release build.
 - قبول Windows الحي وNarrator/NVDA وHigh Contrast وRTL/LTR والشاشتين المختلفتي DPI: **PENDING**.
 - رخصة المشروع وحقوق الأصول: **OPEN / PENDING**؛ لا يوجد ملف `LICENSE` معتمد في الجذر، وجميع سجلات الأصول الـ16 تنتظر قرار/مراجعة الحقوق.
 - التوقيع الموثوق: **NOT CONFIGURED/NOT VERIFIED**.
