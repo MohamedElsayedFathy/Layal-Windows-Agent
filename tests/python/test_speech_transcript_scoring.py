@@ -27,12 +27,18 @@ class SpeechTranscriptScoringTests(unittest.TestCase):
     def test_reference_manifest_is_valid_and_has_expected_language_coverage(self):
         payload = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         self.assertEqual([], MODULE.validate_manifest(payload))
-        self.assertEqual(150, len(payload["cases"]))
+        self.assertEqual(200, len(payload["cases"]))
 
         counts = {}
         for case in payload["cases"]:
             counts[case["locale"]] = counts.get(case["locale"], 0) + 1
-        self.assertEqual({"ar-EG": 40, "ar-MSA": 36, "en": 36, "mixed": 38}, counts)
+            self.assertEqual("not-recorded", case["recordingStatus"])
+            self.assertIsNone(case["audioAsset"])
+            self.assertIsNone(case["speakerId"])
+            self.assertTrue(case["consentRequired"])
+            self.assertEqual({}, case["hypotheses"])
+
+        self.assertEqual({"ar-EG": 50, "ar-MSA": 50, "en": 50, "mixed": 50}, counts)
 
     def test_normalization_is_conservative_for_arabic_diacritics_and_punctuation(self):
         self.assertEqual("انت عايز ايه", MODULE.normalize("إِنْتَ عايز إيه؟"))
