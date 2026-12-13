@@ -12,6 +12,17 @@
 
 هذه الأرقام لقطة وقتية؛ لا تعني أن جميع الفروع متقادمة، ولا تمنح إذنًا لحذفها.
 
+## إعادة إنتاج الجرد الكامل على نسخة محلية
+
+من نسخة عمل موثوقة بعد تحديث `origin/main`، نفّذ جردًا للقراءة فقط:
+
+```powershell
+git fetch --all
+python tools/audit_branch_inventory.py --repository . --base-ref origin/main --remote origin --json-output artifacts/branch-inventory.json --csv-output artifacts/branch-inventory.csv
+```
+
+يحسب المدقق commits الفريدة والفروع المتفرعة والمتضمنة في base ويصدر تفاصيل كل ref. لا تستخدم `git fetch --prune` ضمن هذا الإجراء حتى لا تتغير مراجع remote-tracking المحلية قبل حفظ لقطة المقارنة. التقرير لا يحذف أي فرع عن بُعد، ولا ينفذ rebase أو merge. يجب مراجعة كل فرع متقدم أو متشعب قبل أي قرار نقل/دمج/حذف.
+
 ## سياسة الفرز الآمن
 
 يجب تصنيف كل فرع باستخدام commit SHA ورؤيته بالنسبة إلى main، لا باستخدام الاسم أو تاريخ آخر تحديث فقط:
