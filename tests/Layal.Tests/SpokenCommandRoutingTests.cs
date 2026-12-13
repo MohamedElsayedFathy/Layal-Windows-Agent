@@ -195,6 +195,34 @@ public sealed class SpokenCommandRoutingTests
         Assert.IsNull(unknownProgram.Command);
     }
 
+    [TestMethod]
+    public void IncompleteOrUnsupportedSpokenCommandFormsFailClosed()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+
+        var incomplete = new[]
+        {
+            "اقرالي ملف",
+            "اعمليلي ملف notes.txt",
+            "ابنيلي المشروع",
+            "شغللي برنامج المحاسبة",
+            "أنشئ لي ملف"
+        };
+
+        foreach (var transcript in incomplete)
+        {
+            var decision = SpokenCommandRoutingPolicy.Evaluate(transcript, engine, parser);
+            Assert.AreEqual(
+                SpokenCommandRouteKind.UnsupportedCommand,
+                decision.Kind,
+                $"Incomplete or unsupported command was not rejected: {transcript}");
+            Assert.IsNull(decision.Command, transcript);
+        }
+    }
+
     private static NativeLanguageParser CreateParser(string root) =>
         new(new NativeLearningService(Path.Combine(root, "native-learning.dpapi")));
 
