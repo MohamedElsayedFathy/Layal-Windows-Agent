@@ -3,6 +3,9 @@ import json
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 import wave
 from pathlib import Path
 
@@ -23,8 +26,46 @@ class FullProductAcceptanceTests(unittest.TestCase):
             "reports": {key: f"{key}.json" for key in MODULE.REQUIRED_REPORTS},
         }
         self.assertEqual([], MODULE._validate_schema_bundle(manifest))
-        manifest["reports"].pop("microphone")
-        self.assertTrue(MODULE._validate_schema_bundle(manifest))
+        for required in ("microphone", "vectorRetrieval", "semanticVision", "duplexAudio"):
+            incomplete = {
+                "schemaVersion": manifest["schemaVersion"],
+                "testedCommitSha": manifest["testedCommitSha"],
+                "reports": dict(manifest["reports"]),
+            }
+            incomplete["reports"].pop(required)
+            self.assertTrue(
+                MODULE._validate_schema_bundle(incomplete),
+                f"Bundle must reject missing {required} evidence.",
+            )
+
+    def test_domain_acceptance_dispatches_expected_commit_and_audio_manifest(self):
+        calls = []
+        fake_module = SimpleNamespace(validate_report=lambda *args: calls.append(args) or [])
+        report = {"schemaVersion": 1}
+        report_path = Path("domain-report.json")
+        expected_sha = "a" * 40
+
+        with patch.object(MODULE, "_load_module", return_value=fake_module):
+            self.assertEqual([], MODULE.validate_domain_acceptance_report(
+                "vectorRetrieval", report, report_path, expected_sha
+            ))
+            self.assertEqual([], MODULE.validate_domain_acceptance_report(
+                "semanticVision", report, report_path, expected_sha
+            ))
+            self.assertEqual([], MODULE.validate_domain_acceptance_report(
+                "duplexAudio", report, report_path, expected_sha
+            ))
+
+        self.assertEqual(
+            [(report, expected_sha), (report, expected_sha), (report, report_path, expected_sha)],
+            calls,
+        )
+
+    def test_domain_acceptance_rejects_unknown_report_type(self):
+        with self.assertRaises(ValueError):
+            MODULE.validate_domain_acceptance_report(
+                "unknown", {}, Path("unknown.json"), "a" * 40
+            )
 
     def test_bundle_paths_reject_escape_absolute_and_symlinks(self):
         with tempfile.TemporaryDirectory() as directory:
