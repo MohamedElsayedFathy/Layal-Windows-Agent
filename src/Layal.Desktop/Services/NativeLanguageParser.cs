@@ -45,10 +45,10 @@ public sealed record NativeCommand(
 public sealed class NativeLanguageParser
 {
     private static readonly Regex CreateFilePattern = new(
-        @"^\s*(?:[اأإآ]نشئ|[اأإآ]نشئي|اعملي|اكتب|اكتبي|create|make)\s+(?:لي\s+)?(?:ملف|file)\s+(?<path>[^\s]+)\s+(?:بمحتوى|محتواه|واكتب\s+فيه|with\s+content)\s+(?<content>.+?)\s*$",
+        @"^\s*(?:[اأإآ]نشئ(?:ي)?|اعمل(?:ي)?|اكتب(?:ي)?|create|make)(?:لي|\s+لي)?\s+(?:ملف|file)\s+(?<path>[^\s]+)\s+(?:بمحتوى|محتواه|واكتب\s+فيه|with\s+content)\s+(?<content>.+?)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ReadFilePattern = new(
-        @"^\s*(?:اقرا|اقرأ|اقرئي|read)\s+(?:(?:الملف|ملف|file)\s+)?(?<path>[^\s]+)\s*$",
+        @"^\s*(?:اقرا|اقرأ|اقرئي|read)(?:لي|\s+لي)?\s+(?:(?:الملف|ملف|file)\s+)?(?<path>[^\s]+)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ReplaceTextPattern = new(
         @"^\s*replace\s+text\s+in\s+file\s+""(?<path>[^""]{1,512})""\s+old-text:\s*""(?<old>[^""]{1,6000})""\s+new-text:\s*""(?<new>[^""]{0,6000})""\s*$|^\s*استبدل(?:ي)?\s+نص\s+في\s+الملف\s+""(?<path>[^""]{1,512})""\s+من\s+""(?<old>[^""]{1,6000})""\s+إلى\s+""(?<new>[^""]{0,6000})""\s*$",
@@ -66,10 +66,10 @@ public sealed class NativeLanguageParser
         @"^\s*(?:(?:اعرض|اعرضي)(?:\s+لي)?|اعرضلي|وريني|ورينيلي|قائمة|قائمه)\s+(?:الملفات|ملفات)(?:\s+(?:المتاحة|الموجودة))?(?:(?:\s+(?:في|داخل|بداخل)\s+(?<directory>[A-Za-z0-9_.\\/-]+))|\s+في\s+مساحة\s+العمل)?\s*[.!؟?،,]?\s*$|^\s*(?:show|list)\s+(?:me\s+)?(?:the\s+)?(?:available\s+)?files(?:\s+(?:under|in)\s+(?<directory>[A-Za-z0-9_.\\/-]+))?\s*[.!؟?،,]?\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex BuildPattern = new(
-        @"^\s*(?:ابني|ابنيلي|build)\s+(?<path>[^\s]+\.(?:sln|csproj))\s*$",
+        @"^\s*(?:ابني(?:لي)?|ابني\s+لي|build(?:\s+for)?)\s+(?<path>[^\s]+\.(?:sln|csproj))\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex TestPattern = new(
-        @"^\s*(?:اختبر|اختبري|شغل\s+الاختبارات|test)\s+(?<path>[^\s]+\.(?:sln|csproj))\s*$",
+        @"^\s*(?:اختبر(?:ي)?(?:لي)?|اختبر\s+لي|شغل(?:ي)?\s+الاختبارات(?:\s+على)?|شغل(?:ي)?\s+اختبارات(?:\s+على)?|run\s+tests(?:\s+for)?|test)\s+(?<path>[^\s]+\.(?:sln|csproj))\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex SaveMemoryPattern = new(
         @"^\s*(?:احفظ|احفظي|سجل|سجلي)\s+(?:في\s+)?(?:الذاكره|الذاكرة|memory)\s+(?<title>[^:：]{2,80})[:：]\s*(?<content>.+?)\s*$",
@@ -376,19 +376,19 @@ public sealed class NativeLanguageParser
     private static string? ResolveProgram(string normalized) =>
         normalized switch
         {
-            "افتحي الحاسبه" or "افتح الحاسبه" or "افتحي الاله الحاسبه" or "افتح الاله الحاسبه" or
-                "شغلي الحاسبه" or "شغل الحاسبه" or "open calculator" or "launch calculator" or "start calculator"
+            "افتحي الحاسبه" or "افتح الحاسبه" or "افتحلي الحاسبه" or "افتح لي الحاسبه" or "افتحي الاله الحاسبه" or "افتح الاله الحاسبه" or
+                "شغلي الحاسبه" or "شغل الحاسبه" or "شغللي الحاسبه" or "open calculator" or "launch calculator" or "start calculator"
                 => "calculator",
-            "افتحي المفكره" or "افتح المفكره" or "شغلي المفكره" or "شغل المفكره" or
+            "افتحي المفكره" or "افتح المفكره" or "افتحلي المفكره" or "افتح لي المفكره" or "شغلي المفكره" or "شغل المفكره" or "شغللي المفكره" or
                 "open notepad" or "launch notepad" or "start notepad"
                 => "notepad",
-            "افتحي الرسام" or "افتح الرسام" or "شغلي الرسام" or "شغل الرسام" or
+            "افتحي الرسام" or "افتح الرسام" or "افتحلي الرسام" or "افتح لي الرسام" or "شغلي الرسام" or "شغل الرسام" or "شغللي الرسام" or
                 "open paint" or "launch paint" or "start paint"
                 => "paint",
-            "افتحي مستكشف الملفات" or "افتح مستكشف الملفات" or
+            "افتحي مستكشف الملفات" or "افتح مستكشف الملفات" or "افتحلي مستكشف الملفات" or "افتح لي مستكشف الملفات" or
                 "open file explorer" or "launch file explorer" or "start file explorer"
                 => "file_explorer",
-            "افتحي مدير المهام" or "افتح مدير المهام" or
+            "افتحي مدير المهام" or "افتح مدير المهام" or "افتحلي مدير المهام" or "افتح لي مدير المهام" or
                 "open task manager" or "launch task manager" or "start task manager"
                 => "task_manager",
             _ => null
