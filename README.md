@@ -12,6 +12,8 @@ The native cognitive core was merged to `main` in PR #154; the older Ollama/Qwen
 
 See [README_AR.md](README_AR.md) for Arabic setup details and limitations. See [docs/REVIEW_AND_DESIGN_UPDATE.md](docs/REVIEW_AND_DESIGN_UPDATE.md) for the previous visual review and [docs/STATIC_CHECKS.md](docs/STATIC_CHECKS.md) for the exact verification boundary.
 
+> **Current source and acceptance status — 13 December 2026:** `main` is at `224c30e913f8d88c546f69ea55425c5c9f886583`. Version `0.5.8` is internal source metadata, not a signed public release. The linguistic reference is 2.6.0 (452 lexical entries, 52 topics, 98 grammar rules, 150 dialogue patterns, 63 verb paradigms). Supported spoken commands route into a bounded native executor with explicit targets and approvals; this is not unrestricted speech understanding. The 200-prompt speech set and local WAV audit tool exist, but recordings, consent, human transcripts and WER/CER/MOS evidence remain pending. An opt-in local vector index/retrieval path exists, with quantitative/privacy acceptance still open. Current Windows CI passed 1,178 C# tests, 0 failed, 1 skipped; Release build reported 0 warnings and 0 errors. **Public release remains NO-GO** pending real-device acceptance, license/asset-rights decisions, and trusted code signing. See [current implementation status](docs/IMPLEMENTATION_STATUS.md) and [master roadmap](docs/MASTER_ROADMAP_EXECUTION_AR.md).
+
 ## Build
 
 On Windows 10/11 x64 with the .NET 10 SDK:
