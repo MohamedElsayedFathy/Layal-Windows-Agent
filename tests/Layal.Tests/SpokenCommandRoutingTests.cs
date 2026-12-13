@@ -298,6 +298,42 @@ public sealed class SpokenCommandRoutingTests
         Assert.IsNull(incomplete.Command);
     }
 
+    [TestMethod]
+    public void EgyptianColloquialMemoryEditAndFactCheckCommandsKeepExplicitText()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+
+        var factCheck = SpokenCommandRoutingPolicy.Evaluate(
+            "تحققلي من صحة الادعاء: عمر البطارية يتضاعف عند تشغيل وضع توفير الطاقة",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, factCheck.Kind);
+        Assert.AreEqual(NativeIntent.FactCheckClaim, factCheck.Command?.Intent);
+        Assert.AreEqual("عمر البطارية يتضاعف عند تشغيل وضع توفير الطاقة", factCheck.Command?.Query);
+
+        var replace = SpokenCommandRoutingPolicy.Evaluate(
+            "بدللي نص في الملف \"notes.txt\" من \"قديم\" إلى \"جديد\"",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, replace.Kind);
+        Assert.AreEqual(NativeIntent.ReplaceTextInFile, replace.Command?.Intent);
+        Assert.AreEqual("notes.txt", replace.Command?.Path);
+        Assert.AreEqual("قديم", replace.Command?.OldText);
+        Assert.AreEqual("جديد", replace.Command?.Content);
+
+        var saveMemory = SpokenCommandRoutingPolicy.Evaluate(
+            "احفظلي في الذاكرة تفضيل الصوت: استخدم الرد المختصر عند طلب الوقت",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, saveMemory.Kind);
+        Assert.AreEqual(NativeIntent.SaveMemory, saveMemory.Command?.Intent);
+        Assert.AreEqual("تفضيل الصوت", saveMemory.Command?.Title);
+        Assert.AreEqual("استخدم الرد المختصر عند طلب الوقت", saveMemory.Command?.Content);
+    }
+
     private static NativeLanguageParser CreateParser(string root) =>
         new(new NativeLearningService(Path.Combine(root, "native-learning.dpapi")));
 
