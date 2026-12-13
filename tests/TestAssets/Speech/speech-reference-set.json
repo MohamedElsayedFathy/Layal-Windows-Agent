@@ -1502,6 +1502,506 @@
       "speakerId": null,
       "consentRequired": true,
       "hypotheses": {}
+    },
+    {
+      "id": "eg-041",
+      "locale": "ar-EG",
+      "referenceText": "أنا مش هبعت النسخة دي قبل ما أتأكد إن الرقم ٢٥٠٠ صحيح.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "eg-042",
+      "locale": "ar-EG",
+      "referenceText": "ممكن ترجعي خطوة واحدة وتشرحيلي ليه اخترنا الاختيار التاني؟",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "eg-043",
+      "locale": "ar-EG",
+      "referenceText": "لا، قصدي افتحي المجلد مش الملف نفسه.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "eg-044",
+      "locale": "ar-EG",
+      "referenceText": "المعاد اتأجل من تلاتة ونص لأربعة إلا ربع.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "eg-045",
+      "locale": "ar-EG",
+      "referenceText": "أنا قلت خمسة ملفات، مش خمسين ملف.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "eg-046",
+      "locale": "ar-EG",
+      "referenceText": "استني، هصحح كلامي: الاجتماع يوم الخميس مش الثلاثاء.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "eg-047",
+      "locale": "ar-EG",
+      "referenceText": "لو النت قطع تاني، احفظي التغييرات محليًا وما تعمليش upload.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "eg-048",
+      "locale": "ar-EG",
+      "referenceText": "اسم المشروع Layal-Agent والفرع feature-voice-v2.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "eg-049",
+      "locale": "ar-EG",
+      "referenceText": "ما تفتحيش الرابط قبل ما أراجع عنوانه.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "eg-050",
+      "locale": "ar-EG",
+      "referenceText": "أنا محتاج أسمع آخر عشر ثواني تاني عشان الكلمة مش واضحة.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-037",
+      "locale": "ar-MSA",
+      "referenceText": "لم أطلب حذف الملفات، بل طلبت عرضها فقط.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-038",
+      "locale": "ar-MSA",
+      "referenceText": "يرجى عدم إرسال النسخة الاحتياطية قبل التحقق من الرقم 2500.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-039",
+      "locale": "ar-MSA",
+      "referenceText": "أقصد الموعد الثاني لا الموعد الأول؛ هل يمكنك إعادة صياغة الطلب؟",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-040",
+      "locale": "ar-MSA",
+      "referenceText": "سأراجع التقرير في الساعة 14:30 يوم الخميس.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-041",
+      "locale": "ar-MSA",
+      "referenceText": "إذا انقطع الاتصال، احتفظ بالمسودة محليًا ولا ترفعها.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-042",
+      "locale": "ar-MSA",
+      "referenceText": "هل يمكن تكرار العبارة الأخيرة بسرعة أبطأ؟",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-043",
+      "locale": "ar-MSA",
+      "referenceText": "لم تتم الموافقة على التعديل حتى الآن.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-044",
+      "locale": "ar-MSA",
+      "referenceText": "يتكون المجلد من اثني عشر ملفًا وثلاثة مجلدات فرعية.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-045",
+      "locale": "ar-MSA",
+      "referenceText": "افتح الملف المسمى release-notes.md وليس README.md.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-046",
+      "locale": "ar-MSA",
+      "referenceText": "سأتحدث بالعربية مع استخدام أسماء الأدوات باللغة الإنجليزية.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-047",
+      "locale": "ar-MSA",
+      "referenceText": "عذرًا، أصحح الرقم: المقصود 18 وليس 80.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-048",
+      "locale": "ar-MSA",
+      "referenceText": "يرجى الانتظار حتى تظهر نتيجة التحقق قبل متابعة المهمة.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-049",
+      "locale": "ar-MSA",
+      "referenceText": "لا تُعد هذه المحاولة ناجحة إذا كانت النتيجة فارغة.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "msa-050",
+      "locale": "ar-MSA",
+      "referenceText": "أحتاج إلى تلخيص الخطوات السابقة ثم تأكيد الخطوة التالية.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-037",
+      "locale": "en",
+      "referenceText": "Do not overwrite the backup; create a separate copy named report-02.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-038",
+      "locale": "en",
+      "referenceText": "I said fifteen, not fifty, and the meeting starts at 9:45.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-039",
+      "locale": "en",
+      "referenceText": "Sorry, let me correct that: use the second folder, not the first one.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-040",
+      "locale": "en",
+      "referenceText": "Please read the filename aloud: release-notes-v2.md.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-041",
+      "locale": "en",
+      "referenceText": "If the connection drops, keep the draft local and do not upload it.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-042",
+      "locale": "en",
+      "referenceText": "I haven't approved the change yet, so wait before applying it.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-043",
+      "locale": "en",
+      "referenceText": "Could you repeat the last sentence more slowly?",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-044",
+      "locale": "en",
+      "referenceText": "The build passed, but the automated tests did not run.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-045",
+      "locale": "en",
+      "referenceText": "Open Settings, select Audio Input, and keep the current output device.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-046",
+      "locale": "en",
+      "referenceText": "I need to compare version 1.8 with version 1.08.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-047",
+      "locale": "en",
+      "referenceText": "Stop listening now; I will continue typing instead.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-048",
+      "locale": "en",
+      "referenceText": "The address is example dot com, not example dot org.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-049",
+      "locale": "en",
+      "referenceText": "I will switch between English and Arabic during the same sentence.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "en-050",
+      "locale": "en",
+      "referenceText": "Please summarize the previous steps and ask me before the next action.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-039",
+      "locale": "mixed",
+      "referenceText": "ما تعمليش overwrite للـbackup؛ اعملي copy باسم report-02.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-040",
+      "locale": "mixed",
+      "referenceText": "أنا قلت fifteen مش fifty، والـmeeting الساعة 9:45.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-041",
+      "locale": "mixed",
+      "referenceText": "استني، أقصد الـsecond folder مش الـfirst folder.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-042",
+      "locale": "mixed",
+      "referenceText": "اقري اسم الملف release-notes-v2.md زي ما هو.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-043",
+      "locale": "mixed",
+      "referenceText": "لو الـconnection فصل، خلي الـdraft local وما تعمليش upload.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-044",
+      "locale": "mixed",
+      "referenceText": "لسه ما وافقتش على الـchange، استني قبل ما تطبقيه.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-045",
+      "locale": "mixed",
+      "referenceText": "ممكن تعيدي آخر sentence أبطأ شوية؟",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-046",
+      "locale": "mixed",
+      "referenceText": "الـbuild نجح لكن الـautomated tests ما اشتغلتش.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-047",
+      "locale": "mixed",
+      "referenceText": "افتحي Settings واختاري Audio Input وسيبي output device الحالي.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-048",
+      "locale": "mixed",
+      "referenceText": "قارني version 1.8 مع version 1.08.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-049",
+      "locale": "mixed",
+      "referenceText": "أوقفي listening دلوقتي، هكمل typing بدل الصوت.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
+    },
+    {
+      "id": "mix-050",
+      "locale": "mixed",
+      "referenceText": "لخصي الخطوات اللي فاتت واسأليني قبل أي action جديدة.",
+      "audioAsset": null,
+      "recordingStatus": "not-recorded",
+      "speakerId": null,
+      "consentRequired": true,
+      "hypotheses": {}
     }
   ]
 }
