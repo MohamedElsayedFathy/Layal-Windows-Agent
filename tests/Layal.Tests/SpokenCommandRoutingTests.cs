@@ -269,6 +269,27 @@ public sealed class SpokenCommandRoutingTests
             Assert.AreEqual(expectedIntent, decision.Command?.Intent, transcript);
         }
 
+        var restCall = SpokenCommandRoutingPolicy.Evaluate(
+            "ابعتلي طلب API \"test-api\" GET \"/health\" query-json: {\"page\":1}",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, restCall.Kind);
+        Assert.AreEqual(NativeIntent.CallAppApi, restCall.Command?.Intent);
+        Assert.AreEqual("test-api", restCall.Command?.ConnectionName);
+        Assert.AreEqual("GET", restCall.Command?.Method);
+        Assert.AreEqual("/health", restCall.Command?.Path);
+        Assert.AreEqual("{\"page\":1}", restCall.Command?.QueryJson);
+
+        var mcpCall = SpokenCommandRoutingPolicy.Evaluate(
+            "شغللي أداة MCP \"local-tools\" \"get_status\" args-json: {\"verbose\":true}",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, mcpCall.Kind);
+        Assert.AreEqual(NativeIntent.CallMcpTool, mcpCall.Command?.Intent);
+        Assert.AreEqual("local-tools", mcpCall.Command?.ConnectionName);
+        Assert.AreEqual("get_status", mcpCall.Command?.Title);
+        Assert.AreEqual("{\"verbose\":true}", mcpCall.Command?.McpArgumentsJson);
+
         var incomplete = SpokenCommandRoutingPolicy.Evaluate(
             "وريني أدوات MCP",
             engine,
