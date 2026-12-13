@@ -318,10 +318,11 @@ public sealed class NativeLanguageParser
         if (readFile.Success)
         {
             var path = readFile.Groups["path"].Value.Trim();
+            var targetDescriptor = TrimTrailingPunctuation(path);
             // Do not treat a generic file noun as an explicit filename (e.g. "read me a file").
             // A real target must be supplied; otherwise the spoken request is rejected.
             if (new[] { "ملف", "الملف", "ملفات", "الملفات", "file", "files" }
-                .Contains(path, StringComparer.OrdinalIgnoreCase))
+                .Contains(targetDescriptor, StringComparer.OrdinalIgnoreCase))
                 return new NativeCommand(NativeIntent.Unknown, original);
 
             return new NativeCommand(NativeIntent.ReadTextFile, original, Path: path);
