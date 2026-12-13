@@ -39,7 +39,7 @@
 
 Earlier capabilities listed in the 6 December audit remain present subject to their documented limits. Do not infer broader capability from the existence of a service or command.
 
-### Current automated evidence on main
+### Historical automated evidence on the 10 December 2026 source baseline
 
 - Windows build workflow: [run 48536245607 (#3051)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245607) — success on `864236c6d51f7877d89048b2a7049b5cecee26e4`; build reported 0 warnings and 0 errors.
 - Security and supply-chain workflow: [run 48536245343 (#2740)](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/48536245343) — full-history exposed-secret scan and NuGet advisory/license inventory succeeded.
