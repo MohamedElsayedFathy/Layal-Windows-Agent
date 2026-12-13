@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Linq;
 using Layal.SpeechLanguage;
 
 namespace Layal.Services;
@@ -59,8 +60,10 @@ public sealed class LocalSpeechLanguageProvider : ISpeechRecognitionProvider, IS
     }
 
     /// <summary>
-    /// Maps Layal's text-language classifications to VoiceTut's documented runtime identifiers.
-    /// VoiceTut uses arz for Egyptian Arabic and en for English; MSA remains exploratory on arz.
+    /// Maps text-language classifications to VoiceTut's accepted runtime identifiers.
+    /// Egyptian Arabic uses "arz"; MSA and unspecified Arabic use the generic "ar" route.
+    /// Mixed text follows its Arabic segments instead of treating every Arabic mixture as Egyptian.
+    /// These routes are language hints, not evidence of human-approved pronunciation quality.
     /// </summary>
     public static string SelectLanguageCode(SpeechLanguageAnalysis analysis)
     {
@@ -68,11 +71,26 @@ public sealed class LocalSpeechLanguageProvider : ISpeechRecognitionProvider, IS
         return analysis.Language.PrimaryLanguage switch
         {
             SpeechLanguageKind.English => "en",
-            SpeechLanguageKind.ArabicStandard => "arz",
+            SpeechLanguageKind.ArabicStandard => "ar",
             SpeechLanguageKind.EgyptianArabic => "arz",
-            SpeechLanguageKind.Mixed => "arz",
-            SpeechLanguageKind.ArabicUnspecified => "arz",
+            SpeechLanguageKind.Mixed => SelectMixedArabicLanguageCode(analysis),
+            SpeechLanguageKind.ArabicUnspecified => "ar",
             _ => "en"
         };
+    }
+
+    private static string SelectMixedArabicLanguageCode(SpeechLanguageAnalysis analysis)
+    {
+        var arabicSegments = analysis.Language.Segments
+            .Where(segment => segment.Language is
+                SpeechLanguageKind.EgyptianArabic or
+                SpeechLanguageKind.ArabicStandard or
+                SpeechLanguageKind.ArabicUnspecified)
+            .ToArray();
+
+        // Only an explicit Egyptian segment selects the Egyptian route for mixed text.
+        return arabicSegments.Any(segment => segment.Language == SpeechLanguageKind.EgyptianArabic)
+            ? "arz"
+            : "ar";
     }
 }
