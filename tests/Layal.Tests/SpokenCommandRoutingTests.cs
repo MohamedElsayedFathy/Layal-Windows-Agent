@@ -137,6 +137,64 @@ public sealed class SpokenCommandRoutingTests
         Assert.AreEqual(SpokenCommandRouteKind.Conversation, greeting.Kind);
     }
 
+    [TestMethod]
+    public void EgyptianMsaAndEnglishWorkspaceAndProjectCommandsRouteToNativeTasks()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+
+        var cases = new[]
+        {
+            (Transcript: "اقرالي ملف README.md", Intent: NativeIntent.ReadTextFile, Path: "README.md"),
+            (Transcript: "اقرأ الملف README.md", Intent: NativeIntent.ReadTextFile, Path: "README.md"),
+            (Transcript: "read file README.md", Intent: NativeIntent.ReadTextFile, Path: "README.md"),
+            (Transcript: "اعمليلي ملف notes.txt بمحتوى مرحبا", Intent: NativeIntent.CreateTextFile, Path: "notes.txt"),
+            (Transcript: "أنشئ لي ملف summary.txt بمحتوى التقرير", Intent: NativeIntent.CreateTextFile, Path: "summary.txt"),
+            (Transcript: "create file todo.txt with content Review the tests", Intent: NativeIntent.CreateTextFile, Path: "todo.txt"),
+            (Transcript: "ابنيلي Layal.sln", Intent: NativeIntent.BuildProject, Path: "Layal.sln"),
+            (Transcript: "build Layal.sln", Intent: NativeIntent.BuildProject, Path: "Layal.sln"),
+            (Transcript: "شغل الاختبارات على Layal.sln", Intent: NativeIntent.TestProject, Path: "Layal.sln"),
+            (Transcript: "run tests for Layal.sln", Intent: NativeIntent.TestProject, Path: "Layal.sln")
+        };
+
+        foreach (var item in cases)
+        {
+            var decision = SpokenCommandRoutingPolicy.Evaluate(item.Transcript, engine, parser);
+            Assert.AreEqual(
+                SpokenCommandRouteKind.ExecuteNativeTask,
+                decision.Kind,
+                $"Transcript was not routed: {item.Transcript}");
+            Assert.AreEqual(item.Intent, decision.Command?.Intent, item.Transcript);
+            Assert.AreEqual(item.Path, decision.Command?.Path, item.Transcript);
+        }
+    }
+
+    [TestMethod]
+    public void ColloquialOpenCommandsRemainLimitedToTheBuiltInProgramAllowList()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+
+        var notepad = SpokenCommandRoutingPolicy.Evaluate("افتحلي المفكرة", engine, parser);
+        var calculator = SpokenCommandRoutingPolicy.Evaluate("start calculator", engine, parser);
+        var unknownProgram = SpokenCommandRoutingPolicy.Evaluate("افتحلي برنامج المحاسبة", engine, parser);
+
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, notepad.Kind);
+        Assert.AreEqual(NativeIntent.LaunchProgram, notepad.Command?.Intent);
+        Assert.AreEqual("notepad", notepad.Command?.ProgramId);
+
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, calculator.Kind);
+        Assert.AreEqual(NativeIntent.LaunchProgram, calculator.Command?.Intent);
+        Assert.AreEqual("calculator", calculator.Command?.ProgramId);
+
+        Assert.AreNotEqual(SpokenCommandRouteKind.ExecuteNativeTask, unknownProgram.Kind);
+        Assert.IsNull(unknownProgram.Command);
+    }
+
     private static NativeLanguageParser CreateParser(string root) =>
         new(new NativeLearningService(Path.Combine(root, "native-learning.dpapi")));
 
