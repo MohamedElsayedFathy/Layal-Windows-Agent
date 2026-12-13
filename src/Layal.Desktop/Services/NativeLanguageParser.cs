@@ -76,52 +76,52 @@ public sealed class NativeLanguageParser
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private static readonly Regex BrowserNavigatePattern = new(
-        @"^\s*(?:افتح|افتحي)\s+(?:في\s+)?(?:متصفح\s+ليال|متصفح\s+لايال|Edge)\s+(?<url>https?://[^\s]+)\s*$|^\s*navigate\s+(?:Layal\s+)?Edge\s+to\s+(?<url>https?://[^\s]+)\s*$",
+        @"^\s*(?:(?:افتح|افتحي)\s+(?:في\s+)?|افتحلي\s+(?:في\s+)?)\s*(?:متصفح\s+ليال|متصفح\s+لايال|Edge)\s+(?<url>https?://[^\s]+)\s*$|^\s*navigate\s+(?:Layal\s+)?Edge\s+to\s+(?<url>https?://[^\s]+)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex BrowserReadPagePattern = new(
-        @"^\s*(?:اقرأ|اقرا|اقرئي)\s+(?:الصفحة\s+(?:الحالية|المفتوحة))\s+في\s+(?:متصفح\s+ليال|متصفح\s+لايال|Edge)\s*$|^\s*read\s+(?:the\s+)?(?:current|open)\s+page\s+in\s+(?:Layal\s+)?Edge\s*$",
+        @"^\s*(?:اقرأ|اقرا|اقرئي|اقرالي|اقرألي)\s+(?:الصفحة\s+(?:الحالية|المفتوحة))\s+في\s+(?:متصفح\s+ليال|متصفح\s+لايال|Edge)\s*$|^\s*read\s+(?:the\s+)?(?:current|open)\s+page\s+in\s+(?:Layal\s+)?Edge\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ListOpenWindowsPattern = new(
-        @"^\s*(?:اعرض|اعرضي|قائمة)\s+(?:النوافذ\s+المفتوحة|النوافذ)\s*$|^\s*(?:list|show)\s+open\s+windows\s*$",
+        @"^\s*(?:اعرض|اعرضي|قائمة)\s+(?:النوافذ\s+المفتوحة|النوافذ)\s*$|^\s*وريني\s+(?:النوافذ\s+المفتوحة|النوافذ)\s*$|^\s*(?:list|show)\s+open\s+windows\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex InspectWindowControlsPattern = new(
-        @"^\s*(?:inspect\s+window|افحص(?:ي)?\s+(?:عناصر\s+)?النافذة)\s+[""'](?<window>[^""']{1,256})[""']\s*$",
+        @"^\s*(?:inspect\s+window|افحص(?:ي)?\s+(?:عناصر\s+)?النافذة|افحصلي\s+(?:عناصر\s+)?النافذة)\s+[""'](?<window>[^""']{1,256})[""']\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ActivateWindowPattern = new(
-        @"^\s*(?:activate\s+window|فع(?:ّ)?ل(?:ي)?\s+النافذة)\s+[""'](?<window>[^""']{1,256})[""']\s*$",
+        @"^\s*(?:activate\s+window|فع(?:ّ)?ل(?:ي)?\s+النافذة|فعّللي\s+النافذة|فعللي\s+النافذة)\s+[""'](?<window>[^""']{1,256})[""']\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ClickUiControlPattern = new(
-        @"^\s*(?:click\s+UI\s+control\s+type|اضغط(?:ي)?\s+عنصر\s+UI\s+من\s+نوع)\s+(?<type>Button|Hyperlink|MenuItem|SplitButton)\s+(?:id|بمعرف)\s+""(?<id>[^""]{1,128})""\s+(?:in\s+window|في\s+نافذة)\s+""(?<window>[^""]{1,256})""\s*$",
+        @"^\s*(?:click\s+UI\s+control\s+type|اضغط(?:ي)?\s+عنصر\s+UI\s+من\s+نوع|اضغطلي\s+عنصر\s+UI\s+من\s+نوع)\s+(?<type>Button|Hyperlink|MenuItem|SplitButton)\s+(?:id|بمعرف)\s+""(?<id>[^""]{1,128})""\s+(?:in\s+window|في\s+نافذة)\s+""(?<window>[^""]{1,256})""\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex FillUiTextPattern = new(
-        @"^\s*(?:fill\s+UI\s+field|املأ(?:ي)?\s+حقل\s+UI)\s+(?:id|بمعرف)\s+""(?<id>[^""]{1,128})""\s+(?:in\s+window|في\s+نافذة)\s+""(?<window>[^""]{1,256})""\s+(?:with\s+text:|بالنص:)\s*(?<text>.+)\s*$",
+        @"^\s*(?:fill\s+UI\s+field|املأ(?:ي)?\s+حقل\s+UI|املالي\s+حقل\s+UI)\s+(?:id|بمعرف)\s+""(?<id>[^""]{1,128})""\s+(?:in\s+window|في\s+نافذة)\s+""(?<window>[^""]{1,256})""\s+(?:with\s+text:|بالنص:)\s*(?<text>.+)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex SetUiCheckboxPattern = new(
-        @"^\s*(?:set\s+UI\s+checkbox|اضبط(?:ي)?\s+مربع\s+UI)\s+(?:id|بمعرف)\s+""(?<id>[^""]{1,128})""\s+(?:in\s+window|في\s+نافذة)\s+""(?<window>[^""]{1,256})""\s+(?:to|إلى)\s+(?<state>checked|unchecked|محدد|غير\s+محدد)\s*$",
+        @"^\s*(?:set\s+UI\s+checkbox|اضبط(?:ي)?\s+مربع\s+UI|اضبطلي\s+مربع\s+UI)\s+(?:id|بمعرف)\s+""(?<id>[^""]{1,128})""\s+(?:in\s+window|في\s+نافذة)\s+""(?<window>[^""]{1,256})""\s+(?:to|إلى)\s+(?<state>checked|unchecked|محدد|غير\s+محدد)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ClickBrowserPattern = new(
-        @"^\s*(?:click\s+browser\s+selector|اضغط(?:ي)?\s+عنصر\s+المتصفح\s+بمحدد)\s+""(?<selector>[^""]{1,512})""\s*$",
+        @"^\s*(?:click\s+browser\s+selector|اضغط(?:ي)?\s+عنصر\s+المتصفح\s+بمحدد|اضغطلي\s+عنصر\s+المتصفح\s+بمحدد)\s+""(?<selector>[^""]{1,512})""\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex FillBrowserPattern = new(
-        @"^\s*(?:fill\s+browser\s+selector|املأ(?:ي)?\s+حقل\s+المتصفح\s+بمحدد)\s+""(?<selector>[^""]{1,512})""\s+(?:with\s+text:|بالنص:)\s*(?<text>.+)\s*$",
+        @"^\s*(?:fill\s+browser\s+selector|املأ(?:ي)?\s+حقل\s+المتصفح\s+بمحدد|اكتبلي\s+في\s+حقل\s+المتصفح\s+بمحدد)\s+""(?<selector>[^""]{1,512})""\s+(?:with\s+text:|بالنص:)\s*(?<text>.+)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex DownloadBrowserPattern = new(
-        @"^\s*(?:download\s+browser\s+file\s+from\s+selector|نزّل(?:ي)?\s+ملف\s+المتصفح\s+بمحدد)\s+""(?<selector>[^""]{1,512})""\s*$",
+        @"^\s*(?:download\s+browser\s+file\s+from\s+selector|نزّل(?:ي)?\s+ملف\s+المتصفح\s+بمحدد|نزلي\s+ملف\s+المتصفح\s+بمحدد)\s+""(?<selector>[^""]{1,512})""\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex UploadBrowserPattern = new(
-        @"^\s*(?:upload\s+workspace\s+file|ارفع(?:ي)?\s+ملف\s+مساحة\s+العمل)\s+""(?<path>[^""]{1,512})""\s+(?:through\s+browser\s+selector|من\s+خلال\s+محدد\s+المتصفح)\s+""(?<selector>[^""]{1,512})""\s*$",
+        @"^\s*(?:upload\s+workspace\s+file|ارفع(?:ي)?\s+ملف\s+مساحة\s+العمل|ارفعلي\s+ملف\s+مساحة\s+العمل)\s+""(?<path>[^""]{1,512})""\s+(?:through\s+browser\s+selector|من\s+خلال\s+محدد\s+المتصفح)\s+""(?<selector>[^""]{1,512})""\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ListAppApiConnectionsPattern = new(
-        @"^\s*(?:list\s+app\s+API\s+connections|اعرض(?:ي)?\s+اتصالات\s+API)\s*$",
+        @"^\s*(?:list\s+app\s+API\s+connections|اعرض(?:ي)?\s+اتصالات\s+API|وريني\s+اتصالات\s+API)\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex CallAppApiPrefixPattern = new(
         @"^\s*(?:call|send)\s+API\s+""(?<connection>[^""]{1,100})""\s+(?<method>GET|POST|PUT|PATCH|DELETE)\s+""(?<path>[^""]{1,512})""(?<options>.*)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex ListMcpToolsPattern = new(
-        @"^\s*(?:list\s+MCP\s+tools\s+in|اعرض(?:ي)?\s+أدوات\s+MCP\s+في)\s+""(?<server>[^""]{2,80})""\s*$",
+        @"^\s*(?:list\s+MCP\s+tools\s+in|اعرض(?:ي)?\s+أدوات\s+MCP\s+في|وريني\s+أدوات\s+MCP\s+في)\s+""(?<server>[^""]{2,80})""\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex CallMcpToolPattern = new(
-        @"^\s*(?:call|run)\s+MCP\s+tool\s+""(?<server>[^""]{2,80})""\s+""(?<tool>[^""]{1,128})""\s+args-json:\s*(?<arguments>\{.*\})\s*$|^\s*نفذ(?:ي)?\s+أداة\s+MCP\s+""(?<server>[^""]{2,80})""\s+""(?<tool>[^""]{1,128})""\s+args-json:\s*(?<arguments>\{.*\})\s*$",
+        @"^\s*(?:call|run)\s+MCP\s+tool\s+""(?<server>[^""]{2,80})""\s+""(?<tool>[^""]{1,128})""\s+args-json:\s*(?<arguments>\{.*\})\s*$|^\s*(?:نفذ(?:ي)?|شغللي)\s+أداة\s+MCP\s+""(?<server>[^""]{2,80})""\s+""(?<tool>[^""]{1,128})""\s+args-json:\s*(?<arguments>\{.*\})\s*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private readonly NativeLearningService _learning;
