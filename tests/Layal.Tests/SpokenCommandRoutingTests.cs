@@ -335,7 +335,7 @@ public sealed class SpokenCommandRoutingTests
     }
 
     [TestMethod]
-    public void EgyptianApiAndMcpCommandsRejectMalformedOrOversizedPayloads()
+    public void EgyptianApiAndMcpCommandsRejectMalformedPayloadsAndInvalidMethodOptions()
     {
         EnsureWindowsDpapi();
         using var temp = new TestTempDirectory();
@@ -350,18 +350,8 @@ public sealed class SpokenCommandRoutingTests
             "ابعتلي طلب API \"test-api\" GET \"/health\" body-json: {\"value\":1}",
             engine,
             parser);
-        var oversizedApi = SpokenCommandRoutingPolicy.Evaluate(
-            "ابعتلي طلب API \"test-api\" POST \"/submit\" body-json: {\"value\":\"" +
-            new string('x', 33_000) + "\"}",
-            engine,
-            parser);
         var invalidMcpJson = SpokenCommandRoutingPolicy.Evaluate(
             "شغللي أداة MCP \"local-tools\" \"get_status\" args-json: {not-json}",
-            engine,
-            parser);
-        var oversizedMcp = SpokenCommandRoutingPolicy.Evaluate(
-            "شغللي أداة MCP \"local-tools\" \"get_status\" args-json: {\"value\":\"" +
-            new string('x', 65_536) + "\"}",
             engine,
             parser);
 
@@ -369,14 +359,27 @@ public sealed class SpokenCommandRoutingTests
         {
             invalidApiJson,
             getWithBody,
-            oversizedApi,
-            invalidMcpJson,
-            oversizedMcp
+            invalidMcpJson
         })
         {
             Assert.AreEqual(SpokenCommandRouteKind.UnsupportedCommand, decision.Kind);
             Assert.IsNull(decision.Command);
         }
+    }
+
+    [TestMethod]
+    public void OverLimitSpeechTranscriptFailsClosedWithoutThrowingOrRoutingACommand()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+        var transcript = "هاتلي الملفات " + new string('x', SpeechLanguageEngine.MaximumTranscriptCharacters);
+
+        var decision = SpokenCommandRoutingPolicy.Evaluate(transcript, engine, parser);
+
+        Assert.AreEqual(SpokenCommandRouteKind.UnsupportedCommand, decision.Kind);
+        Assert.IsNull(decision.Command);
     }
 
     private static NativeLanguageParser CreateParser(string root) =>
