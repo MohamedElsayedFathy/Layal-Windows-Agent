@@ -60,7 +60,7 @@ Session-001/
 python tools/evaluation/audit_speech_recordings.py --manifest "$CollectionDir\speech-reference-set.json"
 ```
 
-ينشئ `speech-recording-audit.json` بجوار manifest. ويمكن تغيير الوجهة عبر `--output`؛ لا يستبدل تقريرًا موجودًا إلا مع `--force`.
+ينشئ `speech-recording-audit.json` بجوار manifest، ويشترط أن يبقى manifest والتقرير خارج مجلد Git. ويمكن تغيير الوجهة عبر `--output`؛ لا يستبدل تقريرًا موجودًا إلا مع `--force`. يستخدم التقرير `caseIndex` لترتيب الحالات في manifest بدل نسخ معرف الحالة، فاحتفظ به محليًا بجوار manifest فقط.
 
 يعيد التدقيق استخدام مدقق manifest نفسه، ويتحقق من أن WAV داخل `audio/` وبصيغة mono PCM 16 kHz / 16-bit، ثم يحسب المدة وRMS/Peak dBFS والانحراف المستمر ونسبة العينات القريبة من الصفر والقصّ، ويكشف التطابق الثنائي التام بين ملفات WAV. يعرض كذلك عدد العينات المسجلة والمراجع المعتمدة وتوزيع عدد التسجيلات على المتحدثين لكل تنوع، دون طباعة معرّفات المتحدثين.
 
