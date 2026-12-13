@@ -52,7 +52,19 @@ public static class SpokenCommandRoutingPolicy
         ArgumentNullException.ThrowIfNull(languageEngine);
         ArgumentNullException.ThrowIfNull(parser);
 
-        var analysis = languageEngine.Analyze(transcript);
+        SpeechLanguageAnalysis analysis;
+        try
+        {
+            analysis = languageEngine.Analyze(transcript);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // An over-limit transcript must not escape the routing boundary as an exception
+            // or reach the native command parser. Return a fail-closed decision with no command.
+            analysis = languageEngine.Analyze(string.Empty);
+            return new SpokenCommandRouteDecision(SpokenCommandRouteKind.UnsupportedCommand, analysis);
+        }
+
         var normalized = SpeechTextNormalizer.NormalizeForLookup(analysis.NormalizedText);
         if (normalized.Length == 0)
             return new SpokenCommandRouteDecision(SpokenCommandRouteKind.Conversation, analysis);
