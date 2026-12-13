@@ -27,6 +27,7 @@
 | [#499](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/499) | `speech/tts-model-candidate-evaluation-20261213` | TTS / model evaluation | مقارنة VoiceTut وSILMA وNAMAA وAudar؛ وثّقنا أن صوت SILMA المرجعي الافتراضي غير تجاري وأن رخصة Audar لها حدود Community Entity | build + security؛ لا اعتماد أو تنزيل/تغيير default قبل WAV/MOS/RTF وحقوق معتمدة |
 | [#500](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/500) | `work/repair-program-register-20261213` | program control | سجل موحد للفروع والاعتمادات والبوابات | build + security؛ مراجعة القائمة وتحديثها مع كل دفعة |
 | [#501](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/501) | `training/model-weight-customization-governance-20261213` | model training / LAYAL-028 | خطة مستقلة للمتطلب غير المنفذ: حوكمة بيانات التدريب والموافقة والترخيص والتقييم والإصدارات والرجوع؛ لا يجري تدريب أوزان | build + security؛ قرار المالك وبيانات مرخصة وعتاد وتقييم مستقل قبل التنفيذ |
+| [#502](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/502) | `model-routing/capability-registry-20261213` | model capability registry / LAYAL-011/012 | خطة ربط ModelCapabilityRouter بسجل profiles مستديم وأدلة تحقق لكل capability وربط chat/stream/tool/image/JSON مع fail-closed | build + security؛ قرار نطاق وبيانات/مزودات اختبار فعلية وربط التطبيق واختبارات Windows قبل إغلاق المتطلب |
 
 ## 2. قواعد العمل المشتركة
 
@@ -43,6 +44,12 @@
 ## تغطية المتطلب غير المنفذ LAYAL-028
 
 أُضيف PR #501 بعد مراجعة سجل المتطلبات: لا يغطي أي من PRs #484–#500 تدريب/تخصيص الأوزان نفسه. يحدد #501 حوكمة وقرار التنفيذ ومراحل مستقلة دون الادعاء أن التدريب أصبح متاحًا. يبقى LAYAL-028 غير منفذ حتى تنفيذ prototype حقيقي مع بيانات مصرّح بها وتقييم ونسخ/رجوع مثبت.
+
+## تغطية فجوات التوجيه والتخصيص
+
+- PR #501 يضيف مسارًا مستقلًا لمتطلب LAYAL-028 (تخصيص/تدريب الأوزان) الذي بقي غير منفذ في لقطة المتطلبات؛ لا تدريب فعلي في هذا PR.
+- PR #502 يضيف مسارًا مستقلًا لـLAYAL-011/012: الراوتر الموجود وحدة سياسة مختبرة، لكن سجل القدرات المستديم وربط جميع service boundaries لم يثبت بعد.
+- تُعامل PRs #501 و#502 كخطط إغلاق؛ لا تُسجل المتطلبات كمنفذة قبل الشيفرة والاختبارات والأدلة المطلوبة.
 
 ## 3. موانع خارج المستودع
 
