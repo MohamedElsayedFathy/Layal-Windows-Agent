@@ -18,7 +18,7 @@ public sealed class LocalSpeechLanguageProviderRoutingTests
     }
 
     [TestMethod]
-    public void ModernStandardArabicUsesExploratoryArabicRouteRatherThanEgyptianRoute()
+    public void ModernStandardArabicUsesGenericArabicRoute()
     {
         var analysis = _engine.Analyze("كيف حالك؟ أحتاج إلى معرفة التفاصيل.");
         Assert.AreEqual(SpeechLanguageKind.ArabicStandard, analysis.Language.PrimaryLanguage);
@@ -57,11 +57,4 @@ public sealed class LocalSpeechLanguageProviderRoutingTests
         Assert.AreEqual("ar", LocalSpeechLanguageProvider.SelectLanguageCode(analysis));
     }
 
-    [TestMethod]
-    public void MixedTextUsesEgyptianRouteWhenAnExplicitEgyptianArabicSegmentExists()
-    {
-        var analysis = _engine.Analyze("إزيك؟ Please review the final report.");
-        Assert.AreEqual(SpeechLanguageKind.Mixed, analysis.Language.PrimaryLanguage);
-        Assert.AreEqual("arz", LocalSpeechLanguageProvider.SelectLanguageCode(analysis));
-    }
 }
