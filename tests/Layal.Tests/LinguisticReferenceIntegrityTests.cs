@@ -26,6 +26,27 @@ public sealed class LinguisticReferenceIntegrityTests
     }
 
     [TestMethod]
+    public void EgyptianSpokenCommandReferenceIncludesCurrentTaskAliases()
+    {
+        var reference = LinguisticReference.LoadDefault();
+        Assert.AreEqual("2.6.1", reference.ReferenceVersion);
+
+        var command = reference.DialoguePatterns.Single(pattern => pattern.Id == "sp26-command-eg");
+        foreach (var trigger in new[]
+        {
+            "هاتلي", "تحققلي", "فحصلي", "بدللي", "احفظلي", "سجللي",
+            "اضغطلي", "املالي", "اضبطلي", "اكتبلي", "نزلي", "ارفعلي",
+            "ابعتلي", "نفذلي"
+        })
+        {
+            Assert.IsTrue(command.Triggers.Contains(trigger), $"Missing spoken trigger: {trigger}");
+        }
+
+        Assert.IsTrue(command.Utterances.Any(value => value.Contains("احفظلي", System.StringComparison.Ordinal)));
+        Assert.IsTrue(command.Utterances.Any(value => value.Contains("بدللي", System.StringComparison.Ordinal)));
+    }
+
+    [TestMethod]
     public void ValidatorRejectsDuplicateIdsAndBrokenTopicLinks()
     {
         var topic = CreateTopic("conversation");
