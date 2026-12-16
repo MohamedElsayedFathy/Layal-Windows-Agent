@@ -59,8 +59,9 @@ public sealed class LocalSpeechLanguageProvider : ISpeechRecognitionProvider, IS
     }
 
     /// <summary>
-    /// Maps Layal's text-language classifications to VoiceTut's documented runtime identifiers.
-    /// VoiceTut uses arz for Egyptian Arabic and en for English; MSA remains exploratory on arz.
+    /// Maps Layal's text-language classifications to VoiceTut's runtime identifiers.
+    /// VoiceTut's accepted "ar" alias is not an independent MSA voice route; MSA remains
+    /// exploratory on the Egyptian Arabic route until a separately verified MSA model is adopted.
     /// </summary>
     public static string SelectLanguageCode(SpeechLanguageAnalysis analysis)
     {
