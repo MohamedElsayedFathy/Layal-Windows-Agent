@@ -25,10 +25,10 @@ public static class SpokenCommandRoutingPolicy
 {
     private static readonly string[] ExplicitCommandPrefixes =
     [
-        "وريني", "ورينيلي", "افتحلي", "اعرضلي", "اعرض لي", "دورلي على", "دور لي على",
+        "وريني", "ورينيلي", "هاتلي", "افتحلي", "اعرضلي", "اعرض لي", "دورلي على", "دور لي على",
         "اقرالي", "اقرألي", "اقرأ لي", "اقرأ الملف", "اعمليلي", "اعمللي", "اكتبلي",
         "أنشئ لي", "ابنيلي", "ابني لي", "اختبرلي", "اختبر لي", "شغل الاختبارات", "شغل اختبارات",
-        "شغللي", "شغل لي", "افتح من فضلك", "ابحث عن", "أوقف الاستماع", "ألغ المهمة",
+        "شغللي", "شغل لي", "افتح من فضلك", "ابعتلي", "نفذلي", "تحققلي", "فحصلي", "بدللي", "بدل لي", "احفظلي", "احفظ لي", "سجللي", "سجل لي", "افحصلي", "فعّللي", "فعللي", "اضغطلي", "املالي", "اضبطلي", "اكتبلي", "نزلي", "ارفعلي", "ابحث عن", "أوقف الاستماع", "ألغ المهمة",
         "show me", "open for me", "find the", "look for", "stop listening", "cancel the task",
         "read file", "create file", "run tests for", "launch", "start",
         "open", "create", "make", "run", "execute", "search", "read", "build", "test"
@@ -52,7 +52,19 @@ public static class SpokenCommandRoutingPolicy
         ArgumentNullException.ThrowIfNull(languageEngine);
         ArgumentNullException.ThrowIfNull(parser);
 
-        var analysis = languageEngine.Analyze(transcript);
+        SpeechLanguageAnalysis analysis;
+        try
+        {
+            analysis = languageEngine.Analyze(transcript);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // An over-limit transcript must not escape the routing boundary as an exception
+            // or reach the native command parser. Return a fail-closed decision with no command.
+            analysis = languageEngine.Analyze(string.Empty);
+            return new SpokenCommandRouteDecision(SpokenCommandRouteKind.UnsupportedCommand, analysis);
+        }
+
         var normalized = SpeechTextNormalizer.NormalizeForLookup(analysis.NormalizedText);
         if (normalized.Length == 0)
             return new SpokenCommandRouteDecision(SpokenCommandRouteKind.Conversation, analysis);

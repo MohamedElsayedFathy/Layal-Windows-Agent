@@ -28,6 +28,10 @@ public sealed class SpokenCommandRoutingTests
             "Show me the available files",
             engine,
             parser);
+        var egyptianAlias = SpokenCommandRoutingPolicy.Evaluate(
+            "هاتلي الملفات",
+            engine,
+            parser);
 
         Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, egyptian.Kind);
         Assert.AreEqual(NativeIntent.ListWorkspaceFiles, egyptian.Command?.Intent);
@@ -35,6 +39,8 @@ public sealed class SpokenCommandRoutingTests
         Assert.AreEqual(NativeIntent.ListWorkspaceFiles, msa.Command?.Intent);
         Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, english.Kind);
         Assert.AreEqual(NativeIntent.ListWorkspaceFiles, english.Command?.Intent);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, egyptianAlias.Kind);
+        Assert.AreEqual(NativeIntent.ListWorkspaceFiles, egyptianAlias.Command?.Intent);
     }
 
     [TestMethod]
@@ -225,6 +231,155 @@ public sealed class SpokenCommandRoutingTests
                 $"Incomplete or unsupported command was not rejected: {transcript}");
             Assert.IsNull(decision.Command, transcript);
         }
+    }
+
+    [TestMethod]
+    public void EgyptianColloquialBrowserWindowsAndIntegrationCommandsKeepExplicitTargets()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+
+        var cases = new[]
+        {
+            ("افتحلي في متصفح ليال https://example.com", NativeIntent.NavigateBrowser),
+            ("اقرالي الصفحة الحالية في متصفح ليال", NativeIntent.ReadBrowserPage),
+            ("وريني النوافذ المفتوحة", NativeIntent.ListOpenWindows),
+            ("افحصلي النافذة \"Layal\"", NativeIntent.InspectWindowControls),
+            ("فعّللي النافذة \"Calculator\"", NativeIntent.ActivateWindow),
+            ("اضغطلي عنصر UI من نوع Button بمعرف \"save\" في نافذة \"Layal\"", NativeIntent.ClickUiControl),
+            ("املالي حقل UI بمعرف \"name\" في نافذة \"Layal\" بالنص: Mohamed", NativeIntent.FillUiText),
+            ("اضبطلي مربع UI بمعرف \"enabled\" في نافذة \"Layal\" إلى checked", NativeIntent.SetUiCheckbox),
+            ("اضغطلي عنصر المتصفح بمحدد \"#continue\"", NativeIntent.ClickBrowser),
+            ("اكتبلي في حقل المتصفح بمحدد \"#query\" بالنص: hello", NativeIntent.FillBrowser),
+            ("نزلي ملف المتصفح بمحدد \"a.download\"", NativeIntent.DownloadBrowser),
+            ("ارفعلي ملف مساحة العمل \"report.pdf\" من خلال محدد المتصفح \"input[type=file]\"", NativeIntent.UploadBrowser),
+            ("وريني اتصالات API", NativeIntent.ListAppApiConnections),
+            ("وريني أدوات MCP في \"local-tools\"", NativeIntent.ListMcpTools)
+        };
+
+        foreach (var (transcript, expectedIntent) in cases)
+        {
+            var decision = SpokenCommandRoutingPolicy.Evaluate(transcript, engine, parser);
+            Assert.AreEqual(
+                SpokenCommandRouteKind.ExecuteNativeTask,
+                decision.Kind,
+                $"Egyptian command did not route: {transcript}");
+            Assert.AreEqual(expectedIntent, decision.Command?.Intent, transcript);
+        }
+
+        var restCall = SpokenCommandRoutingPolicy.Evaluate(
+            "ابعتلي طلب API \"test-api\" GET \"/health\" query-json: {\"page\":1}",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, restCall.Kind);
+        Assert.AreEqual(NativeIntent.CallAppApi, restCall.Command?.Intent);
+        Assert.AreEqual("test-api", restCall.Command?.ConnectionName);
+        Assert.AreEqual("GET", restCall.Command?.Method);
+        Assert.AreEqual("/health", restCall.Command?.Path);
+        Assert.AreEqual("{\"page\":1}", restCall.Command?.QueryJson);
+
+        var mcpCall = SpokenCommandRoutingPolicy.Evaluate(
+            "شغللي أداة MCP \"local-tools\" \"get_status\" args-json: {\"verbose\":true}",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, mcpCall.Kind);
+        Assert.AreEqual(NativeIntent.CallMcpTool, mcpCall.Command?.Intent);
+        Assert.AreEqual("local-tools", mcpCall.Command?.ConnectionName);
+        Assert.AreEqual("get_status", mcpCall.Command?.Title);
+        Assert.AreEqual("{\"verbose\":true}", mcpCall.Command?.McpArgumentsJson);
+
+        var incomplete = SpokenCommandRoutingPolicy.Evaluate(
+            "وريني أدوات MCP",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.UnsupportedCommand, incomplete.Kind);
+        Assert.IsNull(incomplete.Command);
+    }
+
+    [TestMethod]
+    public void EgyptianColloquialMemoryEditAndFactCheckCommandsKeepExplicitText()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+
+        var factCheck = SpokenCommandRoutingPolicy.Evaluate(
+            "تحققلي من صحة الادعاء: عمر البطارية يتضاعف عند تشغيل وضع توفير الطاقة",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, factCheck.Kind);
+        Assert.AreEqual(NativeIntent.FactCheckClaim, factCheck.Command?.Intent);
+        Assert.AreEqual("عمر البطارية يتضاعف عند تشغيل وضع توفير الطاقة", factCheck.Command?.Query);
+
+        var replace = SpokenCommandRoutingPolicy.Evaluate(
+            "بدللي نص في الملف \"notes.txt\" من \"قديم\" إلى \"جديد\"",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, replace.Kind);
+        Assert.AreEqual(NativeIntent.ReplaceTextInFile, replace.Command?.Intent);
+        Assert.AreEqual("notes.txt", replace.Command?.Path);
+        Assert.AreEqual("قديم", replace.Command?.OldText);
+        Assert.AreEqual("جديد", replace.Command?.Content);
+
+        var saveMemory = SpokenCommandRoutingPolicy.Evaluate(
+            "احفظلي في الذاكرة تفضيل الصوت: استخدم الرد المختصر عند طلب الوقت",
+            engine,
+            parser);
+        Assert.AreEqual(SpokenCommandRouteKind.ExecuteNativeTask, saveMemory.Kind);
+        Assert.AreEqual(NativeIntent.SaveMemory, saveMemory.Command?.Intent);
+        Assert.AreEqual("تفضيل الصوت", saveMemory.Command?.Title);
+        Assert.AreEqual("استخدم الرد المختصر عند طلب الوقت", saveMemory.Command?.Content);
+    }
+
+    [TestMethod]
+    public void EgyptianApiAndMcpCommandsRejectMalformedPayloadsAndInvalidMethodOptions()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+
+        var invalidApiJson = SpokenCommandRoutingPolicy.Evaluate(
+            "ابعتلي طلب API \"test-api\" POST \"/submit\" body-json: {\"value\":}",
+            engine,
+            parser);
+        var getWithBody = SpokenCommandRoutingPolicy.Evaluate(
+            "ابعتلي طلب API \"test-api\" GET \"/health\" body-json: {\"value\":1}",
+            engine,
+            parser);
+        var invalidMcpJson = SpokenCommandRoutingPolicy.Evaluate(
+            "شغللي أداة MCP \"local-tools\" \"get_status\" args-json: {not-json}",
+            engine,
+            parser);
+
+        foreach (var decision in new[]
+        {
+            invalidApiJson,
+            getWithBody,
+            invalidMcpJson
+        })
+        {
+            Assert.AreEqual(SpokenCommandRouteKind.UnsupportedCommand, decision.Kind);
+            Assert.IsNull(decision.Command);
+        }
+    }
+
+    [TestMethod]
+    public void OverLimitSpeechTranscriptFailsClosedWithoutThrowingOrRoutingACommand()
+    {
+        EnsureWindowsDpapi();
+        using var temp = new TestTempDirectory();
+        var parser = CreateParser(temp.Path);
+        var engine = SpeechLanguageEngine.CreateDefault();
+        var transcript = "هاتلي الملفات " + new string('x', SpeechLanguageEngine.MaximumTranscriptCharacters);
+
+        var decision = SpokenCommandRoutingPolicy.Evaluate(transcript, engine, parser);
+
+        Assert.AreEqual(SpokenCommandRouteKind.UnsupportedCommand, decision.Kind);
+        Assert.IsNull(decision.Command);
     }
 
     private static NativeLanguageParser CreateParser(string root) =>
