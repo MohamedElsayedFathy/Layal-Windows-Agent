@@ -154,7 +154,7 @@ public sealed class SpeechLanguageEngineTests
     public void ReferenceCoverageIncludesLexiconGrammarDialogueAndVerbs()
     {
         var coverage = _engine.Reference.GetCoverage();
-        Assert.AreEqual("2.6.0", coverage.ReferenceVersion);
+        Assert.AreEqual("2.6.1", coverage.ReferenceVersion);
         Assert.IsTrue(coverage.LexicalEntries >= 450);
         Assert.IsTrue(coverage.ConversationTopics >= 52);
         Assert.IsTrue(coverage.GrammarRules >= 98);
@@ -700,7 +700,7 @@ public sealed class SpeechLanguageEngineTests
     public void Reference24AddsWorkTechnologySafetyAndPracticalTopicsAcrossLanguages()
     {
         var reference = _engine.Reference;
-        Assert.AreEqual("2.6.0", reference.ReferenceVersion);
+        Assert.AreEqual("2.6.1", reference.ReferenceVersion);
         Assert.AreEqual(452, reference.Entries.Count);
         Assert.AreEqual(52, reference.Topics.Count);
         Assert.AreEqual(98, reference.GrammarRules.Count);
