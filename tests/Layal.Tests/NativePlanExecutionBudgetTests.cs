@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Layal.Services;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -52,6 +54,46 @@ public sealed class NativePlanExecutionBudgetTests
         NativePlanExecutionBudget.EnsureElapsedWithinLimit(
             NativePlanExecutionBudget.MaximumTaskDuration,
             NativePlanExecutionBudget.MaximumTaskDuration);
+    }
+
+    [TestMethod]
+    public async Task AggregateDeadlineCancelsActivePlannerOrToolToken()
+    {
+        var budget = new NativePlanExecutionBudget(TimeSpan.FromMilliseconds(40));
+        using var deadline = budget.CreateCancellationSource(CancellationToken.None);
+
+        var cancelled = false;
+        try
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, deadline.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            cancelled = true;
+        }
+
+        Assert.IsTrue(cancelled, "The deadline token must cancel an in-flight cooperative operation.");
+        Assert.IsTrue(deadline.IsCancellationRequested);
+    }
+
+    [TestMethod]
+    public void CallerCancellationIsLinkedIntoTheTaskDeadlineToken()
+    {
+        var budget = new NativePlanExecutionBudget(TimeSpan.FromMinutes(1));
+        using var caller = new CancellationTokenSource();
+        using var deadline = budget.CreateCancellationSource(caller.Token);
+
+        caller.Cancel();
+
+        Assert.IsTrue(deadline.IsCancellationRequested);
+        Assert.IsTrue(caller.IsCancellationRequested);
+    }
+
+    [TestMethod]
+    public void RejectsNonPositiveInjectedTaskDuration()
+    {
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+            new NativePlanExecutionBudget(TimeSpan.Zero));
     }
 
     [TestMethod]
