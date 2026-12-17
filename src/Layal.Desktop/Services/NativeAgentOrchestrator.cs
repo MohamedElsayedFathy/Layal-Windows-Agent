@@ -102,7 +102,7 @@ public sealed class NativeAgentOrchestrator
         var intentName = "Unknown";
         var outputs = new List<string>();
         var executionBudget = new NativePlanExecutionBudget();
-        using var executionCancellation = executionBudget.CreateCancellationSource(executionToken);
+        using var executionCancellation = executionBudget.CreateCancellationSource(cancellationToken);
         var executionToken = executionCancellation.Token;
         try
         {
