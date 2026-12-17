@@ -18,6 +18,8 @@ REQUIRED_GATES = {
     "screenReaderAndHighContrast": "Narrator/NVDA and Windows High Contrast acceptance",
     "rtlLtrDisplayScaling": "Arabic/English RTL-LTR and display scaling acceptance",
     "multiMonitorDpi": "Two-monitor mixed-DPI transition acceptance",
+    "projectLicenseAndAssetRights": "Project license and per-asset redistribution rights clearance",
+    "trustedCodeSigning": "Trusted Authenticode signing and timestamp verification",
 }
 
 
