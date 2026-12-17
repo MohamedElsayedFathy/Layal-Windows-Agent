@@ -99,7 +99,7 @@ class SpeechQualityThresholdGateTests(unittest.TestCase):
         row = next(item for item in self.asr["metrics"] if item["locale"] == "ar-EG")
         row["wer"] = -0.01
         errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
-        self.assertTrue(any("finite non-negative measured value" in error for error in errors))
+        self.assertTrue(any("must be non-negative" in error for error in errors))
 
     def test_rejects_mos_outside_the_human_rating_scale(self):
         row = next(item for item in self.tts["metrics"] if item["locale"] == "ar-MSA")
