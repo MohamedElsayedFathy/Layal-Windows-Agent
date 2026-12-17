@@ -19,7 +19,6 @@ public static class AppRuntime
     public static SkillSandboxService SkillSandboxService { get; set; } = null!;
     public static MemoryService MemoryService { get; set; } = null!;
     public static LocalVectorIndexService? LocalVectorIndexService { get; set; }
-    public static ModelCapabilityProfileStore ModelCapabilityProfileStore { get; set; } = null!;
     public static TaskHistoryService TaskHistoryService { get; set; } = null!;
     public static WorkspaceSnapshotService WorkspaceSnapshotService { get; set; } = null!;
     /// <summary>Transient callback for a user-clicked reminder linked to a task; never persisted.</summary>

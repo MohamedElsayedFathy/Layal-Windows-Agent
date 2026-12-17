@@ -45,6 +45,8 @@ public sealed class ModelCapabilityProfileStore
 
     public void Upsert(ModelCapabilityProfile profile)
     {
+        ArgumentNullException.ThrowIfNull(profile);
+        profile = NormalizeProfile(profile);
         ValidateProfile(profile);
         lock (_sync)
         {
@@ -95,6 +97,15 @@ public sealed class ModelCapabilityProfileStore
         }
         return profiles;
     }
+
+    private static ModelCapabilityProfile NormalizeProfile(ModelCapabilityProfile profile) =>
+        profile with
+        {
+            ProfileId = ValidateText(profile.ProfileId, nameof(profile.ProfileId), 160),
+            ProviderName = ValidateText(profile.ProviderName, nameof(profile.ProviderName), 120),
+            ModelId = ValidateText(profile.ModelId, nameof(profile.ModelId), 200),
+            VerificationEvidence = profile.VerificationEvidence?.Trim() ?? string.Empty
+        };
 
     private static void ValidateProfile(ModelCapabilityProfile profile)
     {
