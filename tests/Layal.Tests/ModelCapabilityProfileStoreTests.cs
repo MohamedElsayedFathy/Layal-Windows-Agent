@@ -70,7 +70,9 @@ public sealed class ModelCapabilityProfileStoreTests
 
         store.Upsert(profile);
 
-        var loaded = store.GetAll().Single();
+        var profiles = store.GetAll();
+        Assert.AreEqual(1, profiles.Count);
+        var loaded = profiles[0];
         Assert.AreEqual("local-chat", loaded.ProfileId);
         Assert.AreEqual("Ollama local", loaded.ProviderName);
         Assert.AreEqual("qwen3:8b", loaded.ModelId);
