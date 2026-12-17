@@ -221,8 +221,13 @@ def validate_quality(
             ("criticalTokenErrorRate", "maxCriticalTokenErrorRate"),
         ):
             measured = asr_row.get(field)
-            if not _finite(measured) or float(measured) < 0:
-                errors.append(f"ASR {locale} {field} must be a finite non-negative measured value; missing evidence is not a pass.")
+            if not _finite(measured):
+                if field == "criticalTokenErrorRate":
+                    errors.append(f"ASR {locale} is missing critical-token evidence.")
+                else:
+                    errors.append(f"ASR {locale} {field} must be a finite measured value.")
+            elif float(measured) < 0:
+                errors.append(f"ASR {locale} {field} must be non-negative.")
             elif field == "criticalTokenErrorRate" and float(measured) > 1:
                 errors.append(f"ASR {locale} criticalTokenErrorRate must be between 0 and 1.")
             elif float(measured) > float(asr_policy[threshold]):
