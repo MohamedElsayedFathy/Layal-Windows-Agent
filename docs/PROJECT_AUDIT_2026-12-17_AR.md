@@ -52,6 +52,22 @@
 | قبول Windows بعد الدمج | `acceptance/windows-live-push-gate-20261217` |
 | حوكمة بيانات التدريب | `training/dataset-governance-preflight-20261217` |
 
+## طلبات الدمج المنفصلة — جميعها Draft وغير مدمجة
+
+| PR | فرع التنفيذ | المجال |
+|---|---|---|
+| [#510](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/510) | `audit/project-baseline-20261217` | خط الأساس والتوثيق |
+| [#511](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/511) | `ci/codeql-pull-request-20261217` | CodeQL لطلبات الدمج بصلاحيات قراءة فقط |
+| [#512](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/512) | `speech/quality-acceptance-gate-20261217` | بوابة جودة ASR/TTS لكل لغة |
+| [#513](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/513) | `audio/duplex-frame-safety-20261217` | محاذاة إطارات الصوت |
+| [#514](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/514) | `models/capability-profile-store-20261217` | سجل قدرات النماذج المحمي |
+| [#515](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/515) | `agent/adaptive-execution-budget-20261217` | ميزانية التخطيط والتنفيذ |
+| [#516](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/516) | `vision/acceptance-evidence-hardening-20261217` | قبول الرؤية لكل وضع |
+| [#517](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/517) | `memory/vector-retrieval-evidence-20261217` | قياس الاسترجاع لكل لغة |
+| [#518](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/518) | `release/legal-signing-gates-20261217` | بوابات الحقوق والتوقيع |
+| [#519](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/519) | `acceptance/windows-live-push-gate-20261217` | تشغيل قبول Windows بعد التغييرات |
+| [#520](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/pull/520) | `training/dataset-governance-preflight-20261217` | حوكمة بيانات التدريب |
+
 ## ضوابط التنفيذ
 
 - لا تُنشأ تسجيلات صوتية أو نتائج MOS أو قياسات أجهزة أو موافقات قانونية افتراضية.
