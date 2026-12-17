@@ -56,6 +56,26 @@ class ManualAcceptanceReleaseGateTests(unittest.TestCase):
         self.git(directory, "commit", "-m", "baseline tested code")
         return self.git(directory, "rev-parse", "HEAD"), directory / "docs" / "RELEASE_GATE_EVIDENCE.json"
 
+    def test_boolean_schema_version_is_not_integer_one(self):
+        document = self.valid_manual_evidence("a" * 40)
+        document["schemaVersion"] = True
+
+        errors = validate_release_readiness.validate_manual_acceptance(document)
+
+        self.assertTrue(any("integer schemaVersion 1" in error for error in errors))
+
+    def test_non_string_sha_reviewer_and_evidence_are_rejected(self):
+        document = self.valid_manual_evidence("a" * 40)
+        document["testedCommitSha"] = 1234567890123456789012345678901234567890
+        document["gates"]["windowsDesktopAndSessions"]["reviewedBy"] = 123
+        document["gates"]["windowsDesktopAndSessions"]["evidence"] = 123
+
+        errors = validate_release_readiness.validate_manual_acceptance(document)
+
+        self.assertTrue(any("testedCommitSha must be a string" in error for error in errors))
+        self.assertTrue(any("reviewedBy must be a non-empty string" in error for error in errors))
+        self.assertTrue(any("evidence must be a non-empty string" in error for error in errors))
+
     def test_pending_manual_acceptance_blocks_release(self):
         document = self.valid_manual_evidence("a" * 40)
         document["gates"]["windowsDesktopAndSessions"]["status"] = "PENDING"
