@@ -159,28 +159,32 @@ def validate_workflow(path: str, content: str) -> list[str]:
 
     if name == "codeql.yml":
         has_pull_request = bool(re.search(r"(?m)^  pull_request:", content))
-        trusted_pr_guard = (
-            "if: ${{ github.ref == 'refs/heads/main' || "
-            "(github.event_name == 'pull_request' && "
-            "github.event.pull_request.head.repo.full_name == github.repository) }}"
-        )
-        if has_pull_request and trusted_pr_guard not in content:
-            errors.append(
-                "codeql.yml: same-repository PRs may be scanned, but fork PRs must not receive the write-scoped CodeQL upload token."
-            )
-        if not has_pull_request and "if: github.ref == 'refs/heads/main'" not in content:
-            errors.append("codeql.yml: non-PR CodeQL runs must remain limited to main.")
-        required = [
+        main_job_match = re.search(r"(?ms)^  analyze:\s*\n(.*?)(?=^  [A-Za-z][A-Za-z0-9_-]*:\s*$|\Z)", content)
+        main_job = main_job_match.group(1) if main_job_match else ""
+        if "if: github.ref == 'refs/heads/main'" not in main_job:
+            errors.append("codeql.yml: the write-scoped CodeQL job must remain limited to main.")
+        if "security-events: write" not in main_job:
+            errors.append("codeql.yml: the main CodeQL job must retain its explicit security-events: write permission.")
+
+        if has_pull_request:
+            pr_job_match = re.search(r"(?ms)^  analyze-pr:\s*\n(.*?)(?=^  [A-Za-z][A-Za-z0-9_-]*:\s*$|\Z)", content)
+            pr_job = pr_job_match.group(1) if pr_job_match else ""
+            if not pr_job_match:
+                errors.append("codeql.yml: pull_request trigger requires a separate read-only analyze-pr job.")
+            if "if: github.event_name == 'pull_request'" not in pr_job:
+                errors.append("codeql.yml: analyze-pr must run only for pull_request events.")
+            if "security-events: write" in pr_job:
+                errors.append("codeql.yml: analyze-pr must not request security-events: write.")
+            if "actions: read" not in pr_job or "contents: read" not in pr_job:
+                errors.append("codeql.yml: analyze-pr must declare read-only Actions and contents permissions.")
+            if "upload: always" not in pr_job:
+                errors.append("codeql.yml: analyze-pr must use the pull_request code-scanning upload exception.")
+        required = (
             "github/codeql-action/init@",
             "github/codeql-action/analyze@",
-            "security-events: write",
             "languages: csharp",
             "build-mode: autobuild",
-        ]
-        if has_pull_request:
-            required.append(trusted_pr_guard)
-        else:
-            required.append("if: github.ref == 'refs/heads/main'")
+        )
         for item in required:
             if item not in content:
                 errors.append(f"codeql.yml: missing required CodeQL configuration '{item}'.")

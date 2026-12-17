@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   analyze:
-    if: ${{ github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: github.ref == 'refs/heads/main'
     name: Analyze C# with CodeQL
     runs-on: windows-latest
     timeout-minutes: 90
@@ -48,3 +48,37 @@ jobs:
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:csharp
+
+  # Pull-request CodeQL scans use the pull_request upload exception with a read-only token.
+  # They never receive security-events: write; the trusted main analysis above retains that permission.
+  analyze-pr:
+    if: github.event_name == 'pull_request'
+    name: Analyze C# PR with read-only token
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Install .NET 10 SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.404
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: csharp
+          build-mode: autobuild
+
+      - name: Analyze pull request without a write-scoped token
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:csharp
+          upload: always
