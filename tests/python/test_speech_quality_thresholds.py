@@ -1,0 +1,100 @@
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE_PATH = ROOT / "tools" / "evaluation" / "validate_speech_quality_thresholds.py"
+SPEC = importlib.util.spec_from_file_location("validate_speech_quality_thresholds", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+sys.modules[SPEC.name] = MODULE
+SPEC.loader.exec_module(MODULE)
+
+
+class SpeechQualityThresholdGateTests(unittest.TestCase):
+    def setUp(self):
+        self.policy = {
+            "schemaVersion": 1, "status": "APPROVED", "approvedBy": "owner",
+            "approvedAtUtc": "2026-12-16T12:00:00Z", "approvalReference": "speech-policy-2026-01",
+            "asr": {
+                locale: {"engine": "whisper_cpp_base", "maxWer": 0.2, "maxCer": 0.15,
+                         "maxCriticalTokenErrorRate": 0.05, "maximumRtf": 1.0}
+                for locale in MODULE.LOCALES
+            },
+            "tts": {
+                locale: {"engine": "VoiceTut", "minimumMosOverall": 3.5, "maximumRtf": 1.0}
+                for locale in MODULE.LOCALES
+            },
+        }
+        self.asr = {
+            "schemaVersion": 1, "reportType": "layal-asr-transcript-metrics",
+            "metrics": [
+                {"locale": locale, "engine": "whisper_cpp_base", "cases": 30,
+                 "wer": 0.10, "cer": 0.08, "criticalTokenErrorRate": 0.01}
+                for locale in MODULE.LOCALES
+            ],
+        }
+        self.benchmark = {
+            "engine": {"id": "whisper_cpp_base"},
+            "summary": {"failedSamples": 0, "passedSamples": 120, "eligibleSamples": 120},
+            "samples": [
+                {"locale": locale, "realTimeFactor": 0.5}
+                for locale in MODULE.LOCALES for _ in range(30)
+            ],
+        }
+        self.tts = {
+            "schemaVersion": 1, "reportType": "layal-tts-human-listening",
+            "metrics": [
+                {"locale": locale, "engine": "VoiceTut", "sampleCount": 5,
+                 "mosOverall": 4.0, "rtfWorst": 0.7}
+                for locale in MODULE.LOCALES
+            ],
+        }
+
+    def test_accepts_approved_evidence_for_all_four_locales(self):
+        self.assertEqual([], MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts))
+
+    def test_rejects_unapproved_thresholds(self):
+        self.policy["status"] = "PENDING"
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("explicitly APPROVED" in error for error in errors))
+
+    def test_rejects_missing_locale_even_when_global_metrics_are_good(self):
+        self.asr["metrics"] = [row for row in self.asr["metrics"] if row["locale"] != "ar-MSA"]
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("missing locale metrics" in error for error in errors))
+
+    def test_rejects_weak_msa_asr_hidden_by_other_locales(self):
+        row = next(item for item in self.asr["metrics"] if item["locale"] == "ar-MSA")
+        row["wer"] = 0.31
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("ASR ar-MSA wer exceeds" in error for error in errors))
+
+    def test_rejects_missing_critical_token_measurement(self):
+        row = next(item for item in self.asr["metrics"] if item["locale"] == "ar-EG")
+        row["criticalTokenErrorRate"] = None
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("missing critical-token evidence" in error for error in errors))
+
+    def test_rejects_tts_msa_mos_below_approved_minimum(self):
+        row = next(item for item in self.tts["metrics"] if item["locale"] == "ar-MSA")
+        row["mosOverall"] = 3.2
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("TTS ar-MSA MOS is below" in error for error in errors))
+
+    def test_rejects_failed_whisper_benchmark(self):
+        self.benchmark["summary"]["failedSamples"] = 1
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("zero failed samples" in error for error in errors))
+
+    def test_rejects_asr_engine_mismatch_and_tts_rtf_overrun(self):
+        self.asr["metrics"][0]["engine"] = "different-model"
+        self.tts["metrics"][1]["rtfWorst"] = 1.2
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("ASR ar-EG metrics engine" in error for error in errors))
+        self.assertTrue(any("TTS ar-MSA worst RTF exceeds" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()
