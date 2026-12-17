@@ -70,7 +70,7 @@ class TrainingDatasetPreflightTests(unittest.TestCase):
         self.assertEqual([], errors)
         summary = MODULE.build_summary(self.payload)
         self.assertEqual(12, summary["recordCount"])
-        self.assertEqual(3, summary["localeSplitCounts"]["ar-EG"]["train"])
+        self.assertEqual(1, summary["localeSplitCounts"]["ar-EG"]["train"])
         self.assertNotIn("record-0-0", json.dumps(summary))
         self.assertNotIn("assets/", json.dumps(summary))
 

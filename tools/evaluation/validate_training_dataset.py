@@ -238,9 +238,12 @@ def validate_manifest(payload: object, manifest_path: Path, expected_dataset_id:
                 actual_digest = _sha256_file(asset)
                 if actual_digest.lower() != digest.lower():
                     errors.append(f"Record {record_id} asset SHA-256 does not match the manifest.")
-                previous_record = seen_digests.get(actual_digest.lower())
-                if previous_record is not None and previous_record != split:
-                    errors.append(f"Duplicate asset content crosses dataset splits (record {record_id}).")
+                previous_split = seen_digests.get(actual_digest.lower())
+                if previous_split is not None:
+                    if previous_split != split:
+                        errors.append(f"Duplicate asset content crosses dataset splits (record {record_id}).")
+                    else:
+                        errors.append(f"Duplicate asset content is reused in the same split (record {record_id}).")
                 if isinstance(split, str) and split in SPLITS:
                     seen_digests[actual_digest.lower()] = split
             except (OSError, ValueError) as error:
