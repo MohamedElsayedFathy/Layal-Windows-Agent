@@ -77,6 +77,8 @@ public partial class App : Application
         AppRuntime.SettingsStore = new SettingsStore(dataRoot);
         AppRuntime.Settings = AppRuntime.SettingsStore.Load();
         AppRuntime.SecretStore = new DpapiSecretStore(Path.Combine(dataRoot, "secrets", "ai-provider.dpapi"));
+        AppRuntime.ModelCapabilityProfileStore = new ModelCapabilityProfileStore(
+            Path.Combine(dataRoot, "model-capability-profiles.dpapi"));
         AppRuntime.SkillPackageService = new SkillPackageService(Path.Combine(dataRoot, "Skills"));
         AppRuntime.SkillSandboxService = new SkillSandboxService(AppRuntime.SkillPackageService);
         AppRuntime.MemoryService = new MemoryService(Path.Combine(dataRoot, "memory-notes.dpapi"));
