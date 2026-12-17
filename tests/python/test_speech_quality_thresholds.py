@@ -50,8 +50,8 @@ class SpeechQualityThresholdGateTests(unittest.TestCase):
             "summary": {"failedSamples": 0, "passedSamples": 120, "eligibleSamples": 120},
             "samples": [
                 {"caseId": f"case-{locale}-{index}", "locale": locale,
-                 "audioSha256": f"{(index + 1):064x}", "realTimeFactor": 0.5}
-                for locale in MODULE.LOCALES for index in range(30)
+                 "audioSha256": f"{(locale_index * 30 + index + 1):064x}", "realTimeFactor": 0.5}
+                for locale_index, locale in enumerate(sorted(MODULE.LOCALES)) for index in range(30)
             ],
         }
         self.tts = {
