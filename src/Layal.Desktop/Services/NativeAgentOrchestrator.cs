@@ -101,6 +101,7 @@ public sealed class NativeAgentOrchestrator
         var isArabic = !string.Equals(interfaceLanguage, "en", StringComparison.OrdinalIgnoreCase);
         var intentName = "Unknown";
         var outputs = new List<string>();
+        var executionBudget = new NativePlanExecutionBudget();
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -182,10 +183,12 @@ public sealed class NativeAgentOrchestrator
             {
                 var step = plan[stepIndex];
                 cancellationToken.ThrowIfCancellationRequested();
+                executionBudget.EnsureWithinTimeBudget();
                 Log("Starting native action: " + step.Description);
                 string output;
                 try
                 {
+                    executionBudget.BeginToolInvocation();
                     output = await _tools.ExecuteAsync(
                         step.ToolName, step.ArgumentsJson, confirm, Log, cancellationToken, keepReadDataLocal: true);
                 }
@@ -198,6 +201,7 @@ public sealed class NativeAgentOrchestrator
                         proposeLocalPlan is not null))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+                    executionBudget.RecordPlanRevision();
                     replanAttempts++;
                     Log("A read-only planning/precondition step failed before any side effect. Requesting one bounded local replan; no tool calls or raw tool arguments are accepted directly from the model.");
                     var recoveryRequest =
@@ -257,6 +261,7 @@ public sealed class NativeAgentOrchestrator
 
                 if (step.VerifyToolName is not null)
                 {
+                    executionBudget.BeginToolInvocation();
                     Log("Verifying the intended result locally: " + step.VerificationDescription);
                     var verification = await _tools.ExecuteAsync(
                         step.VerifyToolName, step.VerifyArgumentsJson ?? "{}", confirm, Log, cancellationToken, keepReadDataLocal: true);
