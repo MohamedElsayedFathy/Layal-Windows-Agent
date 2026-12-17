@@ -102,9 +102,11 @@ public sealed class NativeAgentOrchestrator
         var intentName = "Unknown";
         var outputs = new List<string>();
         var executionBudget = new NativePlanExecutionBudget();
+        using var executionCancellation = executionBudget.CreateCancellationSource(executionToken);
+        var executionToken = executionCancellation.Token;
         try
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            executionToken.ThrowIfCancellationRequested();
             Log("Native execution safety, allow-listed tools, per-action approvals, and result verification are active. No remote model or API will be used for this task.");
 
             if (_learning.TryTeachFromUtterance(goal, out var learnedMessage, interfaceLanguage))
@@ -140,10 +142,10 @@ public sealed class NativeAgentOrchestrator
                 commands[0].Intent == NativeIntent.Unknown &&
                 proposeLocalPlan is not null)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                executionToken.ThrowIfCancellationRequested();
                 executionBudget.BeginPlannerCall();
                 Log("The request is not a known native phrase. Asking the configured loopback-only local model for command text; no tool calls or raw tool arguments are accepted.");
-                var proposedPlan = await proposeLocalPlan(goal.Trim(), cancellationToken).ConfigureAwait(false);
+                var proposedPlan = await proposeLocalPlan(goal.Trim(), executionToken).ConfigureAwait(false);
                 var validatedProposal = ValidateProposedCommands(proposedPlan, goal);
                 commands = validatedProposal.Select(item => item.Command).ToList();
                 plan = BuildProposedVerifiedPlan(validatedProposal);
@@ -183,7 +185,7 @@ public sealed class NativeAgentOrchestrator
             for (var stepIndex = 0; stepIndex < plan.Count; stepIndex++)
             {
                 var step = plan[stepIndex];
-                cancellationToken.ThrowIfCancellationRequested();
+                executionToken.ThrowIfCancellationRequested();
                 executionBudget.EnsureWithinTimeBudget();
                 Log("Starting native action: " + step.Description);
                 string output;
@@ -191,7 +193,7 @@ public sealed class NativeAgentOrchestrator
                 {
                     executionBudget.BeginToolInvocation();
                     output = await _tools.ExecuteAsync(
-                        step.ToolName, step.ArgumentsJson, confirm, Log, cancellationToken, keepReadDataLocal: true);
+                        step.ToolName, step.ArgumentsJson, confirm, Log, executionToken, keepReadDataLocal: true);
                 }
                 catch (Exception exception) when (
                     NativePlanReplanningPolicy.IsRecoverableFailure(exception) &&
@@ -201,7 +203,7 @@ public sealed class NativeAgentOrchestrator
                         replanAttempts,
                         proposeLocalPlan is not null))
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
+                    executionToken.ThrowIfCancellationRequested();
                     executionBudget.RecordPlanRevision();
                     replanAttempts++;
                     Log("A read-only planning/precondition step failed before any side effect. Requesting one bounded local replan; no tool calls or raw tool arguments are accepted directly from the model.");
@@ -215,7 +217,7 @@ public sealed class NativeAgentOrchestrator
                             "The local planner is unavailable; no revised action was started.");
 
                     executionBudget.BeginPlannerCall();
-                    var revisedProposal = await localPlanner(recoveryRequest, cancellationToken).ConfigureAwait(false);
+                    var revisedProposal = await localPlanner(recoveryRequest, executionToken).ConfigureAwait(false);
                     executionBudget.EnsureWithinTimeBudget();
                     var revisedCommands = ValidateProposedCommands(revisedProposal, goal);
                     var revisedPlan = BuildProposedVerifiedPlan(revisedCommands);
@@ -267,7 +269,7 @@ public sealed class NativeAgentOrchestrator
                     executionBudget.BeginToolInvocation();
                     Log("Verifying the intended result locally: " + step.VerificationDescription);
                     var verification = await _tools.ExecuteAsync(
-                        step.VerifyToolName, step.VerifyArgumentsJson ?? "{}", confirm, Log, cancellationToken, keepReadDataLocal: true);
+                        step.VerifyToolName, step.VerifyArgumentsJson ?? "{}", confirm, Log, executionToken, keepReadDataLocal: true);
                     var passed = !IsDeclined(verification) &&
                         (step.ExpectedText is null || MatchesExactReadBackContent(verification, step.ExpectedText));
                     if (!passed)
@@ -331,11 +333,18 @@ public sealed class NativeAgentOrchestrator
         }
         catch (OperationCanceledException)
         {
-            task.Status = "Cancelled";
-            task.Result = isArabic
-                ? "تم إلغاء المهمة. أي آثار اكتملت قبل الإلغاء موضحة في سجل التنفيذ، ولا يمكن التراجع تلقائيًا عن كل أثر خارجي."
-                : "The task was cancelled. Any effects completed before cancellation are listed in the execution log; external effects cannot always be rolled back automatically.";
-            Log("Native task cancelled. No new action will be started.");
+            var deadlineExpired = executionCancellation.IsCancellationRequested && !cancellationToken.IsCancellationRequested;
+            task.Status = deadlineExpired ? "Failed" : "Cancelled";
+            task.Result = deadlineExpired
+                ? (isArabic
+                    ? "تجاوزت المهمة حد التنفيذ البالغ 15 دقيقة؛ أُرسلت إشارة إلغاء إلى الأداة أو المخطط الجاري، ولم تبدأ أي خطوة تابعة جديدة."
+                    : "The task exceeded its 15-minute execution limit. Cancellation was signalled to the active tool or planner, and no dependent step was started.")
+                : (isArabic
+                    ? "تم إلغاء المهمة. أي آثار اكتملت قبل الإلغاء موضحة في سجل التنفيذ، ولا يمكن التراجع تلقائيًا عن كل أثر خارجي."
+                    : "The task was cancelled. Any effects completed before cancellation are listed in the execution log; external effects cannot always be rolled back automatically.");
+            Log(deadlineExpired
+                ? "Native task deadline expired. Cancellation was signalled; no new action will be started."
+                : "Native task cancelled. No new action will be started.");
             _learning.RecordExperience(intentName, task.Status, verified: false);
             _history.Upsert(task);
             return task;
