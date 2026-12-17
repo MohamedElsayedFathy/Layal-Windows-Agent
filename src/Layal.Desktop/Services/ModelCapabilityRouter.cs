@@ -73,6 +73,20 @@ public static class ModelCapabilityRouter
             ? value
             : throw new ArgumentOutOfRangeException(nameof(task));
 
+    /// <summary>
+    /// Routes directly from the persisted, DPAPI-protected registry. The caller still supplies
+    /// an explicit task and preferred profile/fallback policy; registry presence never implies
+    /// that a capability has been verified or that fallback is authorized.
+    /// </summary>
+    public static ModelRouteDecision Select(
+        ModelCapabilityProfileStore profileStore,
+        ModelRouteRequest request,
+        DateTimeOffset? now = null)
+    {
+        ArgumentNullException.ThrowIfNull(profileStore);
+        return Select(profileStore.GetAll(), request, now);
+    }
+
     public static ModelRouteDecision Select(
         IEnumerable<ModelCapabilityProfile> profiles,
         ModelRouteRequest request,
