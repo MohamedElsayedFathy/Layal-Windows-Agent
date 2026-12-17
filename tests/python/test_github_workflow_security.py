@@ -59,16 +59,20 @@ concurrency:
         errors = validate_workflow("sample.yml", workflow)
         self.assertTrue(any("pull_request_target" in item for item in errors))
 
-    def test_codeql_write_token_is_limited_to_main(self) -> None:
+    def test_codeql_pull_request_job_is_read_only(self) -> None:
         workflow_path = ROOT / ".github" / "workflows" / "codeql.yml"
         original = workflow_path.read_text(encoding="utf-8")
-        tampered = original.replace(
-            "    if: github.ref == 'refs/heads/main'\n",
-            "",
+        errors = validate_workflow("codeql.yml", original)
+        self.assertFalse(errors, errors)
+
+        pr_start = original.index("  analyze-pr:")
+        tampered = original[:pr_start] + original[pr_start:].replace(
+            "      actions: read\n",
+            "      security-events: write\n      actions: read\n",
             1,
         )
         errors = validate_workflow("codeql.yml", tampered)
-        self.assertTrue(any("missing required CodeQL configuration" in item for item in errors))
+        self.assertTrue(any("analyze-pr must not request security-events: write" in item for item in errors))
 
     def test_required_legacy_status_contexts_are_published_by_exact_workflows(self) -> None:
         build = (ROOT / ".github" / "workflows" / "windows-build.yml").read_text(encoding="utf-8")
