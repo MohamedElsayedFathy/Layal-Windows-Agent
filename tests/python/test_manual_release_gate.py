@@ -64,6 +64,25 @@ class ManualAcceptanceReleaseGateTests(unittest.TestCase):
 
         self.assertTrue(any("status must be APPROVED" in error for error in errors))
 
+    def test_pending_project_rights_or_code_signing_blocks_release(self):
+        document = self.valid_manual_evidence("a" * 40)
+        document["gates"]["projectLicenseAndAssetRights"]["status"] = "PENDING"
+        document["gates"]["trustedCodeSigning"]["status"] = "PENDING"
+
+        errors = validate_release_readiness.validate_manual_acceptance(document)
+
+        self.assertTrue(any("Project license and per-asset" in error for error in errors))
+        self.assertTrue(any("Trusted Authenticode signing" in error for error in errors))
+
+    def test_missing_project_rights_or_code_signing_records_blocks_release(self):
+        document = self.valid_manual_evidence("a" * 40)
+        del document["gates"]["projectLicenseAndAssetRights"]
+        del document["gates"]["trustedCodeSigning"]
+
+        errors = validate_release_readiness.validate_manual_acceptance(document)
+
+        self.assertTrue(any("evidence record is missing" in error for error in errors))
+
     def test_complete_manual_acceptance_records_pass_structural_validation(self):
         document = self.valid_manual_evidence("a" * 40)
 

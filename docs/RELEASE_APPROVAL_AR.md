@@ -27,7 +27,8 @@
 | رخصة Layal نفسها | **OPEN — مانع نشر** | قرار موثق من أصحاب الحقوق وملف `LICENSE` متسق معه |
 | حقوق الأصول | **OPEN — مانع نشر** | مصدر وترخيص وإذن إعادة توزيع لكل أصل، مسجلة ومراجعة |
 | اعتماديات NuGet وSBOM | **OPEN — مانع نشر** | مراجع بشري لكل اعتماد، وحل بيانات الترخيص الناقصة وتوثيق الأدلة |
-| توقيع Code Signing | **NOT CONFIGURED/NOT VERIFIED** | شهادة موثوقة وأسرار Actions وإثبات نجاح tag build مع Authenticode + RFC 3161 |
+| توقيع Code Signing | **NOT CONFIGURED/NOT VERIFIED** | شهادة موثوقة وأسرار Actions وإثبات نجاح tag build مع Authenticode + RFC 3161، مع سجل `trustedCodeSigning` |
+| دليل الحقوق والرخصة | **OPEN — مانع نشر** | قرار رخصة المشروع ومراجعة كل أصل، مع سجل `projectLicenseAndAssetRights` |
 | حماية فرع main | **ENABLED — تمت إعادة القراءة 13 ديسمبر 2026** | الفرع محمي ويتطلب `build` و`Scan Git commit range for exposed secrets` و`Audit NuGet advisories and license inventory` |
 | tag وحزمة الإصدار المنشور | **NOT STARTED** | بعد الإغلاق فقط، tag على commit من `main` وحزمة موقعة وتحقق مستقل للبصمات |
 
@@ -41,7 +42,7 @@
 
 ## بوابة أدلة القبول اليدوي
 
-أُضيفت بوابة مستقلة لـ Windows acceptance إلى tag workflow وإلى `Build-LayalDistribution.ps1 -RequireCodeSigning`. تطلب البوابة `docs/RELEASE_GATE_EVIDENCE.json` بأربع موافقات بشرية: قبول Windows والجلسات، Narrator/NVDA وHigh Contrast، RTL/LTR والتحجيم، وشاشتان مختلفتا DPI. كل بند يحتاج اسم مراجع وتاريخًا ومرجع دليل حقيقيًا.
+أُضيفت بوابة مستقلة لـ Windows acceptance إلى tag workflow وإلى `Build-LayalDistribution.ps1 -RequireCodeSigning`. تطلب البوابة `docs/RELEASE_GATE_EVIDENCE.json` بستة سجلات موافقة: قبول Windows والجلسات، Narrator/NVDA وHigh Contrast، RTL/LTR والتحجيم، شاشتان مختلفتا DPI، إغلاق الحقوق القانونية، والتوقيع الرقمي الموثوق. كل بند يحتاج اسم مراجع وتاريخًا ومرجع دليل حقيقيًا.
 
 حاليًا كل البنود `PENDING`، وهذا مقصود؛ لم تُسجّل هذه المراجعة اختبارات سطح مكتب فعلية. لذلك يجب أن يفشل tag release قبل إنشاء/توقيع الحزمة ما لم تُملأ الأدلة الصحيحة. يربط المدقق الأدلة بآخر commit اختُبر ويمنع أي تغييرات بعد الاختبار خارج ملف سجل الأدلة نفسه. راجع [إجراءات إغلاق البوابة](RELEASE_READINESS_GATE_AR.md).
 
