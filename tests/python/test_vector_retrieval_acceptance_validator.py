@@ -106,6 +106,37 @@ class VectorRetrievalAcceptanceTests(unittest.TestCase):
         errors = MODULE.validate_report(self.payload)
         self.assertTrue(any("No-evidence answer rate" in item for item in errors))
 
+    def test_weak_locale_cannot_be_hidden_by_many_strong_queries_in_another_locale(self):
+        # Add a large number of perfect Egyptian queries so a global average remains high.
+        template = self.payload["evaluation"]["queries"][0]
+        for index in range(20):
+            query = json.loads(json.dumps(template))
+            query["queryId"] = f"query-ar-EG-extra-{index}"
+            query["querySha256"] = f"{100 + index:064x}"
+            self.payload["evaluation"]["queries"].append(query)
+
+        # Keep the English query's cross-language retrieval coverage but retrieve no gold source.
+        english = next(
+            item for item in self.payload["evaluation"]["queries"] if item["locale"] == "en"
+        )
+        english["retrievedSourceIds"] = ["source-other"]
+        english["retrievedSourceLocales"] = {"source-other": "ar-MSA"}
+        english["citedSourceIds"] = []
+        english["abstained"] = True
+
+        summary = MODULE.build_summary(self.payload)
+        self.assertGreater(summary["meanRecallAtK"], 0.7,
+                           "The global mean is deliberately buoyed by Egyptian queries.")
+        self.assertLess(summary["metricsByLocale"]["en"]["meanRecallAtK"], 0.7)
+        errors = MODULE.validate_report(self.payload)
+        self.assertTrue(any("Locale en mean Recall@k" in item for item in errors))
+
+    def test_summary_exposes_independent_metrics_for_each_locale(self):
+        summary = MODULE.build_summary(self.payload)
+        self.assertEqual(set(MODULE.LOCALES), set(summary["metricsByLocale"]))
+        for locale in MODULE.LOCALES:
+            self.assertEqual(1, summary["metricsByLocale"][locale]["queryCount"])
+
     def test_rejects_retrieved_source_locale_map_mismatch(self):
         self.payload["evaluation"]["queries"][0]["retrievedSourceLocales"].pop("source-other")
         errors = MODULE.validate_report(self.payload)
