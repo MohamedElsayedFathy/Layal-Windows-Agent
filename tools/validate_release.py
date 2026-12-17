@@ -55,6 +55,8 @@ required = [
     "licenses/MIT-JeremyAnsel.HLSL.Targets.txt",
     "licenses/PROJECT-LICENSE-STATUS.md",
     "tools/audit_nuget.py",
+    "tools/evaluation/validate_training_dataset.py",
+    "tests/python/test_training_dataset_preflight.py",
     "tools/evaluation/validate_full_product_acceptance.py",
     "tests/python/test_full_product_acceptance.py",
     "tools/evaluation/validate_vector_retrieval_acceptance.py",
