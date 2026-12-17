@@ -221,8 +221,10 @@ def validate_quality(
             ("criticalTokenErrorRate", "maxCriticalTokenErrorRate"),
         ):
             measured = asr_row.get(field)
-            if not _finite(measured):
-                errors.append(f"ASR {locale} {field} must be a finite measured value; missing critical-token evidence is not a pass.")
+            if not _finite(measured) or float(measured) < 0:
+                errors.append(f"ASR {locale} {field} must be a finite non-negative measured value; missing evidence is not a pass.")
+            elif field == "criticalTokenErrorRate" and float(measured) > 1:
+                errors.append(f"ASR {locale} criticalTokenErrorRate must be between 0 and 1.")
             elif float(measured) > float(asr_policy[threshold]):
                 errors.append(f"ASR {locale} {field} exceeds the owner-approved maximum.")
         rtf_values = benchmark_by_locale.get(locale, [])
@@ -239,8 +241,8 @@ def validate_quality(
         if type(sample_count) is not int or sample_count < minimum_tts_samples_per_locale:
             errors.append(f"TTS {locale} requires at least {minimum_tts_samples_per_locale} human-rated WAV samples.")
         mos = tts_row.get("mosOverall")
-        if not _finite(mos):
-            errors.append(f"TTS {locale} MOS must be a finite human-rated value.")
+        if not _finite(mos) or not 1 <= float(mos) <= 5:
+            errors.append(f"TTS {locale} MOS must be a finite human-rated value on the 1-to-5 MOS scale.")
         elif float(mos) < float(tts_policy["minimumMosOverall"]):
             errors.append(f"TTS {locale} MOS is below the owner-approved minimum.")
         rtf = tts_row.get("rtfWorst")
