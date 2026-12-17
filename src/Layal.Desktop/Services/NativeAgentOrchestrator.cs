@@ -141,6 +141,7 @@ public sealed class NativeAgentOrchestrator
                 proposeLocalPlan is not null)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                executionBudget.BeginPlannerCall();
                 Log("The request is not a known native phrase. Asking the configured loopback-only local model for command text; no tool calls or raw tool arguments are accepted.");
                 var proposedPlan = await proposeLocalPlan(goal.Trim(), cancellationToken).ConfigureAwait(false);
                 var validatedProposal = ValidateProposedCommands(proposedPlan, goal);
