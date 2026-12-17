@@ -42,6 +42,42 @@ public sealed class ModelCapabilityProfileStoreTests
     }
 
     [TestMethod]
+    public void RouterCanSelectFromPersistedProfilesOnlyWithExplicitPreference()
+    {
+        using var temp = new TestTempDirectory();
+        var store = new ModelCapabilityProfileStore(Path.Combine(temp.Path, "profiles.dpapi"));
+        store.Upsert(Profile("local-chat", ModelCapability.TextChat));
+
+        var decision = ModelCapabilityRouter.Select(
+            store,
+            new ModelRouteRequest(ModelTask.TextChat, PreferredProfileId: "local-chat", RequireLocal: true));
+
+        Assert.IsTrue(decision.IsRoutable);
+        Assert.AreEqual("local-chat", decision.SelectedProfile!.ProfileId);
+    }
+
+    [TestMethod]
+    public void NormalizesProfileIdentityAndEvidenceBeforePersisting()
+    {
+        using var temp = new TestTempDirectory();
+        var store = new ModelCapabilityProfileStore(Path.Combine(temp.Path, "profiles.dpapi"));
+        var profile = Profile(" local-chat ", ModelCapability.TextChat) with
+        {
+            ProviderName = " Ollama local ",
+            ModelId = " qwen3:8b ",
+            VerificationEvidence = " verification-run:2026-12-17/profile "
+        };
+
+        store.Upsert(profile);
+
+        var loaded = store.GetAll().Single();
+        Assert.AreEqual("local-chat", loaded.ProfileId);
+        Assert.AreEqual("Ollama local", loaded.ProviderName);
+        Assert.AreEqual("qwen3:8b", loaded.ModelId);
+        Assert.AreEqual("verification-run:2026-12-17/profile", loaded.VerificationEvidence);
+    }
+
+    [TestMethod]
     public void RemoveUsesCaseInsensitiveStableProfileIdentity()
     {
         using var temp = new TestTempDirectory();
