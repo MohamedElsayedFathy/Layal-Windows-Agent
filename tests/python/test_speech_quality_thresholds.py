@@ -36,6 +36,7 @@ class SpeechQualityThresholdGateTests(unittest.TestCase):
             ],
         }
         self.benchmark = {
+            "schemaVersion": 1,
             "engine": {
                 "id": "whisper_cpp_base",
                 "runtimeArchiveSha256": "a" * 64,
