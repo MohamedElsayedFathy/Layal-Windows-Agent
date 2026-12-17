@@ -94,6 +94,19 @@ class SpeechQualityThresholdGateTests(unittest.TestCase):
         errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
         self.assertTrue(any("TTS ar-MSA MOS is below" in error for error in errors))
 
+
+    def test_rejects_negative_asr_error_rates(self):
+        row = next(item for item in self.asr["metrics"] if item["locale"] == "ar-EG")
+        row["wer"] = -0.01
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("finite non-negative measured value" in error for error in errors))
+
+    def test_rejects_mos_outside_the_human_rating_scale(self):
+        row = next(item for item in self.tts["metrics"] if item["locale"] == "ar-MSA")
+        row["mosOverall"] = 5.1
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("1-to-5 MOS scale" in error for error in errors))
+
     def test_rejects_failed_whisper_benchmark(self):
         self.benchmark["summary"]["failedSamples"] = 1
         errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
