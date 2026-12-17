@@ -83,7 +83,12 @@ def validate_policy(payload: object) -> list[str]:
     return errors
 
 
-def _metrics_by_locale(payload: object, report_type: str, key: str = "metrics") -> tuple[dict[str, dict], list[str]]:
+def _metrics_by_locale(
+    payload: object,
+    report_type: str,
+    expected_engines: dict[str, str],
+    key: str = "metrics",
+) -> tuple[dict[str, dict], list[str]]:
     errors: list[str] = []
     if not isinstance(payload, dict) or payload.get("reportType") != report_type:
         return {}, [f"Expected reportType '{report_type}'."]
@@ -96,16 +101,24 @@ def _metrics_by_locale(payload: object, report_type: str, key: str = "metrics") 
             errors.append(f"{report_type} {key}[{index}] must be an object.")
             continue
         locale = row.get("locale")
+        engine = row.get("engine")
         if not isinstance(locale, str) or locale not in LOCALES:
             errors.append(f"{report_type} {key}[{index}].locale is invalid.")
             continue
+        if not isinstance(engine, str) or not engine.strip():
+            errors.append(f"{report_type} {key}[{index}].engine is required.")
+            continue
+        # Candidate comparisons may contain several engines for a locale. Only the
+        # product-owner-selected engine is eligible for this quality gate.
+        if engine != expected_engines.get(locale):
+            continue
         if locale in grouped:
-            errors.append(f"{report_type} contains duplicate locale metrics for {locale}.")
+            errors.append(f"{report_type} contains duplicate selected-engine metrics for {locale}.")
             continue
         grouped[locale] = row
     missing = LOCALES - set(grouped)
     if missing:
-        errors.append(f"{report_type} is missing locale metrics for {sorted(missing)}.")
+        errors.append(f"{report_type} is missing selected-engine metrics for {sorted(missing)}.")
     return grouped, errors
 
 
@@ -121,8 +134,10 @@ def validate_quality(
     if errors:
         return errors
 
-    asr, asr_errors = _metrics_by_locale(asr_metrics, "layal-asr-transcript-metrics")
-    tts, tts_errors = _metrics_by_locale(tts_metrics, "layal-tts-human-listening")
+    asr_engines = {locale: policy["asr"][locale]["engine"] for locale in LOCALES}
+    tts_engines = {locale: policy["tts"][locale]["engine"] for locale in LOCALES}
+    asr, asr_errors = _metrics_by_locale(asr_metrics, "layal-asr-transcript-metrics", asr_engines)
+    tts, tts_errors = _metrics_by_locale(tts_metrics, "layal-tts-human-listening", tts_engines)
     errors.extend(asr_errors)
     errors.extend(tts_errors)
 
@@ -135,6 +150,22 @@ def validate_quality(
         samples = asr_benchmark.get("samples")
         if not isinstance(engine, dict) or engine.get("id") != "whisper_cpp_base":
             errors.append("Whisper benchmark must identify the pinned whisper_cpp_base engine.")
+        else:
+            for field in ("runtimeArchiveSha256", "executableSha256", "modelSha256"):
+                if not isinstance(engine.get(field), str) or not SHA256.fullmatch(engine[field]):
+                    errors.append(f"Whisper benchmark engine.{field} must be a full SHA-256 digest.")
+        benchmark_policy = asr_benchmark.get("policy")
+        expected_policy = {
+            "localOnly": True, "networkAccess": False, "audioUploaded": False,
+            "sourceManifestModified": False, "humanReferenceRequired": True,
+            "wallClockIncludesProcessStartup": True,
+        }
+        if not isinstance(benchmark_policy, dict):
+            errors.append("Whisper benchmark policy must be present.")
+        else:
+            for field, expected in expected_policy.items():
+                if benchmark_policy.get(field) is not expected:
+                    errors.append(f"Whisper benchmark policy.{field} must be {str(expected).lower()}.")
         if not isinstance(summary, dict):
             errors.append("Whisper benchmark summary is missing.")
         else:
@@ -147,11 +178,25 @@ def validate_quality(
         if not isinstance(samples, list) or not samples:
             errors.append("Whisper benchmark must contain measured samples.")
             samples = []
+        if isinstance(summary, dict) and summary.get("passedSamples") != len(samples):
+            errors.append("Whisper benchmark passedSamples must equal the number of measured sample records.")
         benchmark_by_locale: dict[str, list[float]] = {locale: [] for locale in LOCALES}
+        seen_cases: set[str] = set()
+        seen_audio_digests: set[str] = set()
         for index, sample in enumerate(samples):
             if not isinstance(sample, dict) or sample.get("locale") not in LOCALES:
                 errors.append(f"Whisper benchmark sample {index} has an invalid locale.")
                 continue
+            case_id = sample.get("caseId")
+            if not isinstance(case_id, str) or not case_id.strip() or case_id in seen_cases:
+                errors.append(f"Whisper benchmark sample {index} has a missing or duplicate caseId.")
+            else:
+                seen_cases.add(case_id)
+            audio_digest = sample.get("audioSha256")
+            if not isinstance(audio_digest, str) or not SHA256.fullmatch(audio_digest) or audio_digest.lower() in seen_audio_digests:
+                errors.append(f"Whisper benchmark sample {index} has a missing, invalid, or duplicate audioSha256.")
+            else:
+                seen_audio_digests.add(audio_digest.lower())
             rtf = sample.get("realTimeFactor")
             if not _finite(rtf) or float(rtf) <= 0:
                 errors.append(f"Whisper benchmark sample {index} has an invalid realTimeFactor.")
@@ -181,8 +226,8 @@ def validate_quality(
             elif float(measured) > float(asr_policy[threshold]):
                 errors.append(f"ASR {locale} {field} exceeds the owner-approved maximum.")
         rtf_values = benchmark_by_locale.get(locale, [])
-        if not rtf_values:
-            errors.append(f"ASR {locale} has no real-time-factor measurements.")
+        if len(rtf_values) < minimum_asr_cases_per_locale:
+            errors.append(f"ASR {locale} benchmark requires at least {minimum_asr_cases_per_locale} measured WAV samples.")
         elif max(rtf_values) > float(asr_policy["maximumRtf"]):
             errors.append(f"ASR {locale} worst measured RTF exceeds the owner-approved maximum.")
 

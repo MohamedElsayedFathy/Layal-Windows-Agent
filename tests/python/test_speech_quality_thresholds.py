@@ -36,11 +36,22 @@ class SpeechQualityThresholdGateTests(unittest.TestCase):
             ],
         }
         self.benchmark = {
-            "engine": {"id": "whisper_cpp_base"},
+            "engine": {
+                "id": "whisper_cpp_base",
+                "runtimeArchiveSha256": "a" * 64,
+                "executableSha256": "b" * 64,
+                "modelSha256": "c" * 64,
+            },
+            "policy": {
+                "localOnly": True, "networkAccess": False, "audioUploaded": False,
+                "sourceManifestModified": False, "humanReferenceRequired": True,
+                "wallClockIncludesProcessStartup": True,
+            },
             "summary": {"failedSamples": 0, "passedSamples": 120, "eligibleSamples": 120},
             "samples": [
-                {"locale": locale, "realTimeFactor": 0.5}
-                for locale in MODULE.LOCALES for _ in range(30)
+                {"caseId": f"case-{locale}-{index}", "locale": locale,
+                 "audioSha256": f"{(index + 1):064x}", "realTimeFactor": 0.5}
+                for locale in MODULE.LOCALES for index in range(30)
             ],
         }
         self.tts = {
@@ -87,6 +98,26 @@ class SpeechQualityThresholdGateTests(unittest.TestCase):
         self.benchmark["summary"]["failedSamples"] = 1
         errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
         self.assertTrue(any("zero failed samples" in error for error in errors))
+
+    def test_allows_alternate_candidate_rows_but_scores_only_owner_selected_engine(self):
+        self.asr["metrics"].append({
+            "locale": "ar-EG", "engine": "experimental-asr",
+            "cases": 30, "wer": 0.9, "cer": 0.9, "criticalTokenErrorRate": 0.9,
+        })
+        self.tts["metrics"].append({
+            "locale": "ar-EG", "engine": "candidate-voice",
+            "sampleCount": 5, "mosOverall": 1.0, "rtfWorst": 2.0,
+        })
+        self.assertEqual([], MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts))
+
+    def test_rejects_missing_benchmark_samples_for_a_locale(self):
+        self.benchmark["samples"] = [
+            item for item in self.benchmark["samples"] if item["locale"] != "ar-MSA"
+        ]
+        self.benchmark["summary"]["passedSamples"] = len(self.benchmark["samples"])
+        self.benchmark["summary"]["eligibleSamples"] = len(self.benchmark["samples"])
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("ASR ar-MSA benchmark requires at least" in item for item in errors))
 
     def test_rejects_asr_engine_mismatch_and_tts_rtf_overrun(self):
         self.asr["metrics"][0]["engine"] = "different-model"
