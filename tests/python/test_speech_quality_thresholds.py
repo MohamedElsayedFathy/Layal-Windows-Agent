@@ -120,10 +120,12 @@ class SpeechQualityThresholdGateTests(unittest.TestCase):
         self.assertTrue(any("ASR ar-MSA benchmark requires at least" in item for item in errors))
 
     def test_rejects_asr_engine_mismatch_and_tts_rtf_overrun(self):
-        self.asr["metrics"][0]["engine"] = "different-model"
-        self.tts["metrics"][1]["rtfWorst"] = 1.2
+        asr_row = next(item for item in self.asr["metrics"] if item["locale"] == "ar-EG")
+        tts_row = next(item for item in self.tts["metrics"] if item["locale"] == "ar-MSA")
+        asr_row["engine"] = "different-model"
+        tts_row["rtfWorst"] = 1.2
         errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
-        self.assertTrue(any("ASR ar-EG metrics engine" in error for error in errors))
+        self.assertTrue(any("missing selected-engine metrics for ['ar-EG']" in error for error in errors))
         self.assertTrue(any("TTS ar-MSA worst RTF exceeds" in error for error in errors))
 
 
