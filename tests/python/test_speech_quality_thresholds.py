@@ -74,7 +74,7 @@ class SpeechQualityThresholdGateTests(unittest.TestCase):
     def test_rejects_missing_locale_even_when_global_metrics_are_good(self):
         self.asr["metrics"] = [row for row in self.asr["metrics"] if row["locale"] != "ar-MSA"]
         errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
-        self.assertTrue(any("missing locale metrics" in error for error in errors))
+        self.assertTrue(any("missing selected-engine metrics for ['ar-MSA']" in error for error in errors))
 
     def test_rejects_weak_msa_asr_hidden_by_other_locales(self):
         row = next(item for item in self.asr["metrics"] if item["locale"] == "ar-MSA")
@@ -119,13 +119,20 @@ class SpeechQualityThresholdGateTests(unittest.TestCase):
         errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
         self.assertTrue(any("ASR ar-MSA benchmark requires at least" in item for item in errors))
 
-    def test_rejects_asr_engine_mismatch_and_tts_rtf_overrun(self):
+    def test_rejects_asr_engine_mismatch(self):
         asr_row = next(item for item in self.asr["metrics"] if item["locale"] == "ar-EG")
-        tts_row = next(item for item in self.tts["metrics"] if item["locale"] == "ar-MSA")
         asr_row["engine"] = "different-model"
-        tts_row["rtfWorst"] = 1.2
+
         errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+
         self.assertTrue(any("missing selected-engine metrics for ['ar-EG']" in error for error in errors))
+
+    def test_rejects_tts_rtf_overrun(self):
+        tts_row = next(item for item in self.tts["metrics"] if item["locale"] == "ar-MSA")
+        tts_row["rtfWorst"] = 1.2
+
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+
         self.assertTrue(any("TTS ar-MSA worst RTF exceeds" in error for error in errors))
 
 
