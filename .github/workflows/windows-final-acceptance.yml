@@ -6,14 +6,51 @@ concurrency:
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'installer/**'
+      - 'licenses/**'
+      - 'docs/**'
+      - '.github/**'
+      - '.config/**'
+      - '*.sln'
+      - '*.slnx'
+      - '*.props'
+      - '*.targets'
+      - '*.bat'
+      - 'global.json'
+      - 'NuGet.config'
+      - 'nuget.config'
+      - 'packages.lock.json'
+      - '.gitignore'
+      - 'README*'
+      - 'SECURITY.md'
   pull_request:
     paths:
       - 'src/**'
       - 'tests/**'
       - 'tools/**'
-      - 'docs/REQUIREMENT_TRACEABILITY.csv'
-      - 'docs/AYO_FEATURE_PARITY_AR.md'
-      - '.github/workflows/windows-final-acceptance.yml'
+      - 'installer/**'
+      - 'licenses/**'
+      - 'docs/**'
+      - '.github/**'
+      - '.config/**'
+      - '*.sln'
+      - '*.slnx'
+      - '*.props'
+      - '*.targets'
+      - '*.bat'
+      - 'global.json'
+      - 'NuGet.config'
+      - 'nuget.config'
+      - 'packages.lock.json'
+      - '.gitignore'
+      - 'README*'
+      - 'SECURITY.md'
 
 permissions:
   contents: read

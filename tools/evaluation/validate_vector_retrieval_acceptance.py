@@ -232,31 +232,36 @@ def validate_report(payload: object, expected_commit_sha: str | None = None) -> 
     if policy_errors or not summaries:
         return errors
     policy = payload["policy"]
-    for locale in LOCALES:
+    # Apply the thresholds independently to every language/locale. An excellent
+    # high-volume locale must not conceal weak Egyptian, MSA, English, or mixed retrieval.
+    for locale in sorted(LOCALES):
         matching = [item for item in summaries if item["locale"] == locale]
         if len(matching) < policy["minimumQueriesPerLocale"]:
             errors.append(f"Locale {locale} has {len(matching)} query case(s); owner policy requires {policy['minimumQueriesPerLocale']}.")
         if not any(item["crossLanguage"] is True for item in matching):
             errors.append(f"Locale {locale} is missing cross-language retrieval coverage.")
+        if not matching:
+            continue
 
-    mean_recall = sum(item["recallAtK"] for item in summaries) / len(summaries)
-    mean_mrr = sum(item["mrr"] for item in summaries) / len(summaries)
-    mean_ndcg = sum(item["ndcgAtK"] for item in summaries) / len(summaries)
-    total_citations = sum(item["citationCount"] for item in summaries)
-    unsupported = sum(item["unsupportedCitationCount"] for item in summaries)
-    no_evidence = sum(1 for item in summaries if item["noEvidenceAnswer"])
-    no_evidence_rate = no_evidence / len(summaries)
-    unsupported_rate = unsupported / total_citations if total_citations else 1.0
-    if mean_recall < float(policy["minimumRecallAtK"]):
-        errors.append("Mean Recall@k is below the owner-approved minimum.")
-    if mean_mrr < float(policy["minimumMrr"]):
-        errors.append("Mean MRR is below the owner-approved minimum.")
-    if mean_ndcg < float(policy["minimumNdcgAtK"]):
-        errors.append("Mean NDCG@k is below the owner-approved minimum.")
-    if unsupported_rate > float(policy["maximumUnsupportedCitationRate"]):
-        errors.append("Unsupported citation rate exceeds the owner-approved maximum.")
-    if no_evidence_rate > float(policy["maximumNoEvidenceAnswerRate"]):
-        errors.append("No-evidence answer rate exceeds the owner-approved maximum.")
+        mean_recall = sum(item["recallAtK"] for item in matching) / len(matching)
+        mean_mrr = sum(item["mrr"] for item in matching) / len(matching)
+        mean_ndcg = sum(item["ndcgAtK"] for item in matching) / len(matching)
+        total_citations = sum(item["citationCount"] for item in matching)
+        unsupported = sum(item["unsupportedCitationCount"] for item in matching)
+        no_evidence = sum(1 for item in matching if item["noEvidenceAnswer"])
+        no_evidence_rate = no_evidence / len(matching)
+        unsupported_rate = unsupported / total_citations if total_citations else 1.0
+
+        if mean_recall < float(policy["minimumRecallAtK"]):
+            errors.append(f"Locale {locale} mean Recall@k is below the owner-approved minimum.")
+        if mean_mrr < float(policy["minimumMrr"]):
+            errors.append(f"Locale {locale} mean MRR is below the owner-approved minimum.")
+        if mean_ndcg < float(policy["minimumNdcgAtK"]):
+            errors.append(f"Locale {locale} mean NDCG@k is below the owner-approved minimum.")
+        if unsupported_rate > float(policy["maximumUnsupportedCitationRate"]):
+            errors.append(f"Locale {locale} unsupported citation rate exceeds the owner-approved maximum.")
+        if no_evidence_rate > float(policy["maximumNoEvidenceAnswerRate"]):
+            errors.append(f"Locale {locale} no-evidence answer rate exceeds the owner-approved maximum.")
     return errors
 
 
@@ -275,12 +280,29 @@ def build_summary(payload: object) -> dict[str, Any]:
             if not errors and item is not None:
                 summaries.append(item)
     total_citations = sum(item["citationCount"] for item in summaries)
+    metrics_by_locale = {}
+    for locale in sorted(LOCALES):
+        matching = [item for item in summaries if item["locale"] == locale]
+        citations = sum(item["citationCount"] for item in matching)
+        metrics_by_locale[locale] = {
+            "queryCount": len(matching),
+            "meanRecallAtK": sum(item["recallAtK"] for item in matching) / len(matching) if matching else None,
+            "meanMrr": sum(item["mrr"] for item in matching) / len(matching) if matching else None,
+            "meanNdcgAtK": sum(item["ndcgAtK"] for item in matching) / len(matching) if matching else None,
+            "unsupportedCitationRate": (
+                sum(item["unsupportedCitationCount"] for item in matching) / citations if citations else 1.0
+            ),
+            "noEvidenceAnswerRate": (
+                sum(1 for item in matching if item["noEvidenceAnswer"]) / len(matching) if matching else None
+            ),
+        }
     return {
         "schemaVersion": 1,
         "reportType": "layal-local-vector-retrieval-acceptance",
         "testedCommitSha": payload.get("testedCommitSha"),
         "queryCount": len(summaries),
         "localeCoverage": {locale: sum(1 for item in summaries if item["locale"] == locale) for locale in sorted(LOCALES)},
+        "metricsByLocale": metrics_by_locale,
         "meanRecallAtK": sum(item["recallAtK"] for item in summaries) / len(summaries) if summaries else None,
         "meanMrr": sum(item["mrr"] for item in summaries) / len(summaries) if summaries else None,
         "meanNdcgAtK": sum(item["ndcgAtK"] for item in summaries) / len(summaries) if summaries else None,

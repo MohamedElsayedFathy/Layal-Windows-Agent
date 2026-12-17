@@ -18,6 +18,8 @@ REQUIRED_GATES = {
     "screenReaderAndHighContrast": "Narrator/NVDA and Windows High Contrast acceptance",
     "rtlLtrDisplayScaling": "Arabic/English RTL-LTR and display scaling acceptance",
     "multiMonitorDpi": "Two-monitor mixed-DPI transition acceptance",
+    "projectLicenseAndAssetRights": "Project license and per-asset redistribution rights clearance",
+    "trustedCodeSigning": "Trusted Authenticode signing and timestamp verification",
 }
 
 
@@ -38,12 +40,17 @@ def validate_manual_acceptance(
 ) -> list[str]:
     """Return release-blocking problems. Git lineage is checked when a candidate SHA is supplied."""
     errors: list[str] = []
-    if not isinstance(document, dict) or document.get("schemaVersion") != 1:
-        return ["Manual acceptance evidence must be a JSON object with schemaVersion 1."]
+    if (
+        not isinstance(document, dict)
+        or type(document.get("schemaVersion")) is not int
+        or document["schemaVersion"] != 1
+    ):
+        return ["Manual acceptance evidence must be a JSON object with integer schemaVersion 1."]
 
-    tested_sha = str(document.get("testedCommitSha") or "").strip()
+    raw_tested_sha = document.get("testedCommitSha")
+    tested_sha = raw_tested_sha.strip() if isinstance(raw_tested_sha, str) else ""
     if not SHA1_RE.fullmatch(tested_sha):
-        errors.append("testedCommitSha must be the full 40-character SHA of the code commit manually accepted.")
+        errors.append("testedCommitSha must be a string containing the full 40-character SHA of the code commit manually accepted.")
 
     gates = document.get("gates")
     if not isinstance(gates, dict):
@@ -58,20 +65,25 @@ def validate_manual_acceptance(
 
         if gate.get("status") != "APPROVED":
             errors.append(f"{label}: status must be APPROVED; current status is {gate.get('status') or 'missing'}.")
-        reviewer = str(gate.get("reviewedBy") or "").strip()
+        raw_reviewer = gate.get("reviewedBy")
+        reviewer = raw_reviewer.strip() if isinstance(raw_reviewer, str) else ""
         if not reviewer:
-            errors.append(f"{label}: reviewedBy is required.")
-        reviewed_on = str(gate.get("reviewedOn") or "").strip()
+            errors.append(f"{label}: reviewedBy must be a non-empty string.")
+
+        raw_reviewed_on = gate.get("reviewedOn")
+        reviewed_on = raw_reviewed_on.strip() if isinstance(raw_reviewed_on, str) else ""
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", reviewed_on):
-            errors.append(f"{label}: reviewedOn must be an ISO date (YYYY-MM-DD).")
+            errors.append(f"{label}: reviewedOn must be a string ISO date (YYYY-MM-DD).")
         else:
             try:
                 date.fromisoformat(reviewed_on)
             except ValueError:
                 errors.append(f"{label}: reviewedOn must be a valid calendar date (YYYY-MM-DD).")
-        evidence = str(gate.get("evidence") or "").strip()
+
+        raw_evidence = gate.get("evidence")
+        evidence = raw_evidence.strip() if isinstance(raw_evidence, str) else ""
         if not evidence:
-            errors.append(f"{label}: evidence must reference real test records, screenshots, or logs.")
+            errors.append(f"{label}: evidence must be a non-empty string referencing real test records, screenshots, or logs.")
 
     if candidate_commit_sha is not None:
         candidate_sha = candidate_commit_sha.strip()

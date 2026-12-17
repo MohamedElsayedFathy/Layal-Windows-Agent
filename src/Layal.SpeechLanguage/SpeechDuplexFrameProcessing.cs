@@ -76,6 +76,45 @@ public sealed class SpeechDuplexFrameProcessor
     public const int RequiredSampleRateHz = 16_000;
     public const int RequiredSamplesPerFrame = 160; // 10 ms at 16 kHz, mono PCM16.
 
+    /// <summary>
+    /// Maximum allowed skew between a microphone frame and its TTS render-reference frame.
+    /// Both timestamps must come from the same monotonic host clock (for example Stopwatch.GetTimestamp mapped to TimeSpan).
+    /// </summary>
+    public static readonly TimeSpan MaximumFrameTimestampSkew = TimeSpan.FromMilliseconds(10);
+
+    /// <summary>
+    /// Processes only a time-aligned microphone/render pair. Hosts should use this entry point
+    /// when integrating AEC so delayed render-reference frames cannot be silently treated as aligned.
+    /// </summary>
+    public SpeechDuplexProcessedFrame ProcessSynchronizedFrame(
+        ReadOnlyMemory<short> microphoneFrame,
+        ReadOnlyMemory<short> renderReferenceFrame,
+        TimeSpan microphoneCapturedAt,
+        TimeSpan renderReferenceCapturedAt,
+        bool microphoneConsentGranted,
+        bool privacyShieldEnabled,
+        CancellationToken cancellationToken = default)
+    {
+        if (microphoneCapturedAt < TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(microphoneCapturedAt));
+        if (renderReferenceCapturedAt < TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(renderReferenceCapturedAt));
+
+        var skew = microphoneCapturedAt >= renderReferenceCapturedAt
+            ? microphoneCapturedAt - renderReferenceCapturedAt
+            : renderReferenceCapturedAt - microphoneCapturedAt;
+        if (skew > MaximumFrameTimestampSkew)
+            throw new ArgumentException(
+                $"Microphone and render-reference timestamps must be aligned within {MaximumFrameTimestampSkew.TotalMilliseconds:0} ms.");
+
+        return ProcessFrame(
+            microphoneFrame,
+            renderReferenceFrame,
+            microphoneConsentGranted,
+            privacyShieldEnabled,
+            cancellationToken);
+    }
+
     private readonly ISpeechEchoCanceller _echoCanceller;
     private readonly ISpeechActivityDetector _activityDetector;
     private int _processing;

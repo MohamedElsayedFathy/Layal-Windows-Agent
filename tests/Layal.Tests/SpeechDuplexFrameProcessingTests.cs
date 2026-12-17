@@ -73,6 +73,54 @@ public sealed class SpeechDuplexFrameProcessingTests
     }
 
     [TestMethod]
+    public void SynchronizedFramesAcceptTheMaximumAllowedTimestampSkew()
+    {
+        var aec = new FakeEchoCanceller();
+        var vad = new FakeActivityDetector(new SpeechActivityDetectionResult(true, 0.8));
+        var processor = new SpeechDuplexFrameProcessor(aec, vad);
+        var frame = new short[SpeechDuplexFrameProcessor.RequiredSamplesPerFrame];
+
+        using var result = processor.ProcessSynchronizedFrame(
+            frame, frame, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(110), true, false);
+
+        Assert.IsTrue(result.SpeechDetected);
+        Assert.AreEqual(1, aec.CallCount);
+        Assert.AreEqual(1, vad.CallCount);
+    }
+
+    [TestMethod]
+    public void RejectsStaleRenderReferenceBeforeCallingAudioProviders()
+    {
+        var aec = new FakeEchoCanceller();
+        var vad = new FakeActivityDetector(new SpeechActivityDetectionResult(true, 0.8));
+        var processor = new SpeechDuplexFrameProcessor(aec, vad);
+        var frame = new short[SpeechDuplexFrameProcessor.RequiredSamplesPerFrame];
+
+        Assert.ThrowsExactly<ArgumentException>(() =>
+            processor.ProcessSynchronizedFrame(
+                frame, frame, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(111), true, false));
+
+        Assert.AreEqual(0, aec.CallCount);
+        Assert.AreEqual(0, vad.CallCount);
+    }
+
+    [TestMethod]
+    public void RejectsNegativeHostTimestampsBeforeCallingAudioProviders()
+    {
+        var aec = new FakeEchoCanceller();
+        var vad = new FakeActivityDetector(new SpeechActivityDetectionResult(true, 0.8));
+        var processor = new SpeechDuplexFrameProcessor(aec, vad);
+        var frame = new short[SpeechDuplexFrameProcessor.RequiredSamplesPerFrame];
+
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+            processor.ProcessSynchronizedFrame(
+                frame, frame, TimeSpan.FromMilliseconds(-1), TimeSpan.Zero, true, false));
+
+        Assert.AreEqual(0, aec.CallCount);
+        Assert.AreEqual(0, vad.CallCount);
+    }
+
+    [TestMethod]
     public void CancellationBeforeProcessingDoesNotCallProviders()
     {
         var aec = new FakeEchoCanceller();
