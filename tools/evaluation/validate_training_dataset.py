@@ -294,11 +294,76 @@ def build_summary(payload: object) -> dict[str, Any]:
     }
 
 
+
+def _write_summary(
+    output_path: Path,
+    manifest_path: Path,
+    payload: object,
+    summary: dict[str, Any],
+) -> None:
+    """Create a new summary file without overwriting the manifest or any dataset asset."""
+    output_absolute = Path(os.path.abspath(output_path))
+    manifest_absolute = Path(os.path.abspath(manifest_path))
+
+    _reject_reparse_components(output_absolute.parent, "Summary output directory")
+    if _is_reparse_point(output_absolute):
+        raise ValueError("Summary output must not be a symbolic link or Windows reparse point.")
+
+    try:
+        manifest_resolved = manifest_absolute.resolve(strict=True)
+        output_resolved = output_absolute.resolve(strict=False)
+        dataset_root = manifest_resolved.parent
+        assets_root = (dataset_root / "assets").resolve(strict=True)
+    except OSError as error:
+        raise ValueError("Summary output could not be safely resolved against the validated dataset.") from error
+
+    path_key = lambda value: os.path.normcase(os.path.normpath(str(value)))
+    if path_key(output_resolved) == path_key(manifest_resolved):
+        raise ValueError("Summary output must not overwrite the dataset manifest.")
+    if output_resolved.is_relative_to(assets_root):
+        raise ValueError("Summary output must be outside the dataset assets/ directory.")
+
+    records = payload.get("records", []) if isinstance(payload, dict) else []
+    for record in records if isinstance(records, list) else []:
+        if not isinstance(record, dict) or not isinstance(record.get("recordId"), str):
+            continue
+        asset = _resolve_asset(record.get("assetPath"), dataset_root, record["recordId"])
+        if path_key(output_resolved) == path_key(asset.resolve(strict=True)):
+            raise ValueError("Summary output must not overwrite a dataset asset.")
+
+    try:
+        output_absolute.parent.mkdir(parents=True, exist_ok=True)
+        _reject_reparse_components(output_absolute.parent, "Summary output directory")
+        if _is_reparse_point(output_absolute):
+            raise ValueError("Summary output must not be a symbolic link or Windows reparse point.")
+
+        # Exclusive creation refuses to truncate an existing file or follow a destination link.
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+        if hasattr(os, "O_BINARY"):
+            flags |= os.O_BINARY
+        descriptor = os.open(str(output_absolute), flags, 0o600)
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
+                stream.write(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+        except Exception:
+            try:
+                os.unlink(output_absolute)
+            except OSError:
+                pass
+            raise
+    except FileExistsError as error:
+        raise ValueError("Summary output already exists; refusing to overwrite it.") from error
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--expected-dataset-id")
-    parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Create a new summary file outside assets/; existing files are never overwritten.",
+    )
     args = parser.parse_args(argv)
 
     if args.manifest.is_symlink():
@@ -319,14 +384,10 @@ def main(argv: list[str] | None = None) -> int:
 
     summary = build_summary(payload)
     if args.output:
-        if args.output.exists() and args.output.is_symlink():
-            print("Summary output must not be a symbolic link.", file=sys.stderr)
-            return 2
         try:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        except OSError as error:
-            print(f"Could not write training dataset summary: {error}", file=sys.stderr)
+            _write_summary(args.output, args.manifest, payload, summary)
+        except (OSError, ValueError) as error:
+            print(f"Could not safely write training dataset summary: {error}", file=sys.stderr)
             return 2
 
     print("TRAINING DATASET PREFLIGHT: PASS")
