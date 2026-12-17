@@ -124,6 +124,40 @@ class TrainingDatasetPreflightTests(unittest.TestCase):
         errors = MODULE.validate_manifest(self.payload, self.manifest)
         self.assertTrue(any("Locale mixed is missing at least one test record" in error for error in errors))
 
+
+    def test_summary_output_cannot_overwrite_manifest_or_any_dataset_asset(self):
+        manifest_before = self.manifest.read_bytes()
+        asset_path = self.root / self.payload["records"][0]["assetPath"]
+        asset_before = asset_path.read_bytes()
+        summary = MODULE.build_summary(self.payload)
+
+        with self.assertRaisesRegex(ValueError, "must not overwrite the dataset manifest"):
+            MODULE._write_summary(self.manifest, self.manifest, self.payload, summary)
+
+        with self.assertRaisesRegex(ValueError, "outside the dataset assets"):
+            MODULE._write_summary(asset_path, self.manifest, self.payload, summary)
+
+        self.assertEqual(manifest_before, self.manifest.read_bytes())
+        self.assertEqual(asset_before, asset_path.read_bytes())
+
+    def test_summary_output_refuses_to_overwrite_existing_report(self):
+        output = self.root / "reports" / "summary.json"
+        output.parent.mkdir()
+        output.write_text("keep existing content", encoding="utf-8")
+
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            MODULE._write_summary(output, self.manifest, self.payload, MODULE.build_summary(self.payload))
+
+        self.assertEqual("keep existing content", output.read_text(encoding="utf-8"))
+
+    def test_summary_output_creates_new_report_outside_assets(self):
+        output = self.root / "reports" / "summary.json"
+        MODULE._write_summary(output, self.manifest, self.payload, MODULE.build_summary(self.payload))
+
+        written = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(12, written["recordCount"])
+        self.assertTrue(output.is_file())
+
     def test_rejects_boolean_schema_version_and_dataset_id_mismatch(self):
         self.payload["schemaVersion"] = True
         errors = MODULE.validate_manifest(self.payload, self.manifest, "another-dataset")
