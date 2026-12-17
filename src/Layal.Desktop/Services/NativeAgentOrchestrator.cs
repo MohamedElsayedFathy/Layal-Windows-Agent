@@ -287,6 +287,9 @@ public sealed class NativeAgentOrchestrator
                     Log("Local verification passed.");
                 }
 
+                // Enforce the aggregate wall-clock limit after preserving the current action output.
+                // If the last call consumed the remaining budget, the task must not be reported complete.
+                executionBudget.EnsureWithinTimeBudget();
                 if (!NativePlanReplanningPolicy.IsReadOnlyTool(step.ToolName))
                     completedSideEffects++;
 
@@ -296,6 +299,7 @@ public sealed class NativeAgentOrchestrator
                 allStepsVerified &= stepVerified;
             }
 
+            executionBudget.EnsureWithinTimeBudget();
             task.Result = string.Join(Environment.NewLine + Environment.NewLine, outputs);
             task.Status = plan.Any(step => step.RequiresExternalOutcomeCheck) ? "CompletedWithWarnings" : "Completed";
             if (task.Status == "CompletedWithWarnings")
