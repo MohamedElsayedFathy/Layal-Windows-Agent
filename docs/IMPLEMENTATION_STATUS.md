@@ -1,5 +1,20 @@
 # Layal implementation status register
 
+## Current verification snapshot — 17 December 2026
+
+**Verified main SHA:** `8fc5e9ff497db4ed165de93c19b7ff5fe79b232a`.  
+**Source version label:** 0.5.8 (internal metadata; not a signed public release).  
+**Speech reference:** 2.6.1 (452 lexical entries, 52 topics, 98 grammar rules, 150 dialogue patterns, 63 verb paradigms).  
+**Windows build:** GitHub Actions run [49776557522](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/49776557522) — success, 0 warnings, 0 errors; 1,183 C# tests passed, 0 failed, 1 skipped.  
+**Security:** Gitleaks and NuGet audit run [49776557780](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/49776557780) — success; CodeQL run [49776557499](https://github.com/MohamedElsayedFathy/Layal-Windows-Agent/actions/runs/49776557499) — success.  
+**Release decision:** NO-GO for public/commercial distribution. The four manual Windows gates remain pending; project licensing, asset rights, and trusted Authenticode signing are not closed.
+
+The 39-row requirement register's detailed classification is still a 13 December snapshot against SHA `224c30e913f8d88c546f69ea55425c5c9f886583`. It is historical evidence, not a fresh 17 December classification. The current source has changed since then, including speech reference 2.6.1 and later command-routing changes. Re-run the requirement-by-requirement traceability review before changing any requirement to complete.
+
+See `docs/PROJECT_AUDIT_2026-12-17_AR.md` for the audit findings and parallel workstream branches. Preserve older dated snapshots as history; do not rewrite their historical baseline claims.
+
+---
+
 ## Current source audit — 13 December 2026
 
 **Authoritative source-code baseline:** `main` at `224c30e913f8d88c546f69ea55425c5c9f886583` (includes the speech-recording signal audit tool #483; last application C# source commit remains `151532a23c6f2df316ecae9cee18f653cef8c561`).  
