@@ -158,20 +158,32 @@ def validate_workflow(path: str, content: str) -> list[str]:
             errors.append(f"{name}: workflow must not reference repository secrets.")
 
     if name == "codeql.yml":
-        if re.search(r"(?m)^  pull_request:", content):
+        has_pull_request = bool(re.search(r"(?m)^  pull_request:", content))
+        trusted_pr_guard = (
+            "if: ${{ github.ref == 'refs/heads/main' || "
+            "(github.event_name == 'pull_request' && "
+            "github.event.pull_request.head.repo.full_name == github.repository) }}"
+        )
+        if has_pull_request and trusted_pr_guard not in content:
             errors.append(
-                "codeql.yml: CodeQL upload token is write-scoped; scan only trusted main pushes/schedules."
+                "codeql.yml: same-repository PRs may be scanned, but fork PRs must not receive the write-scoped CodeQL upload token."
             )
-        for required in (
+        if not has_pull_request and "if: github.ref == 'refs/heads/main'" not in content:
+            errors.append("codeql.yml: non-PR CodeQL runs must remain limited to main.")
+        required = [
             "github/codeql-action/init@",
             "github/codeql-action/analyze@",
             "security-events: write",
             "languages: csharp",
             "build-mode: autobuild",
-            "if: github.ref == 'refs/heads/main'",
-        ):
-            if required not in content:
-                errors.append(f"codeql.yml: missing required CodeQL configuration '{required}'.")
+        ]
+        if has_pull_request:
+            required.append(trusted_pr_guard)
+        else:
+            required.append("if: github.ref == 'refs/heads/main'")
+        for item in required:
+            if item not in content:
+                errors.append(f"codeql.yml: missing required CodeQL configuration '{item}'.")
     elif "security-events: write" in content:
         errors.append(f"{name}: security-events: write is reserved for the trusted CodeQL workflow.")
 
