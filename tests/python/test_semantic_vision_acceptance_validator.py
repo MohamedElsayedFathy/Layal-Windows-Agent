@@ -106,7 +106,7 @@ class SemanticVisionAcceptanceTests(unittest.TestCase):
         summary = MODULE.build_summary(self.payload)
         self.assertGreater(summary["precision"], 0.8,
                            "The combined average is deliberately high in this regression case.")
-        self.assertLess(summary["metricsByCaptureMode"]["consented-camera-frame"]["precision"], 0.8)
+        self.assertLess(summary["metricsByCaptureMode"]["consented-camera-frame"]["recall"], 0.8)
         errors = MODULE.validate_report(self.payload)
         self.assertTrue(any("consented-camera-frame precision" in item for item in errors))
 
