@@ -233,27 +233,37 @@ def validate_report(payload: object, expected_commit_sha: str | None = None) -> 
         if count < minimum:
             errors.append(f"Semantic-vision mode {mode} has {count} case(s); owner policy requires {minimum}.")
 
-    true_positive = false_positive = false_negative = unsupported = prediction_total = 0
-    for item in summaries:
-        truth = item["groundTruth"]
-        predicted = item["predictedLabels"]
-        true_positive += len(truth & predicted)
-        false_positive += len(predicted - truth)
-        false_negative += len(truth - predicted)
-        unsupported += item["unsupportedPredictionCount"]
-        prediction_total += item["predictionCount"]
-    precision = true_positive / (true_positive + false_positive) if true_positive + false_positive else 0.0
-    recall = true_positive / (true_positive + false_negative) if true_positive + false_negative else 0.0
-    unsupported_rate = unsupported / prediction_total if prediction_total else 1.0
-    maximum_latency = max(item["latencyMs"] for item in summaries)
-    if precision < float(payload["policy"]["minimumPrecision"]):
-        errors.append(f"Semantic-vision precision {precision:.4f} is below the owner-approved minimum.")
-    if recall < float(payload["policy"]["minimumRecall"]):
-        errors.append(f"Semantic-vision recall {recall:.4f} is below the owner-approved minimum.")
-    if unsupported_rate > float(payload["policy"]["maximumUnsupportedClaimRate"]):
-        errors.append("Semantic-vision unsupported-claim rate exceeds the owner-approved maximum.")
-    if maximum_latency > float(payload["policy"]["maximumLatencyMs"]):
-        errors.append("Semantic-vision measured latency exceeds the owner-approved maximum.")
+    def calculate_metrics(items: list[dict[str, Any]]) -> dict[str, float]:
+        true_positive = false_positive = false_negative = unsupported = prediction_total = 0
+        for item in items:
+            truth = item["groundTruth"]
+            predicted = item["predictedLabels"]
+            true_positive += len(truth & predicted)
+            false_positive += len(predicted - truth)
+            false_negative += len(truth - predicted)
+            unsupported += item["unsupportedPredictionCount"]
+            prediction_total += item["predictionCount"]
+        return {
+            "precision": true_positive / (true_positive + false_positive) if true_positive + false_positive else 0.0,
+            "recall": true_positive / (true_positive + false_negative) if true_positive + false_negative else 0.0,
+            "unsupportedClaimRate": unsupported / prediction_total if prediction_total else 1.0,
+            "maximumLatencyMs": max((item["latencyMs"] for item in items), default=0.0),
+        }
+
+    thresholds = payload["policy"]
+    # Evaluate each acquisition path independently. A large static-image set must not
+    # hide poor camera-frame precision, recall, latency, or unsupported claims.
+    for mode in sorted(CAPTURE_MODES):
+        mode_items = [item for item in summaries if item["captureMode"] == mode]
+        metrics = calculate_metrics(mode_items)
+        if metrics["precision"] < float(thresholds["minimumPrecision"]):
+            errors.append(f"Semantic-vision {mode} precision {metrics['precision']:.4f} is below the owner-approved minimum.")
+        if metrics["recall"] < float(thresholds["minimumRecall"]):
+            errors.append(f"Semantic-vision {mode} recall {metrics['recall']:.4f} is below the owner-approved minimum.")
+        if metrics["unsupportedClaimRate"] > float(thresholds["maximumUnsupportedClaimRate"]):
+            errors.append(f"Semantic-vision {mode} unsupported-claim rate exceeds the owner-approved maximum.")
+        if metrics["maximumLatencyMs"] > float(thresholds["maximumLatencyMs"]):
+            errors.append(f"Semantic-vision {mode} measured latency exceeds the owner-approved maximum.")
     return errors
 
 
@@ -277,6 +287,25 @@ def build_summary(payload: object) -> dict[str, Any]:
         fn += len(truth - predicted)
         unsupported += item["unsupportedPredictionCount"]
         total += item["predictionCount"]
+
+    metrics_by_mode: dict[str, dict[str, float]] = {}
+    for mode in sorted(CAPTURE_MODES):
+        mode_items = [item for item in cases if item["captureMode"] == mode]
+        mode_tp = mode_fp = mode_fn = mode_unsupported = mode_total = 0
+        for item in mode_items:
+            truth, predicted = item["groundTruth"], item["predictedLabels"]
+            mode_tp += len(truth & predicted)
+            mode_fp += len(predicted - truth)
+            mode_fn += len(truth - predicted)
+            mode_unsupported += item["unsupportedPredictionCount"]
+            mode_total += item["predictionCount"]
+        metrics_by_mode[mode] = {
+            "caseCount": len(mode_items),
+            "precision": mode_tp / (mode_tp + mode_fp) if mode_tp + mode_fp else 0.0,
+            "recall": mode_tp / (mode_tp + mode_fn) if mode_tp + mode_fn else 0.0,
+            "unsupportedClaimRate": mode_unsupported / mode_total if mode_total else 1.0,
+            "maximumMeasuredLatencyMs": max((item["latencyMs"] for item in mode_items), default=None),
+        }
     return {
         "schemaVersion": 1,
         "reportType": "layal-semantic-vision-acceptance",
@@ -286,6 +315,7 @@ def build_summary(payload: object) -> dict[str, Any]:
             mode: sum(1 for item in cases if item["captureMode"] == mode)
             for mode in sorted(CAPTURE_MODES)
         },
+        "metricsByCaptureMode": metrics_by_mode,
         "precision": tp / (tp + fp) if tp + fp else 0.0,
         "recall": tp / (tp + fn) if tp + fn else 0.0,
         "unsupportedClaimRate": unsupported / total if total else 1.0,
