@@ -213,7 +213,9 @@ public sealed class NativeAgentOrchestrator
                         throw new InvalidOperationException(
                             "The local planner is unavailable; no revised action was started.");
 
+                    executionBudget.BeginPlannerCall();
                     var revisedProposal = await localPlanner(recoveryRequest, cancellationToken).ConfigureAwait(false);
+                    executionBudget.EnsureWithinTimeBudget();
                     var revisedCommands = ValidateProposedCommands(revisedProposal, goal);
                     var revisedPlan = BuildProposedVerifiedPlan(revisedCommands);
                     if (revisedPlan.Count == 0 || revisedPlan.Count > MaximumPlanSteps)
@@ -336,7 +338,10 @@ public sealed class NativeAgentOrchestrator
         catch (Exception ex)
         {
             task.Status = "Failed";
-            task.Result = ex.Message;
+            var previousOutputs = outputs.Count == 0
+                ? string.Empty
+                : string.Join(Environment.NewLine + Environment.NewLine, outputs) + Environment.NewLine + Environment.NewLine;
+            task.Result = previousOutputs + ex.Message;
             Log("Native task failed: " + ex.Message);
             _learning.RecordExperience(intentName, task.Status, verified: false);
             _history.Upsert(task);

@@ -10,6 +10,7 @@ namespace Layal.Services;
 public sealed class NativePlanExecutionBudget
 {
     public const int MaximumPlanRevisions = 1;
+    public const int MaximumPlannerCalls = MaximumPlanRevisions + 1;
     public const int MaximumToolInvocations =
         NativePlanDependencyGraph.MaximumNodes * (MaximumPlanRevisions + 1) * 2;
     public static readonly TimeSpan MaximumTaskDuration = TimeSpan.FromMinutes(15);
@@ -17,9 +18,11 @@ public sealed class NativePlanExecutionBudget
     private readonly long _startedTimestamp = Stopwatch.GetTimestamp();
     private int _toolInvocations;
     private int _planRevisions;
+    private int _plannerCalls;
 
     public int ToolInvocationCount => _toolInvocations;
     public int PlanRevisionCount => _planRevisions;
+    public int PlannerCallCount => _plannerCalls;
 
     public void EnsureWithinTimeBudget()
     {
@@ -33,6 +36,15 @@ public sealed class NativePlanExecutionBudget
             throw new TimeoutException(
                 $"The native task reached its aggregate limit of {MaximumToolInvocations} tool invocations. No further action was started.");
         _toolInvocations++;
+    }
+
+    public void BeginPlannerCall()
+    {
+        EnsureWithinTimeBudget();
+        if (_plannerCalls >= MaximumPlannerCalls)
+            throw new TimeoutException(
+                $"The native task reached its aggregate limit of {MaximumPlannerCalls} local planner calls.");
+        _plannerCalls++;
     }
 
     public void RecordPlanRevision()
