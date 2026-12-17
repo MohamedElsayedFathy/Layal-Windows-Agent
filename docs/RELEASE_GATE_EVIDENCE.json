@@ -25,6 +25,18 @@
       "reviewedBy": "",
       "reviewedOn": "",
       "evidence": ""
+    },
+    "projectLicenseAndAssetRights": {
+      "status": "PENDING",
+      "reviewedBy": "",
+      "reviewedOn": "",
+      "evidence": ""
+    },
+    "trustedCodeSigning": {
+      "status": "PENDING",
+      "reviewedBy": "",
+      "reviewedOn": "",
+      "evidence": ""
     }
   }
 }
