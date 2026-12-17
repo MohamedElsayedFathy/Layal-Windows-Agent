@@ -107,6 +107,26 @@ class SpeechQualityThresholdGateTests(unittest.TestCase):
         errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
         self.assertTrue(any("1-to-5 MOS scale" in error for error in errors))
 
+    def test_rejects_unknown_or_boolean_report_schema_versions(self):
+        self.asr["schemaVersion"] = True
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("layal-asr-transcript-metrics schemaVersion must be integer 1" in error for error in errors))
+
+        self.asr["schemaVersion"] = 1
+        self.tts["schemaVersion"] = 2
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("layal-tts-human-listening schemaVersion must be integer 1" in error for error in errors))
+
+    def test_rejects_boolean_whisper_schema_and_non_integer_eligible_count(self):
+        self.benchmark["schemaVersion"] = True
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("Whisper benchmark schemaVersion must be integer 1" in error for error in errors))
+
+        self.benchmark["schemaVersion"] = 1
+        self.benchmark["summary"]["eligibleSamples"] = 120.0
+        errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
+        self.assertTrue(any("eligibleSamples must be a positive integer" in error for error in errors))
+
     def test_rejects_failed_whisper_benchmark(self):
         self.benchmark["summary"]["failedSamples"] = 1
         errors = MODULE.validate_quality(self.policy, self.asr, self.benchmark, self.tts)
