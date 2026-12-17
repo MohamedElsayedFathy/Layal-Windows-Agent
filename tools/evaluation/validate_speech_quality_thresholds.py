@@ -91,7 +91,9 @@ def _metrics_by_locale(
 ) -> tuple[dict[str, dict], list[str]]:
     errors: list[str] = []
     if not isinstance(payload, dict) or payload.get("reportType") != report_type:
-        return {}, [f"Expected reportType '{report_type}'."]
+        return {}, [f"Expected reportType '{report_type}'."] 
+    if type(payload.get("schemaVersion")) is not int or payload["schemaVersion"] != 1:
+        return {}, [f"{report_type} schemaVersion must be integer 1."]
     rows = payload.get(key)
     if not isinstance(rows, list) or not rows:
         return {}, [f"{report_type} report must contain a non-empty {key} array."]
@@ -145,6 +147,8 @@ def validate_quality(
         errors.append("Whisper benchmark must be a JSON object.")
         benchmark_by_locale = {}
     else:
+        if type(asr_benchmark.get("schemaVersion")) is not int or asr_benchmark["schemaVersion"] != 1:
+            errors.append("Whisper benchmark schemaVersion must be integer 1.")
         engine = asr_benchmark.get("engine")
         summary = asr_benchmark.get("summary")
         samples = asr_benchmark.get("samples")
@@ -173,6 +177,8 @@ def validate_quality(
                 errors.append("Whisper benchmark must have zero failed samples.")
             if type(summary.get("passedSamples")) is not int or summary.get("passedSamples") <= 0:
                 errors.append("Whisper benchmark must contain successful measured samples.")
+            if type(summary.get("eligibleSamples")) is not int or summary.get("eligibleSamples") <= 0:
+                errors.append("Whisper benchmark eligibleSamples must be a positive integer.")
             if summary.get("passedSamples") != summary.get("eligibleSamples"):
                 errors.append("Every eligible consented WAV must have a measured Whisper result.")
         if not isinstance(samples, list) or not samples:
