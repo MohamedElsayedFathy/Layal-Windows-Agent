@@ -101,10 +101,10 @@ class VectorRetrievalAcceptanceTests(unittest.TestCase):
         query = self.payload["evaluation"]["queries"][0]
         query["citedSourceIds"] = ["source-other"]
         errors = MODULE.validate_report(self.payload)
-        self.assertTrue(any("Unsupported citation rate" in item for item in errors))
+        self.assertTrue(any("unsupported citation rate exceeds the owner-approved maximum" in item for item in errors))
         query["citedSourceIds"] = []
         errors = MODULE.validate_report(self.payload)
-        self.assertTrue(any("No-evidence answer rate" in item for item in errors))
+        self.assertTrue(any("no-evidence answer rate exceeds the owner-approved maximum" in item for item in errors))
 
     def test_weak_locale_cannot_be_hidden_by_many_strong_queries_in_another_locale(self):
         # Add a large number of perfect Egyptian queries so a global average remains high.
