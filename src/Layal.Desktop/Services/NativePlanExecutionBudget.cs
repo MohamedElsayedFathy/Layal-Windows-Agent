@@ -16,9 +16,30 @@ public sealed class NativePlanExecutionBudget
     public static readonly TimeSpan MaximumTaskDuration = TimeSpan.FromMinutes(15);
 
     private readonly long _startedTimestamp = Stopwatch.GetTimestamp();
+    private readonly TimeSpan _maximumTaskDuration;
     private int _toolInvocations;
     private int _planRevisions;
     private int _plannerCalls;
+
+    public NativePlanExecutionBudget(TimeSpan? maximumTaskDuration = null)
+    {
+        _maximumTaskDuration = maximumTaskDuration ?? MaximumTaskDuration;
+        if (_maximumTaskDuration <= TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(maximumTaskDuration));
+    }
+
+    public TimeSpan TaskDurationLimit => _maximumTaskDuration;
+
+    /// <summary>
+    /// Creates a linked cancellation token that propagates both caller cancellation and
+    /// the aggregate task deadline to every planner and tool invocation.
+    /// </summary>
+    public CancellationTokenSource CreateCancellationSource(CancellationToken callerToken)
+    {
+        var source = CancellationTokenSource.CreateLinkedTokenSource(callerToken);
+        source.CancelAfter(_maximumTaskDuration);
+        return source;
+    }
 
     public int ToolInvocationCount => _toolInvocations;
     public int PlanRevisionCount => _planRevisions;
@@ -26,7 +47,7 @@ public sealed class NativePlanExecutionBudget
 
     public void EnsureWithinTimeBudget()
     {
-        EnsureElapsedWithinLimit(Stopwatch.GetElapsedTime(_startedTimestamp), MaximumTaskDuration);
+        EnsureElapsedWithinLimit(Stopwatch.GetElapsedTime(_startedTimestamp), _maximumTaskDuration);
     }
 
     public void BeginToolInvocation()
