@@ -95,6 +95,26 @@ class SemanticVisionAcceptanceTests(unittest.TestCase):
         errors = MODULE.validate_report(self.payload)
         self.assertTrue(any("disagree on visual support" in item for item in errors))
 
+    def test_static_images_cannot_hide_a_weak_camera_frame_path(self):
+        self.payload["evaluation"]["cases"] = [
+            self.make_case(f"static-{index}", "consented-static")
+            for index in range(20)
+        ] + [self.make_case("camera-weak", "consented-camera-frame")]
+        camera_case = self.payload["evaluation"]["cases"][-1]
+        camera_case["predictions"] = [
+            prediction for prediction in camera_case["predictions"]
+            if prediction["predictionId"] == "p-car"
+        ]
+        for reviewer in camera_case["reviewers"]:
+            reviewer["supportedPredictionIds"] = ["p-car"]
+
+        summary = MODULE.build_summary(self.payload)
+        self.assertGreater(summary["recall"], 0.8,
+                           "The combined average is deliberately high in this regression case.")
+        self.assertLess(summary["metricsByCaptureMode"]["consented-camera-frame"]["recall"], 0.8)
+        errors = MODULE.validate_report(self.payload)
+        self.assertTrue(any("consented-camera-frame recall" in item for item in errors))
+
     def test_rejects_unsupported_predictions_over_approved_threshold(self):
         for case in self.payload["evaluation"]["cases"]:
             for reviewer in case["reviewers"]:
