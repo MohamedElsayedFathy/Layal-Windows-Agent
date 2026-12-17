@@ -72,7 +72,7 @@ def validate_manual_acceptance(
 
         raw_reviewed_on = gate.get("reviewedOn")
         reviewed_on = raw_reviewed_on.strip() if isinstance(raw_reviewed_on, str) else ""
-        if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", reviewed_on):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", reviewed_on):
             errors.append(f"{label}: reviewedOn must be a string ISO date (YYYY-MM-DD).")
         else:
             try:
